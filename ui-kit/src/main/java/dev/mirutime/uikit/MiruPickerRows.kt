@@ -1,6 +1,7 @@
 package dev.mirutime.uikit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,7 +61,7 @@ fun MiruPickerRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
+            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
             // primaryContainer is pure white on Monochrome, so a selected row
             // flooded the sheet. A wash keeps the row a surface, not a slab.
             .background(

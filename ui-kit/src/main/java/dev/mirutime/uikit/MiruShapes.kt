@@ -8,20 +8,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 // === Shape scale ===
-// Crisp geometry: cards are 8dp, controls 6dp, chips 8dp, covers 6dp.
-// Nested radius = outer radius − padding where practical; a card (8) with a
-// 3dp cover inset holds a cover (6), keeping corners crisp with minimal gutters.
+// Stitch geometry everywhere: cards/plates/sheets 20dp, inner tiles and
+// covers 12dp, chips and buttons are full pills. No old crisp corners.
 object MiruRadius {
     val Badge = 6.dp      // tiny tags on covers
     val Split = 4.dp      // split-progress and small plates
-    val Cover = 6.dp      // book covers, inner thumbnails
+    val Cover = 12.dp      // book covers, inner thumbnails
     val Chip = 8.dp       // filter chips
     val Control = 6.dp    // buttons, outlined fields and compact controls
-    val Inner = 8.dp      // tiles nested inside a card
-    val Card = 8.dp       // cards, plates, panels
-    val Large = 8.dp      // medium containers and overlay surfaces
-    val Plate = 8.dp      // floating chrome (header, tab bar)
-    val Sheet = 8.dp      // bottom sheets / compact panels
+    val Inner = 12.dp      // tiles nested inside a card
+    val Card = 20.dp       // cards, plates, panels
+    val Large = 20.dp      // medium containers and overlay surfaces
+    val Plate = 20.dp      // floating chrome (header, tab bar)
+    val Sheet = 20.dp      // bottom sheets / compact panels
     val BadgeLarge = 12.dp // Stitch icon badges (rounded-md)
     val Xl = 20.dp        // Stitch cards / header / FAB (rounded-xl)
 }

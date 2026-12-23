@@ -73,7 +73,7 @@ fun ChipRow(
     onToggle: (String) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
-    pill: Boolean = false,
+    pill: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     ChipRail(modifier = modifier, contentPadding = contentPadding) {
@@ -108,7 +108,7 @@ fun MiruFilterChip(
     // Default box = surface + 8dp. Groups must not sit on 48dp boxes: the
     // extra 16dp per row reads as a gap, not as a hitbox.
     touchTarget: Dp = compactTouchTarget(MiruSize.RowCompact),
-    pill: Boolean = false,
+    pill: Boolean = true,
 ) {
     val extra = LocalMiruExtraColors.current
     // Same pair of looks in every theme: unselected = the plate + onSurface

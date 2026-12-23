@@ -122,7 +122,8 @@ fun MiruSectionCard(
     compact: Boolean = false,
     // Stitch settings layout: title + description sit above the card and the
     // card (rounded-xl) holds only the content.
-    titleOutside: Boolean = false,
+    // Stitch: section titles sit outside/above the card everywhere.
+    titleOutside: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (titleOutside) {
