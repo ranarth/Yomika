@@ -142,11 +142,11 @@ fun MiruFilterChip(
         ) {
             Box(
                 modifier = Modifier
-                    .heightIn(min = if (pill) 40.dp else MiruSize.RowCompact)
+                    .heightIn(min = MiruSize.RowCompact)
                     .clip(shape)
                     .background(backing)
                     .border(MiruSize.Stroke, border, shape)
-                    .padding(horizontal = if (pill) MiruSpace.L else MiruSpace.M, vertical = MiruSpace.Xxs),
+                    .padding(horizontal = if (pill) MiruSpace.L else MiruSpace.M, vertical = if (pill) MiruSpace.S else MiruSpace.Xxs),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
