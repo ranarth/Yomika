@@ -251,7 +251,7 @@ fun MigrationSourceRow(
                 onValueChange = { onToggle() },
             )
             .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
-            .defaultMinSize(minHeight = MiruSize.Row)
+            .defaultMinSize(minHeight = MiruSize.Row),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
@@ -370,7 +370,7 @@ fun MigrationResultRow(
                 onValueChange = { onClick() },
             )
             .padding(vertical = MiruSpace.Xs)
-            .defaultMinSize(minHeight = MiruSize.Row)
+            .defaultMinSize(minHeight = MiruSize.Row),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {

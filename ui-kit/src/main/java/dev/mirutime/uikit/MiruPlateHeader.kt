@@ -86,7 +86,7 @@ fun MiruPlateHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
-                .defaultMinSize(minHeight = 64.dp)
+                .defaultMinSize(minHeight = 64.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             navigation()

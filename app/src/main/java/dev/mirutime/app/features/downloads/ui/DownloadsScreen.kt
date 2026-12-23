@@ -593,7 +593,7 @@ private fun WorkRow(
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S)
-            .defaultMinSize(minHeight = 88.dp)
+            .defaultMinSize(minHeight = 88.dp),
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
         BookCover(
@@ -674,7 +674,7 @@ private fun QueueRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S)
-            .defaultMinSize(minHeight = 88.dp)
+            .defaultMinSize(minHeight = 88.dp),
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
     ) {
         BookCover(
@@ -965,7 +965,7 @@ private fun DownloadsSkeleton() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = MiruSpace.L, end = MiruSpace.L, top = MiruSpace.S, bottom = MiruSpace.S)
-                    .defaultMinSize(minHeight = 88.dp)
+                    .defaultMinSize(minHeight = 88.dp),
                 horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
             ) {
                 SkeletonBar(modifier = Modifier.width(40.dp), height = 58.dp)

@@ -245,7 +245,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = MiruSpace.L, end = MiruSpace.S)
-                            .defaultMinSize(minHeight = MiruSize.Row)
+                            .defaultMinSize(minHeight = MiruSize.Row),
                         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -319,7 +319,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = MiruSpace.L, end = MiruSpace.S)
-                        .defaultMinSize(minHeight = MiruSize.Row)
+                        .defaultMinSize(minHeight = MiruSize.Row),
                     horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {

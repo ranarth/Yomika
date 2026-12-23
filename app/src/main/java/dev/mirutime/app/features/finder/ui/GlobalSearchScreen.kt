@@ -609,7 +609,7 @@ private fun HistoryRow(text: String, onClick: () -> Unit, onRemove: () -> Unit) 
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = MiruSpace.L)
-            .defaultMinSize(minHeight = MiruSize.Touch)
+            .defaultMinSize(minHeight = MiruSize.Touch),
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
         Icon(
