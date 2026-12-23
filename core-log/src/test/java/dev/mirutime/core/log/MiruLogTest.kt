@@ -29,7 +29,7 @@ class MiruLogTest {
         MiruFileLogger.flush()
 
         val line = MiruFileLogger.logFile(dir).readLines().single()
-        assertTrue(line.contains(" INFO MiruTime.library ["))
+        assertTrue(line.contains(" INFO Yomika.library ["))
         assertTrue(line.endsWith("event=load books=12 shelves=3"))
     }
 

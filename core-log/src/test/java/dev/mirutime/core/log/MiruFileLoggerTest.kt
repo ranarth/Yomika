@@ -27,15 +27,15 @@ class MiruFileLoggerTest {
     @Test
     fun `appends utf8 lines with level tag and thread`() {
         install()
-        MiruFileLogger.write("INFO", "MiruTime.app", "started глава")
-        MiruFileLogger.write("ERROR", "MiruTime.reader", "broken")
+        MiruFileLogger.write("INFO", "Yomika.app", "started глава")
+        MiruFileLogger.write("ERROR", "Yomika.reader", "broken")
         MiruFileLogger.flush()
 
         val lines = MiruFileLogger.logFile(dir).readLines()
         assertEquals(2, lines.size)
-        assertTrue(lines[0].contains(" INFO MiruTime.app ["))
+        assertTrue(lines[0].contains(" INFO Yomika.app ["))
         assertTrue(lines[0].endsWith("started глава"))
-        assertTrue(lines[1].contains(" ERROR MiruTime.reader ["))
+        assertTrue(lines[1].contains(" ERROR Yomika.reader ["))
         assertTrue(lines[1].endsWith("broken"))
     }
 
