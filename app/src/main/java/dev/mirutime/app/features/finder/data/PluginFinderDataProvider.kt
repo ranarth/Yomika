@@ -80,7 +80,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private const val TAG = "MiruTime.Finder"
+private const val TAG = "Yomika.Finder"
 
 // A broken catalogue cover can fail on every visible tile at once. Keep the
 // automatic repair to one source round-trip per URL per window.

@@ -172,7 +172,7 @@ fun AboutSettingsScreen(contentPadding: PaddingValues) {
                             toast(resources.getString(R.string.st_support_logs_empty))
                         } else {
                             exportLogs.launch(
-                                "mirutime-logs-" + LOG_FILE_TIMESTAMP.format(Instant.now()) + ".txt",
+                                "yomika-logs-" + LOG_FILE_TIMESTAMP.format(Instant.now()) + ".txt",
                             )
                         }
                     },

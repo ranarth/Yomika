@@ -5,7 +5,7 @@ import java.util.Locale
 
 /** Logcat for every level; WARN/ERROR (and INFO) also land in the file export. */
 object MiruLog {
-    private const val TAG = "MiruTime"
+    private const val TAG = "Yomika"
     private const val MAX_FIELD_CHARS = 120
     private val UNSAFE_FIELD_CHARS = Regex("[\\s=]+")
 
