@@ -90,7 +90,7 @@ object MiruSize {
     val IconSlot = 20.dp     // non-interactive glyph slot next to a row title
     val NarrowContent = 340.dp // stack paired actions below this content width
     val StatStripHeight = 56.dp // compact stat row; heightIn lets it grow at large text
-    val ScreenPad = MiruSpace.S
+    val ScreenPad = MiruSpace.L
     val Gap = MiruSpace.S    // between stacked cards
     val SectionGap = MiruSpace.M
     val CardPad = MiruSpace.M

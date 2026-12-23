@@ -477,8 +477,8 @@ fun MigrationScreen(
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(MiruSize.Gap),
                 contentPadding = PaddingValues(
-                    start = MiruSize.ScreenPad,
-                    end = MiruSize.ScreenPad,
+                    start = MiruSpace.L,
+                    end = MiruSpace.L,
                     top = contentPadding.calculateTopPadding() + MiruSpace.Xs,
                     bottom = contentPadding.calculateBottomPadding() + ctaClearance,
                 ),
@@ -823,14 +823,21 @@ private fun HistoryTabContent(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
-        SectionHeader(
-            title = stringResource(R.string.migration_history_title),
-            description = stringResource(R.string.migration_history_desc),
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(MiruSpace.Xxs)) {
+            Text(
+                text = stringResource(R.string.migration_history_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.migration_history_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalMiruExtraColors.current.muted,
+            )
+        }
         when {
             loading -> Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 MigrationStateCard(
                     title = stringResource(R.string.migration_loading),
@@ -838,8 +845,7 @@ private fun HistoryTabContent(
                 )
             }
             error != null -> Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 MigrationErrorCard(
                     message = error.ifBlank { stringResource(R.string.migration_unknown_error) },
@@ -847,8 +853,7 @@ private fun HistoryTabContent(
                 )
             }
             groups.isEmpty() -> Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 MigrationStateCard(
                     title = stringResource(R.string.migration_history_empty),
