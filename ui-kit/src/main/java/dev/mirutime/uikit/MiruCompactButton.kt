@@ -61,7 +61,7 @@ fun MiruCompactButton(
 ) {
     val extra = LocalMiruExtraColors.current
     val plate = miruCardSurface()
-    val shape = RoundedCornerShape(MiruRadius.Control)
+    val shape = RoundedCornerShape(50)
     val baseInk = when {
         ink != null -> ink
         muted -> extra.muted

@@ -15,7 +15,7 @@ object MiruRadius {
     val Split = 4.dp      // split-progress and small plates
     val Cover = 12.dp      // book covers, inner thumbnails
     val Chip = 8.dp       // filter chips
-    val Control = 6.dp    // buttons, outlined fields and compact controls
+    val Control = 20.dp   // Stitch rounded controls
     val Inner = 12.dp      // tiles nested inside a card
     val Card = 20.dp       // cards, plates, panels
     val Large = 20.dp      // medium containers and overlay surfaces

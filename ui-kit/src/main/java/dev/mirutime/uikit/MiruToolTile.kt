@@ -41,7 +41,7 @@ fun MiruToolTile(
     enabled: Boolean = true,
 ) {
     val extra = LocalMiruExtraColors.current
-    val shape = RoundedCornerShape(MiruRadius.Control)
+    val shape = RoundedCornerShape(MiruRadius.Xl)
     Column(
         verticalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
@@ -66,7 +66,7 @@ fun MiruToolTile(
             Box(
                 modifier = Modifier
                     .size(22.dp)
-                    .clip(RoundedCornerShape(MiruRadius.Split))
+                    .clip(RoundedCornerShape(50))
                     .background(extra.accent.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center,
             ) {
@@ -93,7 +93,7 @@ fun MiruToolTile(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .padding(start = MiruSpace.Xs)
-                        .clip(RoundedCornerShape(MiruRadius.Split))
+                        .clip(RoundedCornerShape(50))
                         .background(
                             if (badgeHighlighted) {
                                 extra.accent.copy(alpha = 0.18f)

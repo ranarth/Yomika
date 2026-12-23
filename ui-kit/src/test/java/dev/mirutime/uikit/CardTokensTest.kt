@@ -9,7 +9,7 @@ class CardTokensTest {
     @Test
     fun `card geometry is the stitch set`() {
         assertEquals(20.dp, MiruRadius.Card)
-        assertEquals(6.dp, MiruRadius.Control)
+        assertEquals(20.dp, MiruRadius.Control)
         assertEquals(12.dp, MiruRadius.Cover)
         assertEquals(8.dp, MiruRadius.Chip)
         assertEquals(20.dp, MiruRadius.Sheet)
