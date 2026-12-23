@@ -156,8 +156,9 @@ fun Modifier.compactTouchTarget(surface: Dp): Modifier = layout { measurable, co
 }
 
 val MiruShapes = Shapes(
-    extraSmall = RoundedCornerShape(MiruRadius.Cover),
-    small = RoundedCornerShape(MiruRadius.Control),
+    extraSmall = RoundedCornerShape(MiruRadius.BadgeLarge),
+    // Material buttons/text buttons default to small: Stitch pills.
+    small = RoundedCornerShape(50),
     medium = RoundedCornerShape(MiruRadius.Card),
     large = RoundedCornerShape(MiruRadius.Plate),
     extraLarge = RoundedCornerShape(topStart = MiruRadius.Sheet, topEnd = MiruRadius.Sheet),
