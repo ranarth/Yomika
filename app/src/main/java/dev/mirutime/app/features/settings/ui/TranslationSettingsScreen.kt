@@ -834,47 +834,65 @@ fun PromptManagerSheet(
                     color = extra.muted,
                 )
             }
+            // Stitch: each preset is its own pill card with a close icon.
             s.promptPresets.toList().forEach { (name, prompt) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { text = prompt }, modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.fillMaxWidth(),
-                            maxLines = 1,
-                        )
-                    }
-                    IconButton(onClick = { s.promptPresets.removeAll { it.first == name } }) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.st_delete),
-                            tint = extra.muted,
-                            modifier = Modifier.padding(0.dp),
-                        )
+                MiruCard(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(MiruRadius.Xl),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        start = MiruSpace.L,
+                        end = MiruSpace.S,
+                        top = MiruSpace.Xs,
+                        bottom = MiruSpace.Xs,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = MiruSpace.S),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { text = prompt }, modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth(),
+                                maxLines = 1,
+                            )
+                        }
+                        IconButton(onClick = { s.promptPresets.removeAll { it.first == name } }) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.st_delete),
+                                tint = extra.muted,
+                                modifier = Modifier.padding(0.dp),
+                            )
+                        }
                     }
                 }
             }
-            MiruTextField(
-                value = presetName,
-                onValueChange = { presetName = it.take(32) },
-                label = stringResource(R.string.st_tr_preset_name),
-                singleLine = true,
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = MiruSpace.S),
-            )
-            TextButton(
-                onClick = {
-                    s.promptPresets.removeAll { it.first.equals(clean, ignoreCase = true) }
-                    s.promptPresets.add(0, clean to text)
-                    presetName = ""
-                },
-                enabled = clean.isNotEmpty() && text.isNotBlank(),
             ) {
-                Text(
-                    text = stringResource(R.string.st_tr_preset_save),
-                    style = MaterialTheme.typography.labelLarge,
+                MiruTextField(
+                    value = presetName,
+                    onValueChange = { presetName = it.take(32) },
+                    label = stringResource(R.string.st_tr_preset_name),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
                 )
+                MiruButton(
+                    onClick = {
+                        s.promptPresets.removeAll { it.first.equals(clean, ignoreCase = true) }
+                        s.promptPresets.add(0, clean to text)
+                        presetName = ""
+                    },
+                    enabled = clean.isNotEmpty() && text.isNotBlank(),
+                ) {
+                    Text(text = stringResource(R.string.st_tr_preset_save))
+                }
             }
         }
         SettingsSwitchRow(
