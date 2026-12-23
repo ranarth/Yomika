@@ -1,6 +1,15 @@
 package dev.mirutime.app.features.settings.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Download
@@ -12,7 +21,16 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +44,12 @@ import dev.mirutime.app.R
 import dev.mirutime.uikit.LocalMiruLocale
 import dev.mirutime.uikit.MiruActionRow
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
+import dev.mirutime.uikit.LocalMiruExtraColors
+import dev.mirutime.uikit.MiruRadius
+import dev.mirutime.uikit.MiruSpace
+import dev.mirutime.uikit.miruCardBorder
+import dev.mirutime.uikit.miruCardElevation
+import dev.mirutime.uikit.miruCardSurface
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.feature.reader.ReaderStyle
 import dev.mirutime.app.features.settings.data.AppSettings
@@ -62,12 +85,12 @@ fun SettingsScreen(
         stringResource(R.string.loading_value)
     }
 
-    SettingsPage(contentPadding) {
+    Box(Modifier.fillMaxSize()) {
+    SettingsPage(contentPadding, bottomInset = 72.dp) {
         item(key = "app") {
-            MiruSectionCard(
+            SettingsGroup(
                 title = stringResource(R.string.st_group_app),
                 description = stringResource(R.string.st_group_app_desc),
-                contentPadding = PaddingValues(0.dp),
             ) {
                 MiruActionRow(
                     icon = Icons.Filled.Palette,
@@ -107,10 +130,9 @@ fun SettingsScreen(
             }
         }
         item(key = "reading") {
-            MiruSectionCard(
+            SettingsGroup(
                 title = stringResource(R.string.st_group_reading),
                 description = stringResource(R.string.st_group_reading_desc),
-                contentPadding = PaddingValues(0.dp),
             ) {
                 MiruActionRow(
                     icon = Icons.Filled.MenuBook,
@@ -145,10 +167,9 @@ fun SettingsScreen(
             }
         }
         item(key = "system") {
-            MiruSectionCard(
+            SettingsGroup(
                 title = stringResource(R.string.st_group_system),
                 description = stringResource(R.string.st_group_system_desc),
-                contentPadding = PaddingValues(0.dp),
             ) {
                 MiruActionRow(
                     icon = Icons.Filled.Public,
@@ -182,6 +203,64 @@ fun SettingsScreen(
                     onClick = { onOpen(SettingsRoutes.About) },
                 )
             }
+        }
+    }
+    // Stitch layout: FAB shortcut straight to the translation logs.
+    FloatingActionButton(
+        onClick = { onOpen(SettingsRoutes.TranslationLogs) },
+        shape = RoundedCornerShape(MiruRadius.Large),
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(
+                end = MiruSpace.L,
+                bottom = contentPadding.calculateBottomPadding() + MiruSpace.L,
+            )
+            .size(56.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Terminal,
+            contentDescription = stringResource(R.string.st_tr_logs),
+        )
+    }
+    }
+}
+
+// Stitch layout: the group title and description sit above the card, the
+// card itself holds only the rows.
+@Composable
+private fun SettingsGroup(
+    title: String,
+    description: String,
+    content: @Composable () -> Unit,
+) {
+    val extra = LocalMiruExtraColors.current
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = MiruSpace.Xs),
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = extra.muted,
+            modifier = Modifier.padding(horizontal = MiruSpace.Xs),
+        )
+        Spacer(Modifier.height(MiruSpace.S))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(MiruRadius.Card),
+            color = miruCardSurface(),
+            shadowElevation = miruCardElevation(),
+            border = miruCardBorder(),
+            tonalElevation = 0.dp,
+        ) {
+            Column(Modifier.fillMaxWidth()) { content() }
         }
     }
 }

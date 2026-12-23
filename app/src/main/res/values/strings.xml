@@ -1115,6 +1115,14 @@
     <string name="st_tr_log_detail_units_fmt">%1$d paragraphs · %2$d chars</string>
     <string name="st_tr_log_detail_attempt_fmt">Attempt %1$d</string>
     <string name="st_tr_log_detail_error">Error</string>
+    <string name="st_tr_logs_live">Live stream</string>
+    <string name="st_tr_logs_sessions_fmt">%1$d sessions</string>
+    <string name="st_tr_logs_stream_desc">AI API translation stream</string>
+    <string name="st_tr_logs_search_hint">Search model, host, key…</string>
+    <string name="st_tr_logs_no_match">No matching translation log entries.</string>
+    <string name="st_tr_logs_stream_title">Translation Stream</string>
+    <string name="st_tr_logs_stream_keep">Keeping your AI translation stream steady.</string>
+    <string name="st_tr_logs_copy_raw">Copy raw log</string>
     <string name="st_tr_prompts">Translation prompt</string>
     <string name="st_tr_prompts_desc">Instructions for AI translation providers</string>
     <string name="st_tr_system_prompt">System prompt</string>

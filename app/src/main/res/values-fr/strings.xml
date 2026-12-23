@@ -1905,4 +1905,12 @@
     <string name="st_tr_log_detail_units_fmt">%1$d paragraphes · %2$d caractères</string>
     <string name="st_tr_log_detail_attempt_fmt">Tentative %1$d</string>
     <string name="st_tr_log_detail_error">Erreur</string>
+    <string name="st_tr_logs_live">Flux en direct</string>
+    <string name="st_tr_logs_sessions_fmt">%1$d sessions</string>
+    <string name="st_tr_logs_stream_desc">Flux de traduction par API IA</string>
+    <string name="st_tr_logs_search_hint">Rechercher modèle, hôte, clé…</string>
+    <string name="st_tr_logs_no_match">Aucune entrée de journal de traduction correspondante.</string>
+    <string name="st_tr_logs_stream_title">Flux de traduction</string>
+    <string name="st_tr_logs_stream_keep">Garde ton flux de traduction IA stable.</string>
+    <string name="st_tr_logs_copy_raw">Copier le journal brut</string>
 </resources>

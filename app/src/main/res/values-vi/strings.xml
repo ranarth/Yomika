@@ -1877,4 +1877,12 @@
     <string name="st_tr_log_detail_units_fmt">%1$d đoạn · %2$d ký tự</string>
     <string name="st_tr_log_detail_attempt_fmt">Lần thử %1$d</string>
     <string name="st_tr_log_detail_error">Lỗi</string>
+    <string name="st_tr_logs_live">Luồng trực tiếp</string>
+    <string name="st_tr_logs_sessions_fmt">%1$d phiên</string>
+    <string name="st_tr_logs_stream_desc">Luồng dịch API AI</string>
+    <string name="st_tr_logs_search_hint">Tìm mô hình, máy chủ, khóa…</string>
+    <string name="st_tr_logs_no_match">Không có mục nhật ký dịch phù hợp.</string>
+    <string name="st_tr_logs_stream_title">Luồng dịch</string>
+    <string name="st_tr_logs_stream_keep">Giữ luồng dịch AI của bạn ổn định.</string>
+    <string name="st_tr_logs_copy_raw">Sao chép nhật ký thô</string>
 </resources>

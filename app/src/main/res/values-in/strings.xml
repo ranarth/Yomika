@@ -1093,6 +1093,14 @@
     <string name="st_tr_log_detail_units_fmt">%1$d paragraf · %2$d karakter</string>
     <string name="st_tr_log_detail_attempt_fmt">Percobaan %1$d</string>
     <string name="st_tr_log_detail_error">Error</string>
+    <string name="st_tr_logs_live">Stream langsung</string>
+    <string name="st_tr_logs_sessions_fmt">%1$d sesi</string>
+    <string name="st_tr_logs_stream_desc">Stream terjemahan API AI</string>
+    <string name="st_tr_logs_search_hint">Cari model, host, key…</string>
+    <string name="st_tr_logs_no_match">Tidak ada entri log terjemahan yang cocok.</string>
+    <string name="st_tr_logs_stream_title">Stream Terjemahan</string>
+    <string name="st_tr_logs_stream_keep">Menjaga stream terjemahan AI kamu tetap stabil.</string>
+    <string name="st_tr_logs_copy_raw">Salin log mentah</string>
     <string name="st_tr_prompts">Prompt terjemahan</string>
     <string name="st_tr_prompts_desc">Instruksi untuk penyedia terjemahan AI</string>
     <string name="st_tr_system_prompt">Prompt sistem</string>

@@ -1905,4 +1905,12 @@
     <string name="st_tr_log_detail_units_fmt">%1$d párrafos · %2$d caracteres</string>
     <string name="st_tr_log_detail_attempt_fmt">Intento %1$d</string>
     <string name="st_tr_log_detail_error">Error</string>
+    <string name="st_tr_logs_live">Transmisión en vivo</string>
+    <string name="st_tr_logs_sessions_fmt">%1$d sesiones</string>
+    <string name="st_tr_logs_stream_desc">Transmisión de traducción por API de IA</string>
+    <string name="st_tr_logs_search_hint">Buscar modelo, host, clave…</string>
+    <string name="st_tr_logs_no_match">No hay entradas de registro de traducción coincidentes.</string>
+    <string name="st_tr_logs_stream_title">Transmisión de traducción</string>
+    <string name="st_tr_logs_stream_keep">Manteniendo estable tu transmisión de traducción con IA.</string>
+    <string name="st_tr_logs_copy_raw">Copiar registro sin procesar</string>
 </resources>

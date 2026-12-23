@@ -14,7 +14,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -26,8 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.mirutime.app.R
 import dev.mirutime.app.features.translation.data.TranslationLogEntry
@@ -37,12 +53,14 @@ import dev.mirutime.uikit.AppBottomSheet
 import dev.mirutime.uikit.ChipOption
 import dev.mirutime.uikit.ChipRow
 import dev.mirutime.uikit.LocalMiruExtraColors
+import dev.mirutime.uikit.MiruRadius
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.MiruSpace
 import dev.mirutime.uikit.SettingsInfoRow
 import dev.mirutime.uikit.SettingsPage
-import dev.mirutime.uikit.SettingsValueRow
+import dev.mirutime.uikit.miruCardBorder
+import dev.mirutime.uikit.miruCardElevation
+import dev.mirutime.uikit.miruCardSurface
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -76,6 +94,15 @@ private fun outcomeLabel(outcome: String): String = stringResource(
     },
 )
 
+private fun outcomeTag(outcome: String): String = when (outcome) {
+    TranslationLogOutcome.SUCCESS.name -> "OK"
+    TranslationLogOutcome.FAILED.name -> "ERR"
+    TranslationLogOutcome.TIMEOUT.name -> "TIMEOUT"
+    TranslationLogOutcome.CACHE.name -> "CACHE"
+    TranslationLogOutcome.CANCELLED.name -> "CANCELLED"
+    else -> "RUNNING"
+}
+
 private fun formatDuration(durationMs: Long?): String {
     val ms = durationMs ?: return "—"
     return if (ms < 1_000) "$ms ms" else String.format(Locale.US, "%.1f s", ms / 1_000.0)
@@ -84,106 +111,287 @@ private fun formatDuration(durationMs: Long?): String {
 private fun formatTime(timestampMs: Long): String =
     SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(timestampMs))
 
-/**
- * Translation logs: every provider request with the model and masked API
- * key that actually ran, newest first. Tap an entry for attempts and the
- * error detail.
- */
+private fun shortId(id: String): String = "#" + id.takeLast(4)
+
+private fun rawLogText(entries: List<TranslationLogEntry>): String =
+    entries.joinToString("\n\n") { entry ->
+        buildString {
+            appendLine("===== [START: ${formatTime(entry.timestampMs)}] =====")
+            appendLine(
+                "${formatTime(entry.timestampMs)} batch ${shortId(entry.id)} " +
+                    "(${entry.units} blocks) ${entry.outcome.lowercase()}",
+            )
+            entry.attempts.forEach { attempt ->
+                appendLine(
+                    "attempt ${attempt.attempt} [${outcomeTag(attempt.outcome)}] " +
+                        formatDuration(attempt.durationMs) +
+                        (attempt.httpStatus?.let { " HTTP $it" } ?: "") +
+                        (attempt.error?.let { " $it" } ?: ""),
+                )
+            }
+            appendLine("===== [STATUS] =====")
+            appendLine(
+                "${shortId(entry.id)} ${entry.outcome} " +
+                    "(${entry.model ?: entry.provider}) ${formatDuration(entry.durationMs)}",
+            )
+            entry.host?.let { appendLine("Host: $it") }
+            entry.error?.let { appendLine(it) }
+        }.trimEnd()
+    }
+
 @Composable
 fun TranslationLogsScreen(contentPadding: PaddingValues) {
     val liveEntries by TranslationLogStore.entries.collectAsState()
     var pausedSnapshot by remember { mutableStateOf<List<TranslationLogEntry>?>(null) }
     val entries = pausedSnapshot ?: liveEntries
     var filter by remember { mutableStateOf<String?>(null) }
+    var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<TranslationLogEntry?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
     val extra = LocalMiruExtraColors.current
+    val clipboard = LocalClipboardManager.current
 
-    val filtered = if (filter == null) {
-        entries
-    } else {
-        entries.filter { it.outcome == filter }
+    val filtered = entries.filter { entry ->
+        (filter == null || entry.outcome == filter) &&
+            (query.isBlank() || listOfNotNull(
+                entry.provider, entry.model, entry.keyLabel, entry.host,
+                entry.error, entry.outcome,
+            ).any { it.contains(query, ignoreCase = true) })
     }
 
     SettingsPage(contentPadding) {
-        item(key = "logs") {
-            MiruSectionCard(
-                title = stringResource(R.string.st_tr_logs),
-                description = stringResource(
-                    R.string.st_tr_logs_count_fmt,
-                    entries.size,
-                ),
-                actionLabel = if (entries.isEmpty()) {
-                    null
-                } else {
-                    stringResource(R.string.st_tr_logs_clear)
-                },
-                onAction = { confirmClear = true },
-                contentPadding = PaddingValues(0.dp),
+        item(key = "live") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = MiruSpace.Xs),
             ) {
-                SettingsValueRow(
-                    title = stringResource(R.string.st_tr_logs),
-                    value = stringResource(
-                        if (pausedSnapshot == null) {
-                            R.string.st_tr_logs_pause
-                        } else {
-                            R.string.st_tr_logs_resume
-                        },
-                    ),
-                    onClick = {
-                        pausedSnapshot = if (pausedSnapshot == null) {
-                            liveEntries
-                        } else {
-                            null
-                        }
-                    },
-                )
-                MiruRowDivider()
-                ChipRow(
-                    options = listOf(
-                        ChipOption("all", stringResource(R.string.st_tr_logs_filter_all)),
-                        ChipOption(
-                            TranslationLogOutcome.SUCCESS.name,
-                            stringResource(R.string.st_tr_log_success),
-                        ),
-                        ChipOption(
-                            TranslationLogOutcome.FAILED.name,
-                            stringResource(R.string.st_tr_log_failed),
-                        ),
-                        ChipOption(
-                            TranslationLogOutcome.TIMEOUT.name,
-                            stringResource(R.string.st_tr_log_timeout),
-                        ),
-                        ChipOption(
-                            TranslationLogOutcome.CACHE.name,
-                            stringResource(R.string.st_tr_log_cache),
-                        ),
-                    ),
-                    selectedIds = setOf(filter ?: "all"),
-                    onToggle = { id -> filter = if (id == "all") null else id },
-                    contentPadding = PaddingValues(MiruSpace.L),
-                )
-                if (filtered.isEmpty()) {
+                Column(Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.st_tr_logs_live),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.st_tr_logs_sessions_fmt,
+                                entries.size,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = extra.muted,
+                        )
+                    }
                     Text(
-                        text = stringResource(R.string.st_tr_logs_empty),
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = stringResource(R.string.st_tr_logs_stream_desc),
+                        style = MaterialTheme.typography.bodySmall,
                         color = extra.muted,
-                        modifier = Modifier.padding(
-                            horizontal = MiruSpace.L,
-                            vertical = MiruSpace.M,
-                        ),
                     )
                 }
-                filtered.forEachIndexed { index, entry ->
-                    if (index > 0) MiruRowDivider()
-                    TranslationLogRow(entry = entry, onClick = { selected = entry })
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.clickable {
+                        pausedSnapshot = if (pausedSnapshot == null) liveEntries else null
+                    },
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+                        modifier = Modifier.padding(
+                            horizontal = MiruSpace.M,
+                            vertical = MiruSpace.S,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = if (pausedSnapshot == null) {
+                                Icons.Filled.Pause
+                            } else {
+                                Icons.Filled.PlayArrow
+                            },
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = stringResource(
+                                if (pausedSnapshot == null) {
+                                    R.string.st_tr_logs_pause
+                                } else {
+                                    R.string.st_tr_logs_resume
+                                },
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "search") {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                leadingIcon = {
+                    Icon(Icons.Filled.Search, contentDescription = null)
+                },
+                placeholder = {
+                    Text(stringResource(R.string.st_tr_logs_search_hint))
+                },
+                shape = RoundedCornerShape(MiruRadius.Large),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item(key = "filters") {
+            ChipRow(
+                options = listOf(
+                    ChipOption("all", stringResource(R.string.st_tr_logs_filter_all)),
+                    ChipOption(
+                        TranslationLogOutcome.SUCCESS.name,
+                        stringResource(R.string.st_tr_log_success),
+                    ),
+                    ChipOption(
+                        TranslationLogOutcome.FAILED.name,
+                        stringResource(R.string.st_tr_log_failed),
+                    ),
+                    ChipOption(
+                        TranslationLogOutcome.TIMEOUT.name,
+                        stringResource(R.string.st_tr_log_timeout),
+                    ),
+                    ChipOption(
+                        TranslationLogOutcome.CACHE.name,
+                        stringResource(R.string.st_tr_log_cache),
+                    ),
+                ),
+                selectedIds = setOf(filter ?: "all"),
+                onToggle = { id -> filter = if (id == "all") null else id },
+                contentPadding = PaddingValues(0.dp),
+            )
+        }
+        item(key = "terminal") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(MiruRadius.Card),
+                color = miruCardSurface(),
+                shadowElevation = miruCardElevation(),
+                border = miruCardBorder(),
+                tonalElevation = 0.dp,
+            ) {
+                Column(Modifier.padding(MiruSpace.L)) {
+                    if (filtered.isEmpty()) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(vertical = MiruSpace.Xl),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Terminal,
+                                contentDescription = null,
+                                tint = extra.muted,
+                                modifier = Modifier.size(32.dp),
+                            )
+                            Spacer(Modifier.height(MiruSpace.S))
+                            Text(
+                                text = stringResource(
+                                    if (entries.isEmpty()) {
+                                        R.string.st_tr_logs_empty
+                                    } else {
+                                        R.string.st_tr_logs_no_match
+                                    },
+                                ),
+                                style = MaterialTheme.typography.bodyMedium
+                                    .copy(fontFamily = FontFamily.Monospace),
+                                color = extra.muted,
+                            )
+                        }
+                    }
+                    filtered.forEachIndexed { index, entry ->
+                        if (index > 0) {
+                            Spacer(Modifier.height(MiruSpace.M))
+                            MiruRowDivider()
+                            Spacer(Modifier.height(MiruSpace.M))
+                        }
+                        TerminalLogBlock(entry = entry, onClick = { selected = entry })
+                    }
+                }
+            }
+        }
+        item(key = "stream-actions") {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(MiruRadius.Card),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = miruCardBorder(),
+                tonalElevation = 0.dp,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+                    modifier = Modifier.padding(MiruSpace.L),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.st_tr_logs_stream_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.st_tr_logs_stream_keep),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = extra.muted,
+                        )
+                        Spacer(Modifier.height(MiruSpace.S))
+                        Button(
+                            onClick = {
+                                clipboard.setText(AnnotatedString(rawLogText(filtered)))
+                            },
+                            enabled = filtered.isNotEmpty(),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.ContentCopy,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.size(MiruSpace.Xs))
+                            Text(stringResource(R.string.st_tr_logs_copy_raw))
+                        }
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.errorContainer,
+                    ) {
+                        IconButton(
+                            onClick = { confirmClear = true },
+                            enabled = entries.isNotEmpty(),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DeleteOutline,
+                                contentDescription = stringResource(R.string.st_tr_logs_clear),
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 
     selected?.let { entry ->
-        // Re-read the live entry so a running request updates in the sheet.
         val live = entries.firstOrNull { it.id == entry.id } ?: entry
         TranslationLogDetailSheet(entry = live, onClose = { selected = null })
     }
@@ -206,78 +414,109 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun TranslationLogRow(entry: TranslationLogEntry, onClick: () -> Unit) {
+private fun TerminalLogBlock(entry: TranslationLogEntry, onClick: () -> Unit) {
     val extra = LocalMiruExtraColors.current
     val color = outcomeColor(entry.outcome)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+    val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+    Column(
+        verticalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .clip(CircleShape)
-                .background(color),
+        Text(
+            text = "===== [START: ${formatTime(entry.timestampMs)}] =====",
+            style = mono,
+            color = extra.muted,
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = listOfNotNull(
-                    providerLabel(entry.provider),
-                    entry.model?.takeIf { it.isNotBlank() },
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = listOfNotNull(
-                    formatTime(entry.timestampMs),
-                    entry.keyLabel,
-                    entry.host,
-                    if (entry.units > 0) {
-                        stringResource(
-                            R.string.st_tr_log_detail_units_fmt,
-                            entry.units,
-                            entry.chars,
-                        )
-                    } else {
-                        null
-                    },
-                ).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = extra.muted,
-            )
-            entry.error?.takeIf { it.isNotBlank() }?.let { error ->
-                Text(
-                    text = error,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = LogFailed,
-                    maxLines = 2,
-                )
-            }
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(color.copy(alpha = 0.16f))
-                    .padding(horizontal = MiruSpace.S, vertical = 2.dp),
+        Text(
+            text = "${formatTime(entry.timestampMs)} batch ${shortId(entry.id)}" +
+                if (entry.units > 0) " (${entry.units} blocks) sending..." else " sending...",
+            style = mono,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        entry.attempts.forEach { attempt ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
             ) {
                 Text(
-                    text = outcomeLabel(entry.outcome),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = color,
+                    text = "${formatTime(entry.timestampMs)} #${attempt.attempt}",
+                    style = mono,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(MiruRadius.Split))
+                        .background(outcomeColor(attempt.outcome).copy(alpha = 0.16f))
+                        .padding(horizontal = MiruSpace.Xs, vertical = 1.dp),
+                ) {
+                    Text(
+                        text = outcomeTag(attempt.outcome),
+                        style = MaterialTheme.typography.labelSmall
+                            .copy(fontFamily = FontFamily.Monospace),
+                        color = outcomeColor(attempt.outcome),
+                    )
+                }
+                Text(
+                    text = listOfNotNull(
+                        formatDuration(attempt.durationMs),
+                        attempt.httpStatus?.toString(),
+                        attempt.keyLabel,
+                    ).joinToString(" · "),
+                    style = mono,
+                    color = extra.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
+            attempt.error?.takeIf { it.isNotBlank() }?.let { error ->
+                Text(text = error, style = mono, color = LogFailed, maxLines = 2)
+            }
+        }
+        Text(
+            text = "===== [STATUS] =====",
+            style = mono,
+            color = extra.muted,
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+        ) {
             Text(
-                text = formatDuration(entry.durationMs),
-                style = MaterialTheme.typography.bodySmall,
+                text = shortId(entry.id),
+                style = mono,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(text = outcomeLabel(entry.outcome), style = mono, color = color)
+            Text(
+                text = "(${(entry.model ?: providerLabel(entry.provider)).uppercase()})",
+                style = mono,
                 color = extra.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Text(
+            text = "Total: ${entry.units} blocks | ${entry.chars}c | " +
+                formatDuration(entry.durationMs),
+            style = mono,
+            color = color,
+        )
+        entry.host?.let { host ->
+            Text(text = "Host: $host", style = mono, color = extra.muted)
+        }
+        entry.keyLabel?.let { key ->
+            Text(text = "Key: $key", style = mono, color = extra.muted)
+        }
+        Text(
+            text = when (entry.outcome) {
+                TranslationLogOutcome.SUCCESS.name,
+                TranslationLogOutcome.CACHE.name -> "=====[DONE]====="
+                TranslationLogOutcome.RUNNING.name -> "=====[RUNNING]====="
+                else -> "=====[${entry.outcome}]====="
+            },
+            style = mono,
+            color = color,
+        )
     }
 }
 

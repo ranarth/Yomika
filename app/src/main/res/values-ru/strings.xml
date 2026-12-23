@@ -1128,6 +1128,14 @@
     <string name="st_tr_log_detail_units_fmt">Абзацев: %1$d · символов: %2$d</string>
     <string name="st_tr_log_detail_attempt_fmt">Попытка %1$d</string>
     <string name="st_tr_log_detail_error">Ошибка</string>
+    <string name="st_tr_logs_live">Живой поток</string>
+    <string name="st_tr_logs_sessions_fmt">Сессий: %1$d</string>
+    <string name="st_tr_logs_stream_desc">Поток переводов через AI API</string>
+    <string name="st_tr_logs_search_hint">Поиск модели, хоста, ключа…</string>
+    <string name="st_tr_logs_no_match">Нет подходящих записей журнала перевода.</string>
+    <string name="st_tr_logs_stream_title">Поток перевода</string>
+    <string name="st_tr_logs_stream_keep">Поддерживаем стабильный поток AI-перевода.</string>
+    <string name="st_tr_logs_copy_raw">Копировать сырой журнал</string>
     <string name="st_tr_prompts">Промпт перевода</string>
     <string name="st_tr_prompts_desc">Инструкции для ИИ-сервисов перевода</string>
     <string name="st_tr_system_prompt">Системный промпт</string>

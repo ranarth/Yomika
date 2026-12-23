@@ -1891,4 +1891,12 @@
     <string name="st_tr_log_detail_units_fmt">%1$d paragraf · %2$d karakter</string>
     <string name="st_tr_log_detail_attempt_fmt">Deneme %1$d</string>
     <string name="st_tr_log_detail_error">Hata</string>
+    <string name="st_tr_logs_live">Canlı akış</string>
+    <string name="st_tr_logs_sessions_fmt">%1$d oturum</string>
+    <string name="st_tr_logs_stream_desc">Yapay zeka API çeviri akışı</string>
+    <string name="st_tr_logs_search_hint">Model, ana bilgisayar, anahtar ara…</string>
+    <string name="st_tr_logs_no_match">Eşleşen çeviri günlüğü kaydı yok.</string>
+    <string name="st_tr_logs_stream_title">Çeviri Akışı</string>
+    <string name="st_tr_logs_stream_keep">Yapay zeka çeviri akışınızı sabit tutar.</string>
+    <string name="st_tr_logs_copy_raw">Ham günlüğü kopyala</string>
 </resources>

@@ -1946,4 +1946,12 @@
     <string name="st_tr_log_detail_units_fmt">%1$d فقرة · %2$d حرف</string>
     <string name="st_tr_log_detail_attempt_fmt">المحاولة %1$d</string>
     <string name="st_tr_log_detail_error">خطأ</string>
+    <string name="st_tr_logs_live">البث المباشر</string>
+    <string name="st_tr_logs_sessions_fmt">%1$d جلسة</string>
+    <string name="st_tr_logs_stream_desc">بث ترجمة واجهة الذكاء الاصطناعي</string>
+    <string name="st_tr_logs_search_hint">ابحث عن النموذج أو المضيف أو المفتاح…</string>
+    <string name="st_tr_logs_no_match">لا توجد إدخالات سجل ترجمة مطابقة.</string>
+    <string name="st_tr_logs_stream_title">بث الترجمة</string>
+    <string name="st_tr_logs_stream_keep">الحفاظ على استقرار بث الترجمة بالذكاء الاصطناعي.</string>
+    <string name="st_tr_logs_copy_raw">نسخ السجل الخام</string>
 </resources>
