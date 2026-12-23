@@ -1867,6 +1867,10 @@
     <string name="st_tr_partial_cache_count_fmt">%1$d Blöcke gespeichert</string>
     <string name="st_tr_partial_cache_clear_desc">Dadurch werden %1$d gespeicherte Teilblöcke verworfen; unfertige Kapitel müssen diese Teile erneut übersetzen. Fertige Kapitelübersetzungen bleiben erhalten.</string>
     <string name="st_tr_partial_cache_cleared">Cache geleert</string>
+    <string name="st_tr_partial_cache_ttl">Lebensdauer des Teil-Caches</string>
+    <string name="st_tr_partial_cache_ttl_desc">Wie lange unfertige Übersetzungsteile zum Fortsetzen aufbewahrt werden. Standard: 24 Stunden</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d Std.</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d Tg.</string>
     <string name="st_tr_logs_pause">Zeitüberschreitung</string>
     <string name="st_tr_logs_resume">Übersetzungsprotokolle</string>
     <string name="st_tr_logs_filter_all">Protokolle löschen</string>

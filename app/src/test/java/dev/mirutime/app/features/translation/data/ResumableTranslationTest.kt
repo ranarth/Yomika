@@ -73,7 +73,7 @@ class ResumableTranslationTest {
         ttlMs: Long = PartialTranslationStore.DEFAULT_TTL_MS,
     ): PartialTranslationStore {
         val dir = Files.createTempDirectory("partial-cache-test").toFile()
-        return PartialTranslationStore(File(dir, "partial.json"), now, ttlMs)
+        return PartialTranslationStore(File(dir, "partial.json"), now, { ttlMs })
     }
 
     @Test

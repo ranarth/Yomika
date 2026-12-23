@@ -1881,6 +1881,10 @@
     <string name="st_tr_partial_cache_count_fmt">%1$d blocs enregistrés</string>
     <string name="st_tr_partial_cache_clear_desc">Cela supprime %1$d blocs partiels enregistrés ; les chapitres inachevés devront retraduire ces parties. Les traductions de chapitres terminées sont conservées.</string>
     <string name="st_tr_partial_cache_cleared">Cache effacé</string>
+    <string name="st_tr_partial_cache_ttl">Durée du cache partiel</string>
+    <string name="st_tr_partial_cache_ttl_desc">Durée de conservation des parties de traduction inachevées pour reprendre. Par défaut : 24 heures</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d h</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d j</string>
     <string name="st_tr_logs_pause">Délai dépassé</string>
     <string name="st_tr_logs_resume">Journaux de traduction</string>
     <string name="st_tr_logs_filter_all">Effacer les journaux</string>

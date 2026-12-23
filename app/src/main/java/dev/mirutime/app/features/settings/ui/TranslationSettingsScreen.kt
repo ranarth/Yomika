@@ -602,6 +602,31 @@ fun TranslationSettingsScreen(
                     value = stringResource(R.string.st_tr_logs_count_fmt, logCount.size),
                     onClick = { onOpen(SettingsRoutes.TranslationLogs) },
                 )
+                SettingsSliderRow(
+                    title = stringResource(R.string.st_tr_partial_cache_ttl),
+                    subtitle = stringResource(R.string.st_tr_partial_cache_ttl_desc),
+                    valueText = when {
+                        s.partialCacheTtlMinutes < 60 -> stringResource(
+                            R.string.st_interval_minutes_fmt,
+                            s.partialCacheTtlMinutes,
+                        )
+                        s.partialCacheTtlMinutes < 1_440 -> stringResource(
+                            R.string.st_tr_partial_cache_hours_fmt,
+                            s.partialCacheTtlMinutes / 60,
+                        )
+                        else -> stringResource(
+                            R.string.st_tr_partial_cache_days_fmt,
+                            s.partialCacheTtlMinutes / 1_440,
+                        )
+                    },
+                    value = s.partialCacheTtlMinutes.toFloat(),
+                    range = 20f..4_320f,
+                    steps = 214,
+                    onChange = {
+                        s.partialCacheTtlMinutes =
+                            (it.toInt() / 20 * 20).coerceIn(20, 4_320)
+                    },
+                )
                 SettingsValueRow(
                     title = stringResource(R.string.st_tr_partial_cache_clear),
                     value = if (partialCleared && partialBlockCount == 0) {

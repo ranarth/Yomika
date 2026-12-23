@@ -1,6 +1,7 @@
 package dev.mirutime.app.features.translation.data
 
 import android.content.Context
+import dev.mirutime.app.features.settings.data.AppSettings
 import dev.mirutime.app.features.translation.domain.TranslationRequest
 import dev.mirutime.translator.TranslationUnit
 import java.io.File
@@ -74,7 +75,7 @@ internal fun sha256Hex(text: String): String =
 class PartialTranslationStore(
     private val file: File,
     private val now: () -> Long = System::currentTimeMillis,
-    private val ttlMs: Long = DEFAULT_TTL_MS,
+    private val ttlMs: () -> Long = { DEFAULT_TTL_MS },
     private val maxEntries: Int = DEFAULT_MAX_ENTRIES,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -104,7 +105,7 @@ class PartialTranslationStore(
                         mapOf(reason to units.size),
                     )
                 }
-                val cutoff = now() - ttlMs
+                val cutoff = now() - ttlMs()
                 val valid = LinkedHashMap<Int, String>()
                 val kept = LinkedHashMap<String, PartialTranslationBlock>()
                 val misses = LinkedHashMap<String, Int>()
@@ -216,7 +217,7 @@ class PartialTranslationStore(
     }
 
     private fun pruneLocked(all: MutableMap<String, PartialTranslationEntry>) {
-        val cutoff = now() - ttlMs
+        val cutoff = now() - ttlMs()
         val iterator = all.entries.iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next().value
@@ -254,7 +255,7 @@ class PartialTranslationStore(
     }
 
     companion object {
-        const val DEFAULT_TTL_MS: Long = 7L * 24 * 60 * 60 * 1000
+        const val DEFAULT_TTL_MS: Long = 24L * 60 * 60 * 1000
         const val DEFAULT_MAX_ENTRIES: Int = 200
         const val MISS_MISSING = "missing"
         const val MISS_EXPIRED = "expired"
@@ -281,6 +282,10 @@ object PartialTranslationCache {
                 if (store == null) {
                     store = PartialTranslationStore(
                         File(context.applicationContext.filesDir, FILE_NAME),
+                        ttlMs = {
+                            AppSettings.partialCacheTtlMinutes
+                                .coerceIn(20, 4_320) * 60_000L
+                        },
                     )
                 }
             }

@@ -216,6 +216,10 @@ object AppSettings {
     var timeoutSeconds by mutableIntStateOf(180)
     var maxAttempts by mutableIntStateOf(6)
     var maxCharsPerRequest by mutableIntStateOf(0)
+    // Partial (resumable) translation cache lifetime in minutes:
+    // 20 minutes .. 3 days, default 24 hours. Complete translations
+    // in Room never expire.
+    var partialCacheTtlMinutes by mutableIntStateOf(1_440)
     var chunkConcurrency by mutableIntStateOf(8)
     var useJsonSchema by mutableStateOf(false)
     // TRANSLATION_PARALLEL_ENABLED / _ORDER (TRANSLATION_FIRST | ORIGINAL_FIRST)
@@ -464,6 +468,7 @@ object AppSettings {
         timeoutSeconds = timeoutSeconds,
         maxAttempts = maxAttempts,
         maxCharsPerRequest = maxCharsPerRequest,
+        partialCacheTtlMinutes = partialCacheTtlMinutes.coerceIn(20, 4_320),
         chunkConcurrency = chunkConcurrency,
         useJsonSchema = useJsonSchema,
         parallelEnabled = parallelEnabled,
@@ -562,6 +567,7 @@ object AppSettings {
         timeoutSeconds = settings.timeoutSeconds
         maxAttempts = settings.maxAttempts
         maxCharsPerRequest = settings.maxCharsPerRequest
+        partialCacheTtlMinutes = settings.partialCacheTtlMinutes.coerceIn(20, 4_320)
         chunkConcurrency = settings.chunkConcurrency
         useJsonSchema = settings.useJsonSchema
         parallelEnabled = settings.parallelEnabled

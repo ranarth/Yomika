@@ -1104,6 +1104,10 @@
     <string name="st_tr_partial_cache_count_fmt">Сохранено блоков: %1$d</string>
     <string name="st_tr_partial_cache_clear_desc">Будет удалено сохранённых частичных блоков: %1$d; незавершённым главам потребуется повторный перевод этих частей. Завершённые переводы глав сохранятся.</string>
     <string name="st_tr_partial_cache_cleared">Кэш очищен</string>
+    <string name="st_tr_partial_cache_ttl">Срок хранения частичного кэша</string>
+    <string name="st_tr_partial_cache_ttl_desc">Как долго хранятся незавершённые части перевода для продолжения. По умолчанию: 24 часа</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d ч</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d д</string>
     <string name="st_tr_logs_pause">Пауза</string>
     <string name="st_tr_logs_resume">Продолжить</string>
     <string name="st_tr_logs_filter_all">Все</string>

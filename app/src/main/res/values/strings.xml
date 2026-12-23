@@ -1091,6 +1091,10 @@
     <string name="st_tr_partial_cache_count_fmt">%1$d blocks saved</string>
     <string name="st_tr_partial_cache_clear_desc">This discards %1$d saved partial blocks; unfinished chapters will need those chunks re-translated. Finished chapter translations are kept.</string>
     <string name="st_tr_partial_cache_cleared">Cache cleared</string>
+    <string name="st_tr_partial_cache_ttl">Partial cache lifetime</string>
+    <string name="st_tr_partial_cache_ttl_desc">How long unfinished translation chunks are kept for resume. Default: 24 hours</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d h</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d d</string>
     <string name="st_tr_logs_pause">Pause</string>
     <string name="st_tr_logs_resume">Resume</string>
     <string name="st_tr_logs_filter_all">All</string>

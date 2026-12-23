@@ -1880,6 +1880,10 @@
     <string name="st_tr_partial_cache_count_fmt">%1$d blocos salvos</string>
     <string name="st_tr_partial_cache_clear_desc">Isso descarta %1$d blocos parciais salvos; capítulos inacabados precisarão retraduzir essas partes. As traduções de capítulos concluídas são mantidas.</string>
     <string name="st_tr_partial_cache_cleared">Cache limpo</string>
+    <string name="st_tr_partial_cache_ttl">Tempo de vida do cache parcial</string>
+    <string name="st_tr_partial_cache_ttl_desc">Por quanto tempo partes de tradução inacabadas são mantidas para retomar. Padrão: 24 horas</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d h</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d d</string>
     <string name="st_tr_logs_pause">Tempo esgotado</string>
     <string name="st_tr_logs_resume">Logs de tradução</string>
     <string name="st_tr_logs_filter_all">Limpar logs</string>

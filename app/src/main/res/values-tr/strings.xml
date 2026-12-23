@@ -1867,6 +1867,10 @@
     <string name="st_tr_partial_cache_count_fmt">%1$d blok kaydedildi</string>
     <string name="st_tr_partial_cache_clear_desc">Bu, kaydedilen %1$d kısmi bloğu siler; bitmemiş bölümlerin bu parçaları yeniden çevirmesi gerekir. Tamamlanan bölüm çevirileri korunur.</string>
     <string name="st_tr_partial_cache_cleared">Önbellek temizlendi</string>
+    <string name="st_tr_partial_cache_ttl">Kısmi önbellek ömrü</string>
+    <string name="st_tr_partial_cache_ttl_desc">Bitmemiş çeviri parçalarının devam için ne kadar saklanacağı. Varsayılan: 24 saat</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d sa</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d gün</string>
     <string name="st_tr_logs_pause">Zaman aşımı</string>
     <string name="st_tr_logs_resume">Çeviri günlükleri</string>
     <string name="st_tr_logs_filter_all">Günlükleri temizle</string>

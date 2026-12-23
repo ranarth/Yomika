@@ -1069,6 +1069,10 @@
     <string name="st_tr_partial_cache_count_fmt">%1$d blok tersimpan</string>
     <string name="st_tr_partial_cache_clear_desc">Ini membuang %1$d blok sebagian yang tersimpan; chapter yang belum selesai perlu menerjemahkan ulang chunk tersebut. Terjemahan chapter yang sudah selesai tetap disimpan.</string>
     <string name="st_tr_partial_cache_cleared">Cache dibersihkan</string>
+    <string name="st_tr_partial_cache_ttl">Masa berlaku cache sebagian</string>
+    <string name="st_tr_partial_cache_ttl_desc">Berapa lama chunk terjemahan yang belum selesai disimpan untuk dilanjutkan. Default: 24 jam</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d jam</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d hari</string>
     <string name="st_tr_logs_pause">Jeda</string>
     <string name="st_tr_logs_resume">Lanjut</string>
     <string name="st_tr_logs_filter_all">Semua</string>

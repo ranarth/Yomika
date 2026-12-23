@@ -1922,6 +1922,10 @@
     <string name="st_tr_partial_cache_count_fmt">تم حفظ %1$d كتلة</string>
     <string name="st_tr_partial_cache_clear_desc">سيؤدي هذا إلى حذف %1$d كتلة جزئية محفوظة؛ وستحتاج الفصول غير المكتملة إلى إعادة ترجمة تلك الأجزاء. ستبقى ترجمات الفصول المكتملة.</string>
     <string name="st_tr_partial_cache_cleared">تم مسح الذاكرة</string>
+    <string name="st_tr_partial_cache_ttl">مدة الاحتفاظ بالذاكرة الجزئية</string>
+    <string name="st_tr_partial_cache_ttl_desc">مدة الاحتفاظ بأجزاء الترجمة غير المكتملة لاستئنافها. الافتراضي: 24 ساعة</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d ساعة</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d يوم</string>
     <string name="st_tr_logs_pause">انتهت المهلة</string>
     <string name="st_tr_logs_resume">سجلات الترجمة</string>
     <string name="st_tr_logs_filter_all">مسح السجلات</string>

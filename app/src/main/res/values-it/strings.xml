@@ -1881,6 +1881,10 @@
     <string name="st_tr_partial_cache_count_fmt">%1$d blocchi salvati</string>
     <string name="st_tr_partial_cache_clear_desc">Questo elimina %1$d blocchi parziali salvati; i capitoli incompleti dovranno ritradurre quelle parti. Le traduzioni dei capitoli completate vengono conservate.</string>
     <string name="st_tr_partial_cache_cleared">Cache cancellata</string>
+    <string name="st_tr_partial_cache_ttl">Durata della cache parziale</string>
+    <string name="st_tr_partial_cache_ttl_desc">Per quanto tempo le parti di traduzione incompiute vengono conservate per riprendere. Predefinito: 24 ore</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d h</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d g</string>
     <string name="st_tr_logs_pause">Timeout</string>
     <string name="st_tr_logs_resume">Log di traduzione</string>
     <string name="st_tr_logs_filter_all">Cancella log</string>

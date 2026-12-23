@@ -1853,6 +1853,10 @@
     <string name="st_tr_partial_cache_count_fmt">Đã lưu %1$d khối</string>
     <string name="st_tr_partial_cache_clear_desc">Thao tác này xóa %1$d khối một phần đã lưu; các chương chưa hoàn thành sẽ cần dịch lại những phần đó. Bản dịch chương đã hoàn thành sẽ được giữ lại.</string>
     <string name="st_tr_partial_cache_cleared">Đã xóa bộ nhớ đệm</string>
+    <string name="st_tr_partial_cache_ttl">Thời gian lưu bộ nhớ đệm một phần</string>
+    <string name="st_tr_partial_cache_ttl_desc">Thời gian giữ các phần dịch chưa hoàn thành để tiếp tục. Mặc định: 24 giờ</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d giờ</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d ngày</string>
     <string name="st_tr_logs_pause">Hết thời gian</string>
     <string name="st_tr_logs_resume">Nhật ký dịch</string>
     <string name="st_tr_logs_filter_all">Xóa nhật ký</string>
