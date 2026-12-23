@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -36,7 +35,13 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,10 +53,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.mirutime.app.R
 import dev.mirutime.uikit.LocalMiruLocale
 import dev.mirutime.uikit.LocalMiruExtraColors
+import dev.mirutime.uikit.MiruRadius
 import dev.mirutime.uikit.MiruSpace
 import dev.mirutime.uikit.miruCardBorder
 import dev.mirutime.uikit.miruCardElevation
@@ -214,7 +219,7 @@ fun SettingsScreen(
     // Stitch layout: FAB shortcut straight to the translation logs.
     FloatingActionButton(
         onClick = { onOpen(SettingsRoutes.TranslationLogs) },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(MiruRadius.Xl),
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,
         modifier = Modifier
@@ -226,7 +231,7 @@ fun SettingsScreen(
             .size(56.dp),
     ) {
         Icon(
-            imageVector = Icons.Filled.Code,
+            imageVector = CodeSlashIcon,
             contentDescription = stringResource(R.string.st_tr_logs),
         )
     }
@@ -260,7 +265,7 @@ private fun SettingsGroup(
         Spacer(Modifier.height(MiruSpace.S))
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(MiruRadius.Xl),
             color = miruCardSurface(),
             shadowElevation = miruCardElevation(),
             border = miruCardBorder(),
@@ -292,7 +297,7 @@ private fun SettingsMenuRow(
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center,
         ) {
@@ -338,3 +343,43 @@ private fun SettingsMenuDivider() {
             .background(MaterialTheme.colorScheme.outlineVariant),
     )
 }
+
+// Stitch FAB glyph: </> drawn as a stroked vector (Material's Code icon has
+// no slash).
+private val CodeSlashIcon: ImageVector = ImageVector.Builder(
+    name = "CodeSlash",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    path(
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        moveTo(8f, 7f)
+        lineTo(3f, 12f)
+        lineTo(8f, 17f)
+    }
+    path(
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        moveTo(16f, 7f)
+        lineTo(21f, 12f)
+        lineTo(16f, 17f)
+    }
+    path(
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        moveTo(14f, 5f)
+        lineTo(10f, 19f)
+    }
+}.build()

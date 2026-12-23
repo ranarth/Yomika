@@ -22,6 +22,8 @@ object MiruRadius {
     val Large = 8.dp      // medium containers and overlay surfaces
     val Plate = 8.dp      // floating chrome (header, tab bar)
     val Sheet = 8.dp      // bottom sheets / compact panels
+    val BadgeLarge = 12.dp // Stitch icon badges (rounded-md)
+    val Xl = 20.dp        // Stitch cards / header / FAB (rounded-xl)
 }
 
 // === Spacing scale ===

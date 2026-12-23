@@ -60,15 +60,15 @@ fun AppHeader(
                 modifier = Modifier
                     .padding(start = 12.dp)
                     .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .clip(RoundedCornerShape(dev.mirutime.uikit.MiruRadius.BadgeLarge))
+                    .background(androidx.compose.ui.graphics.Color(0xFF0F1427)),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
-                    painter = painterResource(R.drawable.miru_logo),
+                    painter = painterResource(R.mipmap.ic_launcher_foreground),
                     contentDescription = stringResource(R.string.header_app_icon),
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)),
+                    modifier = Modifier.size(40.dp),
                 )
             }
         }

@@ -22,15 +22,12 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,6 +55,7 @@ import dev.mirutime.uikit.AppBottomSheet
 import dev.mirutime.uikit.LocalMiruExtraColors
 import dev.mirutime.uikit.MiruRadius
 import dev.mirutime.uikit.MiruRowDivider
+import dev.mirutime.uikit.MiruSearchField
 import dev.mirutime.uikit.MiruSpace
 import dev.mirutime.uikit.SettingsInfoRow
 import dev.mirutime.uikit.SettingsPage
@@ -235,24 +233,13 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "search") {
-            OutlinedTextField(
+            MiruSearchField(
                 value = query,
                 onValueChange = { query = it },
-                singleLine = true,
-                leadingIcon = {
-                    Icon(Icons.Filled.Search, contentDescription = null)
-                },
-                placeholder = {
-                    Text(stringResource(R.string.st_tr_logs_search_hint))
-                },
-                shape = RoundedCornerShape(50),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    focusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                ),
-                modifier = Modifier.fillMaxWidth(),
+                placeholder = stringResource(R.string.st_tr_logs_search_hint),
+                onClear = { query = "" },
+                clearContentDescription = stringResource(R.string.st_clear),
+                pill = true,
             )
         }
         item(key = "filters") {
@@ -297,7 +284,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
         item(key = "terminal") {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(MiruRadius.Xl),
                 color = miruCardSurface(),
                 shadowElevation = miruCardElevation(),
                 border = miruCardBorder(),
@@ -345,8 +332,9 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
         item(key = "stream-actions") {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(MiruRadius.Xl),
+                color = miruCardSurface(),
+                shadowElevation = miruCardElevation(),
                 border = miruCardBorder(),
                 tonalElevation = 0.dp,
             ) {
@@ -381,8 +369,8 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                         Button(
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                             onClick = {
                                 clipboard.setText(AnnotatedString(rawLogText(filtered)))
