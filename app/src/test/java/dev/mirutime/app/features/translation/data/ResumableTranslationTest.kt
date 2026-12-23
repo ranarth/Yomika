@@ -91,7 +91,7 @@ class ResumableTranslationTest {
             val first = engine.translateChapter(request)
             assertTrue(first is Outcome.Err)
             // 4 blocks persisted despite the overall failure.
-            assertEquals(4, store.loadValid(partialTranslationKey(request), request.units).size)
+            assertEquals(4, store.loadValid(partialTranslationKey(request), request.units).blocks.size)
 
             val second = engine.translateChapter(request)
             assertTrue(second is Outcome.Ok)
@@ -101,7 +101,7 @@ class ResumableTranslationTest {
             assertEquals(listOf("5"), fake.receivedUnitIds.last())
             // Partial progress is dropped once the chapter completes.
             assertTrue(
-                store.loadValid(partialTranslationKey(request), request.units).isEmpty(),
+                store.loadValid(partialTranslationKey(request), request.units).blocks.isEmpty(),
             )
         }
 
@@ -113,21 +113,25 @@ class ResumableTranslationTest {
         store.save(
             "key",
             units,
-            mapOf(1 to "one", 2 to "  ", 3 to "three"),
+            mapOf(1 to "one", 2 to "Error: quota exceeded", 3 to "three"),
         )
 
-        // Blank text was never stored.
-        assertEquals(mapOf(1 to "one", 3 to "three"), store.loadValid("key", units))
+        // Error-marker text was never stored.
+        assertEquals(mapOf(1 to "one", 3 to "three"), store.loadValid("key", units).blocks)
 
         // Changed source text invalidates its block.
         val changed = units.map {
             if (it.id == "1") it.copy(text = "rewritten paragraph") else it
         }
-        assertEquals(mapOf(3 to "three"), store.loadValid("key", changed))
+        val changedResult = store.loadValid("key", changed)
+        assertEquals(mapOf(3 to "three"), changedResult.blocks)
+        assertEquals(1, changedResult.missReasons[PartialTranslationStore.MISS_HASH_CHANGED])
 
         // Past the TTL nothing is reused.
         clock += 20_000
-        assertTrue(store.loadValid("key", units).isEmpty())
+        val expired = store.loadValid("key", units)
+        assertTrue(expired.blocks.isEmpty())
+        assertEquals(2, expired.missReasons[PartialTranslationStore.MISS_EXPIRED])
     }
 
     @Test
@@ -140,7 +144,7 @@ class ResumableTranslationTest {
         store.clearAll()
 
         assertEquals(0, store.blockCount.value)
-        assertTrue(store.loadValid("key", units).isEmpty())
+        assertTrue(store.loadValid("key", units).blocks.isEmpty())
     }
 
     @Test

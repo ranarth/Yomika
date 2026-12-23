@@ -1067,7 +1067,8 @@
     <string name="st_tr_logs_clear_desc">Hapus semua entri log terjemahan yang tersimpan?</string>
     <string name="st_tr_partial_cache_clear">Hapus cache terjemahan sebagian</string>
     <string name="st_tr_partial_cache_count_fmt">%1$d blok tersimpan</string>
-    <string name="st_tr_partial_cache_clear_desc">Hapus terjemahan sebagian yang tersimpan? Terjemahan chapter yang sudah selesai tetap disimpan.</string>
+    <string name="st_tr_partial_cache_clear_desc">Ini membuang %1$d blok sebagian yang tersimpan; chapter yang belum selesai perlu menerjemahkan ulang chunk tersebut. Terjemahan chapter yang sudah selesai tetap disimpan.</string>
+    <string name="st_tr_partial_cache_cleared">Cache dibersihkan</string>
     <string name="st_tr_logs_pause">Jeda</string>
     <string name="st_tr_logs_resume">Lanjut</string>
     <string name="st_tr_logs_filter_all">Semua</string>

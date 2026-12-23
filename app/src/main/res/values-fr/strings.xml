@@ -1879,7 +1879,8 @@
     <string name="st_tr_logs_clear_desc">Réussi</string>
     <string name="st_tr_partial_cache_clear">Effacer le cache de traduction partielle</string>
     <string name="st_tr_partial_cache_count_fmt">%1$d blocs enregistrés</string>
-    <string name="st_tr_partial_cache_clear_desc">Supprimer les traductions partielles enregistrées ? Les traductions de chapitres terminées sont conservées.</string>
+    <string name="st_tr_partial_cache_clear_desc">Cela supprime %1$d blocs partiels enregistrés ; les chapitres inachevés devront retraduire ces parties. Les traductions de chapitres terminées sont conservées.</string>
+    <string name="st_tr_partial_cache_cleared">Cache effacé</string>
     <string name="st_tr_logs_pause">Délai dépassé</string>
     <string name="st_tr_logs_resume">Journaux de traduction</string>
     <string name="st_tr_logs_filter_all">Effacer les journaux</string>

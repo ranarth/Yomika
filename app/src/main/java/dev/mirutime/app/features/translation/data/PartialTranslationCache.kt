@@ -80,6 +80,7 @@ class PartialTranslationStore(
     private val json = Json { ignoreUnknownKeys = true }
     private val lock = Any()
     private var entries: MutableMap<String, PartialTranslationEntry>? = null
+    private var corruptDetected = false
 
     private val _blockCount = MutableStateFlow(0)
     val blockCount: StateFlow<Int> = _blockCount.asStateFlow()
@@ -87,31 +88,54 @@ class PartialTranslationStore(
     /**
      * Valid cached blocks for [units]: a block is reused only when its
      * stored source hash still matches the unit text, the text is not
-     * blank, and it has not expired. Invalid blocks are dropped.
+     * blank or an error marker, and it has not expired. Invalid blocks
+     * are dropped and counted by miss reason for observability.
      */
-    suspend fun loadValid(key: String, units: List<TranslationUnit>): Map<Int, String> =
+    suspend fun loadValid(key: String, units: List<TranslationUnit>): PartialLoadResult =
         withContext(Dispatchers.IO) {
             synchronized(lock) {
                 val all = loadLocked()
-                val entry = all[key] ?: return@synchronized emptyMap()
+                val entry = all[key]
+                if (entry == null) {
+                    val reason = if (corruptDetected) MISS_CORRUPT else MISS_MISSING
+                    corruptDetected = false
+                    return@synchronized PartialLoadResult(
+                        emptyMap(),
+                        mapOf(reason to units.size),
+                    )
+                }
                 val cutoff = now() - ttlMs
                 val valid = LinkedHashMap<Int, String>()
                 val kept = LinkedHashMap<String, PartialTranslationBlock>()
+                val misses = LinkedHashMap<String, Int>()
+                fun miss(reason: String) {
+                    misses[reason] = (misses[reason] ?: 0) + 1
+                }
                 for (unit in units) {
                     val index = unit.id.toIntOrNull() ?: continue
-                    val block = entry.blocks[unit.id] ?: continue
-                    if (block.updatedAt < cutoff) continue
-                    if (block.text.isBlank()) continue
-                    if (block.sourceHash != sha256Hex(unit.text)) continue
-                    valid[index] = block.text
-                    kept[unit.id] = block
+                    val block = entry.blocks[unit.id]
+                    if (block == null) {
+                        miss(MISS_MISSING)
+                        continue
+                    }
+                    when {
+                        block.updatedAt < cutoff -> miss(MISS_EXPIRED)
+                        block.text.isBlank() -> miss(MISS_BLANK)
+                        isErrorMarker(block.text) -> miss(MISS_ERROR_MARKER)
+                        block.sourceHash != sha256Hex(unit.text) ->
+                            miss(MISS_HASH_CHANGED)
+                        else -> {
+                            valid[index] = block.text
+                            kept[unit.id] = block
+                        }
+                    }
                 }
                 if (kept.size != entry.blocks.size) {
                     if (kept.isEmpty()) all.remove(key)
                     else all[key] = entry.copy(blocks = kept)
                     persistLocked(all)
                 }
-                valid
+                PartialLoadResult(valid, misses)
             }
         }
 
@@ -129,7 +153,8 @@ class PartialTranslationStore(
                 val blocks = LinkedHashMap(all[key]?.blocks.orEmpty())
                 for (unit in units) {
                     val index = unit.id.toIntOrNull() ?: continue
-                    val text = translations[index]?.takeIf { it.isNotBlank() } ?: continue
+                    val text = translations[index]
+                        ?.takeIf { it.isNotBlank() && !isErrorMarker(it) } ?: continue
                     blocks[unit.id] = PartialTranslationBlock(
                         sourceHash = sha256Hex(unit.text),
                         text = text,
@@ -181,6 +206,7 @@ class PartialTranslationStore(
             }
         } catch (error: Exception) {
             // A corrupt partial cache is disposable by design.
+            corruptDetected = true
             mutableMapOf()
         }
         entries = loaded
@@ -230,6 +256,12 @@ class PartialTranslationStore(
     companion object {
         const val DEFAULT_TTL_MS: Long = 7L * 24 * 60 * 60 * 1000
         const val DEFAULT_MAX_ENTRIES: Int = 200
+        const val MISS_MISSING = "missing"
+        const val MISS_EXPIRED = "expired"
+        const val MISS_BLANK = "blank"
+        const val MISS_ERROR_MARKER = "error_marker"
+        const val MISS_HASH_CHANGED = "hash_changed"
+        const val MISS_CORRUPT = "corrupt"
     }
 }
 
@@ -259,4 +291,24 @@ object PartialTranslationCache {
         store ?: error("PartialTranslationCache.init not called")
 
     fun blockCount(): StateFlow<Int> = require().blockCount
+}
+
+/** Result of a partial-cache lookup: reused blocks plus miss reasons. */
+data class PartialLoadResult(
+    val blocks: Map<Int, String>,
+    val missReasons: Map<String, Int> = emptyMap(),
+)
+
+/**
+ * Conservative error-marker check: provider error text must never be
+ * cached or reused as a translation. Only unambiguous prefixes match.
+ */
+internal fun isErrorMarker(text: String): Boolean {
+    val normalized = text.trim().lowercase()
+    return normalized.startsWith("[error") ||
+        normalized.startsWith("error:") ||
+        normalized.startsWith("error -") ||
+        normalized.startsWith("failed:") ||
+        normalized.startsWith("translation failed") ||
+        normalized.startsWith("terjemahan gagal")
 }

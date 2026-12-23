@@ -86,6 +86,8 @@ fun TranslationSettingsScreen(
     val s = AppSettings
     var promptTarget by remember { mutableStateOf<PromptSheetTarget?>(null) }
     var confirmClearPartial by remember { mutableStateOf(false) }
+    var partialCleared by remember { mutableStateOf(false) }
+    val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
     val settingsScope = rememberCoroutineScope()
     val providerOption = TranslationProviderOption.from(s.provider)
     val isLlm = providerOption.isLlm
@@ -600,13 +602,16 @@ fun TranslationSettingsScreen(
                     value = stringResource(R.string.st_tr_logs_count_fmt, logCount.size),
                     onClick = { onOpen(SettingsRoutes.TranslationLogs) },
                 )
-                val partialBlocks by PartialTranslationCache.blockCount().collectAsState()
                 SettingsValueRow(
                     title = stringResource(R.string.st_tr_partial_cache_clear),
-                    value = stringResource(
-                        R.string.st_tr_partial_cache_count_fmt,
-                        partialBlocks,
-                    ),
+                    value = if (partialCleared && partialBlockCount == 0) {
+                        stringResource(R.string.st_tr_partial_cache_cleared)
+                    } else {
+                        stringResource(
+                            R.string.st_tr_partial_cache_count_fmt,
+                            partialBlockCount,
+                        )
+                    },
                     onClick = { confirmClearPartial = true },
                 )
             }
@@ -619,11 +624,15 @@ fun TranslationSettingsScreen(
     if (confirmClearPartial) {
         AppBottomSheet(
             title = stringResource(R.string.st_tr_partial_cache_clear),
-            description = stringResource(R.string.st_tr_partial_cache_clear_desc),
+            description = stringResource(
+                R.string.st_tr_partial_cache_clear_desc,
+                partialBlockCount,
+            ),
             onClose = { confirmClearPartial = false },
             doneLabel = stringResource(R.string.st_delete),
             onDone = {
                 settingsScope.launch { PartialTranslationCache.require().clearAll() }
+                partialCleared = true
                 confirmClearPartial = false
             },
             doneDanger = true,

@@ -1865,7 +1865,8 @@
     <string name="st_tr_logs_clear_desc">Erfolgreich</string>
     <string name="st_tr_partial_cache_clear">Teilweisen Übersetzungs-Cache leeren</string>
     <string name="st_tr_partial_cache_count_fmt">%1$d Blöcke gespeichert</string>
-    <string name="st_tr_partial_cache_clear_desc">Gespeicherte Teilübersetzungen löschen? Fertige Kapitelübersetzungen bleiben erhalten.</string>
+    <string name="st_tr_partial_cache_clear_desc">Dadurch werden %1$d gespeicherte Teilblöcke verworfen; unfertige Kapitel müssen diese Teile erneut übersetzen. Fertige Kapitelübersetzungen bleiben erhalten.</string>
+    <string name="st_tr_partial_cache_cleared">Cache geleert</string>
     <string name="st_tr_logs_pause">Zeitüberschreitung</string>
     <string name="st_tr_logs_resume">Übersetzungsprotokolle</string>
     <string name="st_tr_logs_filter_all">Protokolle löschen</string>

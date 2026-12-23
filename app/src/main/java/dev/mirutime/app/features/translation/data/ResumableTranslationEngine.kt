@@ -38,7 +38,8 @@ class ResumableTranslationEngine(
         val key = partialTranslationKey(request)
         val total = request.units.size
         val merged = LinkedHashMap<Int, String>()
-        merged.putAll(partial.loadValid(key, request.units))
+        val loaded = partial.loadValid(key, request.units)
+        merged.putAll(loaded.blocks)
         val fromCache = merged.size
         if (fromCache > 0) {
             TranslationLogStore.recordCacheHit(
@@ -54,9 +55,11 @@ class ResumableTranslationEngine(
             "translation",
             "partial-cache",
             "chapter" to request.chapterUrl.hashCode().toString(16),
-            "cached" to fromCache,
+            "cache_hits" to fromCache,
             "missing" to missing.size,
             "total" to total,
+            "miss_reasons" to loaded.missReasons.entries
+                .joinToString(",") { "${it.key}=${it.value}" },
         )
         if (missing.isEmpty()) {
             partial.clear(key)
@@ -73,7 +76,7 @@ class ResumableTranslationEngine(
             when (val outcome = delegate.translateChapter(request.copy(units = chunk))) {
                 is Outcome.Ok -> {
                     val valid = outcome.value.translations
-                        .filterValues { it.isNotBlank() }
+                        .filterValues { it.isNotBlank() && !isErrorMarker(it) }
                     // Persist before moving on: a failure in a later chunk
                     // (or a process kill) keeps this progress.
                     partial.save(key, chunk, valid)
@@ -121,8 +124,10 @@ class ResumableTranslationEngine(
             "translation",
             "partial-cache-complete",
             "chapter" to request.chapterUrl.hashCode().toString(16),
-            "cached" to fromCache,
-            "new" to newlyTranslated,
+            "cache_hits" to fromCache,
+            "translated_new" to newlyTranslated,
+            "failed_chunks" to 0,
+            "committed_to_final" to true,
             "total" to total,
         )
         return Outcome.Ok(ChapterTranslationResult(merged, provider, model))
@@ -143,11 +148,13 @@ class ResumableTranslationEngine(
             "translation",
             "partial-cache-failed",
             "chapter" to request.chapterUrl.hashCode().toString(16),
-            "cached" to fromCache,
-            "new" to newlyTranslated,
+            "cache_hits" to fromCache,
+            "translated_new" to newlyTranslated,
             "done" to fromCache + newlyTranslated,
             "total" to total,
-            "failedBlocks" to failedBlocks.joinToString(","),
+            "failed_chunks" to 1,
+            "failed_blocks" to failedBlocks.joinToString(","),
+            "committed_to_final" to false,
         )
     }
 

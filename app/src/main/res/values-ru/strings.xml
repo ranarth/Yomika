@@ -1102,7 +1102,8 @@
     <string name="st_tr_logs_clear_desc">Удалить все сохранённые записи журнала перевода?</string>
     <string name="st_tr_partial_cache_clear">Очистить частичный кэш перевода</string>
     <string name="st_tr_partial_cache_count_fmt">Сохранено блоков: %1$d</string>
-    <string name="st_tr_partial_cache_clear_desc">Удалить сохранённые частичные переводы? Завершённые переводы глав сохранятся.</string>
+    <string name="st_tr_partial_cache_clear_desc">Будет удалено сохранённых частичных блоков: %1$d; незавершённым главам потребуется повторный перевод этих частей. Завершённые переводы глав сохранятся.</string>
+    <string name="st_tr_partial_cache_cleared">Кэш очищен</string>
     <string name="st_tr_logs_pause">Пауза</string>
     <string name="st_tr_logs_resume">Продолжить</string>
     <string name="st_tr_logs_filter_all">Все</string>

@@ -128,6 +128,12 @@ class RoomTranslationCache(
             ),
             blocks = blocks,
         )
+        MiruLog.event(
+            "translation",
+            "partial-cache-committed",
+            "committed_to_final" to true,
+            "blocks" to blocks.size,
+        )
     }
 
     override suspend fun markFailed(request: TranslationRequest) {

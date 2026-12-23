@@ -1089,7 +1089,8 @@
     <string name="st_tr_logs_clear_desc">Delete all saved translation log entries?</string>
     <string name="st_tr_partial_cache_clear">Clear partial translation cache</string>
     <string name="st_tr_partial_cache_count_fmt">%1$d blocks saved</string>
-    <string name="st_tr_partial_cache_clear_desc">Delete saved partial translations? Finished chapter translations are kept.</string>
+    <string name="st_tr_partial_cache_clear_desc">This discards %1$d saved partial blocks; unfinished chapters will need those chunks re-translated. Finished chapter translations are kept.</string>
+    <string name="st_tr_partial_cache_cleared">Cache cleared</string>
     <string name="st_tr_logs_pause">Pause</string>
     <string name="st_tr_logs_resume">Resume</string>
     <string name="st_tr_logs_filter_all">All</string>
