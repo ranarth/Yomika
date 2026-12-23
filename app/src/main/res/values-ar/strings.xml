@@ -1485,6 +1485,7 @@
     <string name="rd_font_size">حجم الخط</string>
     <string name="rd_line_spacing">تباعد الأسطر</string>
     <string name="rd_paragraph_spacing">تباعد الفقرات</string>
+    <string name="rd_live_preview">معاينة مباشرة</string>
     <string name="rd_typography">الطباعة</string>
     <string name="rd_layout">التخطيط</string>
     <string name="rd_colors">الألوان</string>

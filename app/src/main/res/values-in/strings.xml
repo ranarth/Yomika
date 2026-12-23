@@ -1487,6 +1487,7 @@
     <string name="rd_font_size">Ukuran font</string>
     <string name="rd_line_spacing">Jarak baris</string>
     <string name="rd_paragraph_spacing">Jarak paragraf</string>
+    <string name="rd_live_preview">Pratinjau langsung</string>
     <string name="rd_typography">Tipografi</string>
     <string name="rd_layout">Tata letak</string>
     <string name="rd_colors">Warna</string>

@@ -1442,6 +1442,7 @@
     <string name="rd_font_size">Schriftgröße</string>
     <string name="rd_line_spacing">Zeilenabstand</string>
     <string name="rd_paragraph_spacing">Absatzabstand</string>
+    <string name="rd_live_preview">Live-Vorschau</string>
     <string name="rd_typography">Typografie</string>
     <string name="rd_layout">Layout</string>
     <string name="rd_colors">Farben</string>

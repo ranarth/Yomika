@@ -1453,6 +1453,7 @@
     <string name="rd_font_size">Tamaño de fuente</string>
     <string name="rd_line_spacing">Espaciado entre líneas</string>
     <string name="rd_paragraph_spacing">Espaciado entre párrafos</string>
+    <string name="rd_live_preview">Vista previa</string>
     <string name="rd_typography">Tipografía</string>
     <string name="rd_layout">Diseño</string>
     <string name="rd_colors">Colores</string>

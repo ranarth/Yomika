@@ -1442,6 +1442,7 @@
     <string name="rd_font_size">Yazı tipi boyutu</string>
     <string name="rd_line_spacing">Satır aralığı</string>
     <string name="rd_paragraph_spacing">Paragraf aralığı</string>
+    <string name="rd_live_preview">Canlı önizleme</string>
     <string name="rd_typography">Tipografi</string>
     <string name="rd_layout">Düzen</string>
     <string name="rd_colors">Renkler</string>

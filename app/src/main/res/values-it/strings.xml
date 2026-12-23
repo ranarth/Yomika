@@ -1453,6 +1453,7 @@
     <string name="rd_font_size">Dimensione font</string>
     <string name="rd_line_spacing">Interlinea</string>
     <string name="rd_paragraph_spacing">Spaziatura paragrafi</string>
+    <string name="rd_live_preview">Anteprima</string>
     <string name="rd_typography">Tipografia</string>
     <string name="rd_layout">Impaginazione</string>
     <string name="rd_colors">Colori</string>

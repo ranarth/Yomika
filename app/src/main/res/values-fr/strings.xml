@@ -1453,6 +1453,7 @@
     <string name="rd_font_size">Taille de police</string>
     <string name="rd_line_spacing">Interligne</string>
     <string name="rd_paragraph_spacing">Espacement des paragraphes</string>
+    <string name="rd_live_preview">Aperçu en direct</string>
     <string name="rd_typography">Typographie</string>
     <string name="rd_layout">Mise en page</string>
     <string name="rd_colors">Couleurs</string>

@@ -1522,6 +1522,7 @@
     <string name="rd_font_size">Размер шрифта</string>
     <string name="rd_line_spacing">Межстрочный интервал</string>
     <string name="rd_paragraph_spacing">Отступ между абзацами</string>
+    <string name="rd_live_preview">Предпросмотр</string>
     <string name="rd_typography">Типографика</string>
     <string name="rd_layout">Вёрстка</string>
     <string name="rd_colors">Цвета</string>

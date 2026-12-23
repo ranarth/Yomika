@@ -1431,6 +1431,7 @@
     <string name="rd_font_size">Cỡ chữ</string>
     <string name="rd_line_spacing">Giãn dòng</string>
     <string name="rd_paragraph_spacing">Khoảng cách đoạn</string>
+    <string name="rd_live_preview">Xem trước</string>
     <string name="rd_typography">Kiểu chữ</string>
     <string name="rd_layout">Bố cục</string>
     <string name="rd_colors">Màu sắc</string>
