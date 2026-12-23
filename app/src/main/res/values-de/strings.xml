@@ -1891,6 +1891,10 @@
     <string name="st_tr_log_detail_units_fmt">%1$d Absätze · %2$d Zeichen</string>
     <string name="st_tr_log_detail_attempt_fmt">Versuch %1$d</string>
     <string name="st_tr_log_detail_error">Fehler</string>
+    <string name="st_tr_tab_provider">Anbieter &amp; API</string>
+    <string name="st_tr_tab_manga">Manga</string>
+    <string name="st_tr_tab_prompts">Prompts &amp; Limits</string>
+    <string name="st_tr_tab_logs">Logs &amp; Bereich</string>
     <string name="st_tr_logs_live">Live-Stream</string>
     <string name="st_tr_logs_sessions_fmt">%1$d Sitzungen</string>
     <string name="st_tr_logs_stream_desc">KI-API-Übersetzungsstream</string>

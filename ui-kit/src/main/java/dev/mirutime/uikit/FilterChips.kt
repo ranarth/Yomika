@@ -73,6 +73,7 @@ fun ChipRow(
     onToggle: (String) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
+    pill: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     ChipRail(modifier = modifier, contentPadding = contentPadding) {
@@ -81,6 +82,7 @@ fun ChipRow(
                 selected = option.id in selectedIds,
                 onClick = { onToggle(option.id) },
                 label = option.label,
+                pill = pill,
             )
         }
         if (trailing != null) {
@@ -106,6 +108,7 @@ fun MiruFilterChip(
     // Default box = surface + 8dp. Groups must not sit on 48dp boxes: the
     // extra 16dp per row reads as a gap, not as a hitbox.
     touchTarget: Dp = compactTouchTarget(MiruSize.RowCompact),
+    pill: Boolean = false,
 ) {
     val extra = LocalMiruExtraColors.current
     // Same pair of looks in every theme: unselected = the plate + onSurface
@@ -127,7 +130,7 @@ fun MiruFilterChip(
         ink = MaterialTheme.colorScheme.onSurface
         border = MaterialTheme.colorScheme.outline
     }
-    val shape = RoundedCornerShape(MiruRadius.Chip)
+    val shape = if (pill) RoundedCornerShape(50) else RoundedCornerShape(MiruRadius.Chip)
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides touchTarget) {
         Box(
             modifier = modifier
@@ -139,11 +142,11 @@ fun MiruFilterChip(
         ) {
             Box(
                 modifier = Modifier
-                    .heightIn(min = MiruSize.RowCompact)
+                    .heightIn(min = if (pill) 40.dp else MiruSize.RowCompact)
                     .clip(shape)
                     .background(backing)
                     .border(MiruSize.Stroke, border, shape)
-                    .padding(horizontal = MiruSpace.M, vertical = MiruSpace.Xxs),
+                    .padding(horizontal = if (pill) MiruSpace.L else MiruSpace.M, vertical = MiruSpace.Xxs),
                 contentAlignment = Alignment.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -158,7 +161,7 @@ fun MiruFilterChip(
                     }
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = if (pill) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
                         color = ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

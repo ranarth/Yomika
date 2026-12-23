@@ -1128,6 +1128,10 @@
     <string name="st_tr_log_detail_units_fmt">Абзацев: %1$d · символов: %2$d</string>
     <string name="st_tr_log_detail_attempt_fmt">Попытка %1$d</string>
     <string name="st_tr_log_detail_error">Ошибка</string>
+    <string name="st_tr_tab_provider">Провайдер и API</string>
+    <string name="st_tr_tab_manga">Манга</string>
+    <string name="st_tr_tab_prompts">Промпты и лимиты</string>
+    <string name="st_tr_tab_logs">Логи и область</string>
     <string name="st_tr_logs_live">Живой поток</string>
     <string name="st_tr_logs_sessions_fmt">Сессий: %1$d</string>
     <string name="st_tr_logs_stream_desc">Поток переводов через AI API</string>

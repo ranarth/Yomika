@@ -1946,6 +1946,10 @@
     <string name="st_tr_log_detail_units_fmt">%1$d فقرة · %2$d حرف</string>
     <string name="st_tr_log_detail_attempt_fmt">المحاولة %1$d</string>
     <string name="st_tr_log_detail_error">خطأ</string>
+    <string name="st_tr_tab_provider">المزود و API</string>
+    <string name="st_tr_tab_manga">مانغا</string>
+    <string name="st_tr_tab_prompts">المطالبات والحدود</string>
+    <string name="st_tr_tab_logs">السجلات والنطاق</string>
     <string name="st_tr_logs_live">البث المباشر</string>
     <string name="st_tr_logs_sessions_fmt">%1$d جلسة</string>
     <string name="st_tr_logs_stream_desc">بث ترجمة واجهة الذكاء الاصطناعي</string>

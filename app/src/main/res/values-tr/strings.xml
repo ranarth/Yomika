@@ -1891,6 +1891,10 @@
     <string name="st_tr_log_detail_units_fmt">%1$d paragraf · %2$d karakter</string>
     <string name="st_tr_log_detail_attempt_fmt">Deneme %1$d</string>
     <string name="st_tr_log_detail_error">Hata</string>
+    <string name="st_tr_tab_provider">Sağlayıcı ve API</string>
+    <string name="st_tr_tab_manga">Manga</string>
+    <string name="st_tr_tab_prompts">İstemler ve Sınırlar</string>
+    <string name="st_tr_tab_logs">Günlükler ve Kapsam</string>
     <string name="st_tr_logs_live">Canlı akış</string>
     <string name="st_tr_logs_sessions_fmt">%1$d oturum</string>
     <string name="st_tr_logs_stream_desc">Yapay zeka API çeviri akışı</string>

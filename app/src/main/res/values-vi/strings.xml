@@ -1877,6 +1877,10 @@
     <string name="st_tr_log_detail_units_fmt">%1$d đoạn · %2$d ký tự</string>
     <string name="st_tr_log_detail_attempt_fmt">Lần thử %1$d</string>
     <string name="st_tr_log_detail_error">Lỗi</string>
+    <string name="st_tr_tab_provider">Nhà cung cấp &amp; API</string>
+    <string name="st_tr_tab_manga">Manga</string>
+    <string name="st_tr_tab_prompts">Prompt &amp; Giới hạn</string>
+    <string name="st_tr_tab_logs">Nhật ký &amp; Phạm vi</string>
     <string name="st_tr_logs_live">Luồng trực tiếp</string>
     <string name="st_tr_logs_sessions_fmt">%1$d phiên</string>
     <string name="st_tr_logs_stream_desc">Luồng dịch API AI</string>

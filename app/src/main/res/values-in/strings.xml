@@ -1093,6 +1093,10 @@
     <string name="st_tr_log_detail_units_fmt">%1$d paragraf · %2$d karakter</string>
     <string name="st_tr_log_detail_attempt_fmt">Percobaan %1$d</string>
     <string name="st_tr_log_detail_error">Error</string>
+    <string name="st_tr_tab_provider">Provider &amp; API</string>
+    <string name="st_tr_tab_manga">Manga</string>
+    <string name="st_tr_tab_prompts">Prompt &amp; Batas</string>
+    <string name="st_tr_tab_logs">Log &amp; Cakupan</string>
     <string name="st_tr_logs_live">Stream langsung</string>
     <string name="st_tr_logs_sessions_fmt">%1$d sesi</string>
     <string name="st_tr_logs_stream_desc">Stream terjemahan API AI</string>

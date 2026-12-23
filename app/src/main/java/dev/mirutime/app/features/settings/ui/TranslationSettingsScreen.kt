@@ -57,6 +57,10 @@ import dev.mirutime.translator.ProviderId
 import dev.mirutime.translator.TranslationError
 import dev.mirutime.translator.TranslationUnit
 import dev.mirutime.uikit.MiruButton
+import dev.mirutime.uikit.MiruCard
+import dev.mirutime.uikit.MiruRadius
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.saveable.rememberSaveable
 import java.util.Locale
 import dev.mirutime.uikit.MiruTextField
 
@@ -71,6 +75,8 @@ private val OpenAiModels = listOf("gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "deep
 
 private enum class PromptSheetTarget { System, Manga }
 
+private enum class GlobalTranslationTab { Provider, Manga, Prompts, Logs }
+
 // Translation (ported from NoveLA's translation settings): the global pair and
 // switch, provider, provider keys/models, the LLM prompt, per-novel prompts,
 // LLM limits and the per-novel / per-plugin overrides. Per-novel pairs live on
@@ -84,6 +90,8 @@ fun TranslationSettingsScreen(
 ) {
     val s = AppSettings
     var promptTarget by remember { mutableStateOf<PromptSheetTarget?>(null) }
+    var tabName by rememberSaveable { mutableStateOf(GlobalTranslationTab.Provider.name) }
+    val tab = GlobalTranslationTab.entries.firstOrNull { it.name == tabName } ?: GlobalTranslationTab.Provider
     var confirmClearPartial by remember { mutableStateOf(false) }
     var partialCleared by remember { mutableStateOf(false) }
     val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
@@ -114,9 +122,8 @@ fun TranslationSettingsScreen(
 
     SettingsPage(contentPadding) {
         item(key = "mode") {
-            SettingsSectionCard(
-                title = stringResource(R.string.st_tr_global_title),
-                description = stringResource(R.string.st_tr_global_desc),
+            MiruCard(
+                shape = RoundedCornerShape(MiruRadius.Xl),
                 contentPadding = PaddingValues(0.dp),
             ) {
                 SettingsSwitchRow(
@@ -153,7 +160,21 @@ fun TranslationSettingsScreen(
                 }
             }
         }
-        if (mangaAvailable) {
+        item(key = "tabs") {
+            ChipRow(
+                options = buildList {
+                    add(ChipOption(GlobalTranslationTab.Provider.name, stringResource(R.string.st_tr_tab_provider)))
+                    if (mangaAvailable) add(ChipOption(GlobalTranslationTab.Manga.name, stringResource(R.string.st_tr_tab_manga)))
+                    add(ChipOption(GlobalTranslationTab.Prompts.name, stringResource(R.string.st_tr_tab_prompts)))
+                    add(ChipOption(GlobalTranslationTab.Logs.name, stringResource(R.string.st_tr_tab_logs)))
+                },
+                selectedIds = setOf(tab.name),
+                onToggle = { tabName = it },
+                pill = true,
+                contentPadding = PaddingValues(0.dp),
+            )
+        }
+        if (mangaAvailable && tab == GlobalTranslationTab.Manga) {
             item(key = "manga") {
                 SettingsSectionCard(
                     title = stringResource(R.string.st_manga_title),
@@ -164,7 +185,7 @@ fun TranslationSettingsScreen(
                 }
             }
         }
-        item(key = "provider") {
+        if (tab == GlobalTranslationTab.Provider) item(key = "provider") {
             SettingsSectionCard(
                 title = stringResource(R.string.st_tr_provider),
                 description = stringResource(R.string.st_tr_provider_desc),
@@ -185,7 +206,7 @@ fun TranslationSettingsScreen(
                 }
             }
         }
-        when (providerOption) {
+        if (tab == GlobalTranslationTab.Provider) when (providerOption) {
             TranslationProviderOption.GooglePa -> item(key = "pa") {
                 SettingsSectionCard(
                     title = stringResource(R.string.st_tr_pa_keys),
@@ -404,60 +425,7 @@ fun TranslationSettingsScreen(
             TranslationProviderOption.YandexFree,
             TranslationProviderOption.YandexPa -> Unit
         }
-        item(key = "advanced") {
-            val maxConcurrency = providerOption.maxChunkConcurrency
-            val concurrency = s.chunkConcurrency.coerceIn(1, maxConcurrency)
-            SettingsSectionCard(
-                title = stringResource(R.string.st_tr_advanced),
-                description = stringResource(R.string.st_tr_advanced_desc),
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                SettingsSliderRow(
-                    title = stringResource(R.string.st_tr_timeout),
-                    subtitle = stringResource(R.string.st_tr_timeout_desc),
-                    valueText = stringResource(R.string.st_tr_seconds_fmt, s.timeoutSeconds),
-                    value = s.timeoutSeconds.toFloat(),
-                    range = 30f..600f,
-                    steps = 18,
-                    onChange = { s.timeoutSeconds = it.toInt() / 30 * 30 },
-                )
-                MiruRowDivider()
-                SettingsSliderRow(
-                    title = stringResource(R.string.st_tr_attempts),
-                    subtitle = stringResource(R.string.st_tr_attempts_desc),
-                    valueText = s.maxAttempts.toString(),
-                    value = s.maxAttempts.toFloat(),
-                    range = 1f..10f,
-                    steps = 8,
-                    onChange = { s.maxAttempts = it.toInt() },
-                )
-                MiruRowDivider()
-                SettingsSliderRow(
-                    title = stringResource(R.string.st_tr_max_chars),
-                    subtitle = stringResource(R.string.st_tr_max_chars_desc),
-                    valueText = if (s.maxCharsPerRequest == 0) {
-                        stringResource(R.string.st_tr_tokens_auto)
-                    } else {
-                        s.maxCharsPerRequest.toString()
-                    },
-                    value = s.maxCharsPerRequest.toFloat(),
-                    range = 0f..50_000f,
-                    steps = 49,
-                    onChange = { s.maxCharsPerRequest = it.toInt() / 1_000 * 1_000 },
-                )
-                MiruRowDivider()
-                SettingsSliderRow(
-                    title = stringResource(R.string.st_tr_concurrency),
-                    subtitle = stringResource(R.string.st_tr_concurrency_desc),
-                    valueText = concurrency.toString(),
-                    value = concurrency.toFloat(),
-                    range = 1f..maxConcurrency.toFloat(),
-                    steps = maxConcurrency - 2,
-                    onChange = { s.chunkConcurrency = it.toInt().coerceIn(1, maxConcurrency) },
-                )
-            }
-        }
-        if (isLlm) {
+        if (isLlm && tab == GlobalTranslationTab.Prompts) {
             item(key = "prompts") {
                 SettingsSectionCard(
                     title = stringResource(R.string.st_tr_prompts),
@@ -517,7 +485,60 @@ fun TranslationSettingsScreen(
                 }
             }
         }
-        item(key = "display") {
+        if (tab == GlobalTranslationTab.Prompts) item(key = "advanced") {
+            val maxConcurrency = providerOption.maxChunkConcurrency
+            val concurrency = s.chunkConcurrency.coerceIn(1, maxConcurrency)
+            SettingsSectionCard(
+                title = stringResource(R.string.st_tr_advanced),
+                description = stringResource(R.string.st_tr_advanced_desc),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                SettingsSliderRow(
+                    title = stringResource(R.string.st_tr_timeout),
+                    subtitle = stringResource(R.string.st_tr_timeout_desc),
+                    valueText = stringResource(R.string.st_tr_seconds_fmt, s.timeoutSeconds),
+                    value = s.timeoutSeconds.toFloat(),
+                    range = 30f..600f,
+                    steps = 18,
+                    onChange = { s.timeoutSeconds = it.toInt() / 30 * 30 },
+                )
+                MiruRowDivider()
+                SettingsSliderRow(
+                    title = stringResource(R.string.st_tr_attempts),
+                    subtitle = stringResource(R.string.st_tr_attempts_desc),
+                    valueText = s.maxAttempts.toString(),
+                    value = s.maxAttempts.toFloat(),
+                    range = 1f..10f,
+                    steps = 8,
+                    onChange = { s.maxAttempts = it.toInt() },
+                )
+                MiruRowDivider()
+                SettingsSliderRow(
+                    title = stringResource(R.string.st_tr_max_chars),
+                    subtitle = stringResource(R.string.st_tr_max_chars_desc),
+                    valueText = if (s.maxCharsPerRequest == 0) {
+                        stringResource(R.string.st_tr_tokens_auto)
+                    } else {
+                        s.maxCharsPerRequest.toString()
+                    },
+                    value = s.maxCharsPerRequest.toFloat(),
+                    range = 0f..50_000f,
+                    steps = 49,
+                    onChange = { s.maxCharsPerRequest = it.toInt() / 1_000 * 1_000 },
+                )
+                MiruRowDivider()
+                SettingsSliderRow(
+                    title = stringResource(R.string.st_tr_concurrency),
+                    subtitle = stringResource(R.string.st_tr_concurrency_desc),
+                    valueText = concurrency.toString(),
+                    value = concurrency.toFloat(),
+                    range = 1f..maxConcurrency.toFloat(),
+                    steps = maxConcurrency - 2,
+                    onChange = { s.chunkConcurrency = it.toInt().coerceIn(1, maxConcurrency) },
+                )
+            }
+        }
+        if (tab == GlobalTranslationTab.Prompts) item(key = "display") {
             SettingsSectionCard(
                 title = stringResource(R.string.st_tr_display),
                 description = stringResource(R.string.st_tr_display_desc),
@@ -555,7 +576,7 @@ fun TranslationSettingsScreen(
                 )
             }
         }
-        item(key = "novels") {
+        if (tab == GlobalTranslationTab.Logs) item(key = "novels") {
             // Per-novel overrides sit next to the global pair they inherit
             // from; the per-plugin overrides follow below.
             SettingsSectionCard(
@@ -573,7 +594,7 @@ fun TranslationSettingsScreen(
                 )
             }
         }
-        item(key = "plugins") {
+        if (tab == GlobalTranslationTab.Logs) item(key = "plugins") {
             SettingsSectionCard(
                 title = stringResource(R.string.st_tr_plugins),
                 description = stringResource(R.string.st_tr_plugins_desc),
@@ -589,7 +610,7 @@ fun TranslationSettingsScreen(
                 )
             }
         }
-        item(key = "logs") {
+        if (tab == GlobalTranslationTab.Logs) item(key = "logs") {
             val logCount by TranslationLogStore.entries.collectAsState()
             SettingsSectionCard(
                 title = stringResource(R.string.st_tr_logs),

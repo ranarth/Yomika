@@ -1905,6 +1905,10 @@
     <string name="st_tr_log_detail_units_fmt">%1$d párrafos · %2$d caracteres</string>
     <string name="st_tr_log_detail_attempt_fmt">Intento %1$d</string>
     <string name="st_tr_log_detail_error">Error</string>
+    <string name="st_tr_tab_provider">Proveedor y API</string>
+    <string name="st_tr_tab_manga">Manga</string>
+    <string name="st_tr_tab_prompts">Prompts y límites</string>
+    <string name="st_tr_tab_logs">Registros y alcance</string>
     <string name="st_tr_logs_live">Transmisión en vivo</string>
     <string name="st_tr_logs_sessions_fmt">%1$d sesiones</string>
     <string name="st_tr_logs_stream_desc">Transmisión de traducción por API de IA</string>
