@@ -107,11 +107,5 @@ fun MiruActionRow(
 
 @Composable
 fun MiruRowDivider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MiruPad.CardH)
-            .height(MiruSize.Stroke)
-            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-    )
+    Box(modifier = Modifier.fillMaxWidth().height(MiruSpace.Xs))
 }
