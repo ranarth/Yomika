@@ -26,7 +26,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -226,7 +226,7 @@ fun SettingsScreen(
             .size(56.dp),
     ) {
         Icon(
-            imageVector = Icons.Filled.Terminal,
+            imageVector = Icons.Filled.Code,
             contentDescription = stringResource(R.string.st_tr_logs),
         )
     }
