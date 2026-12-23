@@ -99,7 +99,7 @@ internal fun extractResponsePathTranslations(
                 PathToken.Wildcard -> {
                     val array = element as? JsonArray
                         ?: throw invalidResponse(provider, "response path '$path' is not an array", body)
-                    next += array
+                    next.addAll(array)
                 }
             }
         }
