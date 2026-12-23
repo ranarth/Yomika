@@ -112,31 +112,89 @@ private fun formatDuration(durationMs: Long?): String {
 private fun formatTime(timestampMs: Long): String =
     SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(timestampMs))
 
-private fun shortId(id: String): String = "#" + id.takeLast(4)
+/**
+ * One chapter translation is several batch requests (chunks). MiruProxy shows
+ * them as one session: parts #1..#n under a single START/STATUS/DONE. Entries
+ * carry no chapter id, so sessions are chained by time: an entry joins the
+ * session when it starts while the previous part was still running (or within
+ * a short gap after it) on the same provider.
+ */
+private fun groupLogSessions(entries: List<TranslationLogEntry>): List<List<TranslationLogEntry>> {
+    val sessions = mutableListOf<MutableList<TranslationLogEntry>>()
+    // Entries arrive newest first; walk oldest first so parts stay in order.
+    for (entry in entries.sortedBy { it.timestampMs }) {
+        val current = sessions.lastOrNull()
+        val prevEnd = current?.maxOf { it.timestampMs + (it.durationMs ?: 0L) }
+        val joins = current != null &&
+            current.first().provider == entry.provider &&
+            prevEnd != null &&
+            entry.timestampMs <= prevEnd + SESSION_GAP_MS
+        if (joins) current.add(entry) else sessions.add(mutableListOf(entry))
+    }
+    return sessions.reversed()
+}
+
+private const val SESSION_GAP_MS = 5_000L
+
+private fun sessionOutcome(parts: List<TranslationLogEntry>): String = when {
+    parts.any { it.outcome == TranslationLogOutcome.RUNNING.name } ->
+        TranslationLogOutcome.RUNNING.name
+    parts.any {
+        it.outcome == TranslationLogOutcome.FAILED.name ||
+            it.outcome == TranslationLogOutcome.TIMEOUT.name
+    } -> TranslationLogOutcome.FAILED.name
+    parts.all { it.outcome == TranslationLogOutcome.CACHE.name } ->
+        TranslationLogOutcome.CACHE.name
+    else -> TranslationLogOutcome.SUCCESS.name
+}
 
 private fun rawLogText(entries: List<TranslationLogEntry>): String =
-    entries.joinToString("\n\n") { entry ->
+    groupLogSessions(entries).joinToString("\n\n") { parts ->
         buildString {
-            appendLine("===== [START: ${formatTime(entry.timestampMs)}] =====")
-            appendLine(
-                "${formatTime(entry.timestampMs)} batch ${shortId(entry.id)} " +
-                    "(${entry.units} blocks) ${entry.outcome.lowercase()}",
-            )
-            entry.attempts.forEach { attempt ->
+            appendLine("===== [START: ${formatTime(parts.first().timestampMs)}] =====")
+            parts.forEachIndexed { index, entry ->
                 appendLine(
-                    "attempt ${attempt.attempt} [${outcomeTag(attempt.outcome)}] " +
-                        formatDuration(attempt.durationMs) +
-                        (attempt.httpStatus?.let { " HTTP $it" } ?: "") +
-                        (attempt.error?.let { " $it" } ?: ""),
+                    "${formatTime(entry.timestampMs)} #${index + 1}(${entry.chars}) sending...",
                 )
+                entry.attempts.forEach { attempt ->
+                    appendLine(
+                        "${formatTime(entry.timestampMs)} #${index + 1}(${entry.chars}) " +
+                            "[${outcomeTag(attempt.outcome)}] " +
+                            formatDuration(attempt.durationMs) +
+                            (attempt.httpStatus?.let { " HTTP $it" } ?: "") +
+                            (attempt.error?.let { " $it" } ?: ""),
+                    )
+                }
             }
             appendLine("===== [STATUS] =====")
+            parts.forEachIndexed { index, entry ->
+                appendLine(
+                    "#${index + 1}(${entry.chars}) ${entry.outcome} " +
+                        "(${formatDuration(entry.durationMs)}, " +
+                        "${(entry.model ?: entry.provider).uppercase()})",
+                )
+            }
+            val ok = parts.count {
+                it.outcome == TranslationLogOutcome.SUCCESS.name ||
+                    it.outcome == TranslationLogOutcome.CACHE.name
+            }
+            val cache = parts.count { it.outcome == TranslationLogOutcome.CACHE.name }
+            val wall = parts.maxOf { it.timestampMs + (it.durationMs ?: 0L) } -
+                parts.first().timestampMs
             appendLine(
-                "${shortId(entry.id)} ${entry.outcome} " +
-                    "(${entry.model ?: entry.provider}) ${formatDuration(entry.durationMs)}",
+                "Total: $ok/${parts.size} OK" +
+                    (if (cache > 0) " | $cache cache" else "") +
+                    " | ${formatDuration(wall)}",
             )
-            entry.host?.let { appendLine("Host: $it") }
-            entry.error?.let { appendLine(it) }
+            parts.mapNotNull { it.host }.distinct().forEach { appendLine("Host: $it") }
+            parts.mapNotNull { it.keyLabel }.distinct().forEach { appendLine("Key: $it") }
+            appendLine(
+                if (sessionOutcome(parts) == TranslationLogOutcome.RUNNING.name) {
+                    "=====[RUNNING]====="
+                } else {
+                    "=====[DONE]====="
+                },
+            )
         }.trimEnd()
     }
 
@@ -180,7 +238,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                         Text(
                             text = stringResource(
                                 R.string.st_tr_logs_sessions_fmt,
-                                entries.size,
+                                groupLogSessions(entries).size,
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = extra.muted,
@@ -318,13 +376,13 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                             )
                         }
                     }
-                    filtered.forEachIndexed { index, entry ->
+                    groupLogSessions(filtered).forEachIndexed { index, parts ->
                         if (index > 0) {
                             Spacer(Modifier.height(MiruSpace.M))
                             MiruRowDivider()
                             Spacer(Modifier.height(MiruSpace.M))
                         }
-                        TerminalLogBlock(entry = entry, onClick = { selected = entry })
+                        TerminalSessionBlock(parts = parts, onClick = { selected = it })
                     }
                 }
             }
@@ -429,62 +487,72 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun TerminalLogBlock(entry: TranslationLogEntry, onClick: () -> Unit) {
+private fun TerminalSessionBlock(
+    parts: List<TranslationLogEntry>,
+    onClick: (TranslationLogEntry) -> Unit,
+) {
     val extra = LocalMiruExtraColors.current
-    val color = outcomeColor(entry.outcome)
+    val outcome = sessionOutcome(parts)
+    val color = outcomeColor(outcome)
     val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 19.sp)
     Column(
         verticalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = "===== [START: ${formatTime(entry.timestampMs)}] =====",
+            text = "===== [START: ${formatTime(parts.first().timestampMs)}] =====",
             style = mono,
             color = extra.muted,
         )
-        Text(
-            text = "${formatTime(entry.timestampMs)} batch ${shortId(entry.id)}" +
-                if (entry.units > 0) " (${entry.units} blocks) sending..." else " sending...",
-            style = mono,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        entry.attempts.forEach { attempt ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
+        parts.forEachIndexed { index, entry ->
+            Column(
+                verticalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+                modifier = Modifier.fillMaxWidth().clickable { onClick(entry) },
             ) {
                 Text(
-                    text = "${formatTime(entry.timestampMs)} #${attempt.attempt}",
+                    text = "${formatTime(entry.timestampMs)} #${index + 1}(${entry.chars}) sending...",
                     style = mono,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(MiruRadius.Split))
-                        .background(outcomeColor(attempt.outcome).copy(alpha = 0.16f))
-                        .padding(horizontal = MiruSpace.Xs, vertical = 1.dp),
-                ) {
-                    Text(
-                        text = outcomeTag(attempt.outcome),
-                        style = MaterialTheme.typography.labelSmall
-                            .copy(fontFamily = FontFamily.Monospace),
-                        color = outcomeColor(attempt.outcome),
-                    )
+                entry.attempts.forEach { attempt ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
+                    ) {
+                        Text(
+                            text = "${formatTime(entry.timestampMs)} #${index + 1}(${entry.chars})",
+                            style = mono,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(MiruRadius.Split))
+                                .background(outcomeColor(attempt.outcome).copy(alpha = 0.16f))
+                                .padding(horizontal = MiruSpace.Xs, vertical = 1.dp),
+                        ) {
+                            Text(
+                                text = outcomeTag(attempt.outcome),
+                                style = MaterialTheme.typography.labelSmall
+                                    .copy(fontFamily = FontFamily.Monospace),
+                                color = outcomeColor(attempt.outcome),
+                            )
+                        }
+                        Text(
+                            text = listOfNotNull(
+                                formatDuration(attempt.durationMs),
+                                attempt.httpStatus?.toString(),
+                                attempt.keyLabel,
+                            ).joinToString(" · "),
+                            style = mono,
+                            color = extra.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    attempt.error?.takeIf { it.isNotBlank() }?.let { error ->
+                        Text(text = error, style = mono, color = LogFailed, maxLines = 2)
+                    }
                 }
-                Text(
-                    text = listOfNotNull(
-                        formatDuration(attempt.durationMs),
-                        attempt.httpStatus?.toString(),
-                        attempt.keyLabel,
-                    ).joinToString(" · "),
-                    style = mono,
-                    color = extra.muted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            attempt.error?.takeIf { it.isNotBlank() }?.let { error ->
-                Text(text = error, style = mono, color = LogFailed, maxLines = 2)
             }
         }
         Text(
@@ -492,42 +560,68 @@ private fun TerminalLogBlock(entry: TranslationLogEntry, onClick: () -> Unit) {
             style = mono,
             color = extra.muted,
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
-        ) {
-            Text(
-                text = shortId(entry.id),
-                style = mono,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(text = outcomeLabel(entry.outcome), style = mono, color = color)
-            Text(
-                text = "(${(entry.model ?: providerLabel(entry.provider)).uppercase()})",
-                style = mono,
-                color = extra.muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        parts.forEachIndexed { index, entry ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+                modifier = Modifier.clickable { onClick(entry) },
+            ) {
+                Text(
+                    text = "#${index + 1}(${entry.chars})",
+                    style = mono,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = outcomeLabel(entry.outcome),
+                    style = mono,
+                    color = outcomeColor(entry.outcome),
+                )
+                Text(
+                    text = "(${formatDuration(entry.durationMs)}, " +
+                        "${(entry.model ?: providerLabel(entry.provider)).uppercase()})",
+                    style = mono,
+                    color = extra.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
+        val ok = parts.count {
+            it.outcome == TranslationLogOutcome.SUCCESS.name ||
+                it.outcome == TranslationLogOutcome.CACHE.name
+        }
+        val cache = parts.count { it.outcome == TranslationLogOutcome.CACHE.name }
+        val failed = parts.size - ok -
+            parts.count { it.outcome == TranslationLogOutcome.RUNNING.name }
+        val wall = parts.maxOf { it.timestampMs + (it.durationMs ?: 0L) } -
+            parts.first().timestampMs
         Text(
-            text = "Total: ${entry.units} blocks | ${entry.chars}c | " +
-                formatDuration(entry.durationMs),
+            text = "Total: $ok/${parts.size} OK" +
+                (if (failed > 0) " | $failed Failed" else "") +
+                (if (cache > 0) " | $cache cache" else "") +
+                " | ${formatDuration(wall)}",
             style = mono,
             color = color,
         )
-        entry.host?.let { host ->
+        val models = parts.map { (it.model ?: providerLabel(it.provider)).uppercase() }.distinct()
+        Text(
+            text = "Models: ${models.joinToString(", ")}",
+            style = mono,
+            color = extra.muted,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        parts.mapNotNull { it.host }.distinct().forEach { host ->
             Text(text = "Host: $host", style = mono, color = extra.muted)
         }
-        entry.keyLabel?.let { key ->
+        parts.mapNotNull { it.keyLabel }.distinct().forEach { key ->
             Text(text = "Key: $key", style = mono, color = extra.muted)
         }
         Text(
-            text = when (entry.outcome) {
-                TranslationLogOutcome.SUCCESS.name,
-                TranslationLogOutcome.CACHE.name -> "=====[DONE]====="
-                TranslationLogOutcome.RUNNING.name -> "=====[RUNNING]====="
-                else -> "=====[${entry.outcome}]====="
+            text = if (outcome == TranslationLogOutcome.RUNNING.name) {
+                "=====[RUNNING]====="
+            } else {
+                "=====[DONE]====="
             },
             style = mono,
             color = color,
