@@ -166,6 +166,7 @@ fun ImportSheet(
             } else {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                     modifier = Modifier
                         .fillMaxWidth(0.72f)
                         .aspectRatio(1f)
@@ -215,7 +216,7 @@ fun ImportSheet(
             }
             Spacer(modifier = Modifier.height(MiruSpace.M))
             Row(horizontalArrangement = Arrangement.spacedBy(MiruSpace.S), modifier = Modifier.fillMaxWidth()) {
-                MiruButton(onClick = { if (!busy) onClose() }, style = MiruButtonStyle.Secondary, enabled = !busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.lib_selection_close)) }
+                MiruButton(onClick = { if (!busy) onClose() }, style = MiruButtonStyle.Secondary, enabled = !busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.st_cancel)) }
                 MiruButton(onClick = { if (!busy) onClose() }, style = MiruButtonStyle.Primary, enabled = !busy, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.lib_done)) }
             }
         }

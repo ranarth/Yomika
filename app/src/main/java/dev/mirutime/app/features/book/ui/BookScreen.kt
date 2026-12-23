@@ -1842,8 +1842,8 @@ internal fun BookScreen(
                     downloadQueued = downloadQueued,
                     downloadPercent = downloadProgress,
                     onStopDownload = { stopDownloadsConfirm = true },
-                    showSource = !current.bookUrl.startsWith("local") &&
-                        current.sourceUrl.isNotBlank(),
+                    showSource = current.sourceUrl.isNotBlank(),
+                    sourceEnabled = !current.bookUrl.startsWith("local") && !current.bookUrl.startsWith("miru-book:"),
                     // ToolsSection always paints Migrate, even when disabled: text books show
                     // translator/export/regex + migrate, manga adds the translator in the manga
                     // build (export + migrate otherwise), video shows source + migrate.
@@ -3374,6 +3374,7 @@ private fun ActionRow(
     downloadPercent: Float? = null,
     onStopDownload: () -> Unit = {},
     showSource: Boolean,
+    sourceEnabled: Boolean = true,
     toolCount: Int,
     toolsExpanded: Boolean,
     onContinue: () -> Unit,
@@ -3491,6 +3492,7 @@ private fun ActionRow(
             MiruCompactButton(
                 icon = Icons.Filled.Public,
                 label = stringResource(R.string.book_action_source),
+                enabled = sourceEnabled,
                 onClick = onOpenSourcePanel,
                 modifier = modifier,
             )
