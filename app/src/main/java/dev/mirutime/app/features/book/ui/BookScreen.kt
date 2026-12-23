@@ -3645,7 +3645,7 @@ private fun ChapterDeleteErrorNotice(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(MiruRadius.Chip))
+            .clip(RoundedCornerShape(50))
             .background(MaterialTheme.colorScheme.errorContainer)
             .padding(start = MiruSpace.M, top = MiruSpace.Xxs, bottom = MiruSpace.Xxs),
         verticalAlignment = Alignment.CenterVertically,
@@ -4213,7 +4213,7 @@ private fun ChapterOrderToggle(newestFirst: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xxs),
         modifier = Modifier
-            .clip(RoundedCornerShape(MiruRadius.Control))
+            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.book_order_cd),
