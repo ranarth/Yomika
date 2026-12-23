@@ -13,20 +13,27 @@ internal class KeyRotator(
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
     private class KeyState(
+        val index: Int,
         val key: String,
         var coolingUntil: TimeMark? = null,
     )
 
+    /** A rotated key with its position in the configured list (for logs). */
+    class RotatedKey(val index: Int, val key: String)
+
     private val mutex = Mutex()
-    private val states = keys.filter { it.isNotBlank() }.map(::KeyState)
+    private val states = keys.filter { it.isNotBlank() }
+        .mapIndexed { index, key -> KeyState(index, key) }
     private var nextIndex = 0
 
-    suspend fun next(): String? = mutex.withLock {
+    suspend fun next(): String? = nextKey()?.key
+
+    suspend fun nextKey(): RotatedKey? = mutex.withLock {
         if (states.isEmpty()) return@withLock null
         repeat(states.size) {
             val state = states[nextIndex]
             nextIndex = (nextIndex + 1) % states.size
-            if (!state.isCooling()) return@withLock state.key
+            if (!state.isCooling()) return@withLock RotatedKey(state.index, state.key)
         }
         null
     }

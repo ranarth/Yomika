@@ -172,7 +172,7 @@ object AppSettings {
     var translationGlobalMode by mutableStateOf(false)
     var globalSource by mutableStateOf("en")
     var globalTarget by mutableStateOf("")
-    // TRANSLATION_PROVIDER: one of the ten ProviderId entries (GOOGLE_PA,
+    // TRANSLATION_PROVIDER: one of the ProviderId entries (GOOGLE_PA,
     // GOOGLE_FREE, GEMINI, OPENAI, OPENAI_COMPATIBLE, ANTHROPIC, DEEPL,
     // YANDEX_CLOUD, YANDEX_FREE, YANDEX_PA). Keys are newline-separated lists;
     // the resolver splits them into TranslationProviderConfig.apiKeys.
@@ -197,6 +197,9 @@ object AppSettings {
     var deeplKeys by mutableStateOf("")
     var yandexCloudKeys by mutableStateOf("")
     var yandexCloudFolderId by mutableStateOf("")
+    // TRANSLATION_OPENAI_COMPATIBLE_RESPONSE_PATH: where the translated
+    // text lives in the JSON response; blank = automatic parsing.
+    var openAiCompatibleResponsePath by mutableStateOf("")
     // TRANSLATION_ACTIVE_SYSTEM_PROMPT ("" = built-in), _MANGA_SYSTEM_PROMPT,
     // _PROMPT_PRESETS, _PROMPT_USE_ENGLISH_LOCALE
     var activePrompt by mutableStateOf("")
@@ -452,6 +455,7 @@ object AppSettings {
         deeplKeys = deeplKeys,
         yandexCloudKeys = yandexCloudKeys,
         yandexCloudFolderId = yandexCloudFolderId,
+        openAiCompatibleResponsePath = openAiCompatibleResponsePath,
         activePrompt = activePrompt,
         mangaPrompt = mangaPrompt,
         promptPresets = promptPresets.toList(),
@@ -548,6 +552,7 @@ object AppSettings {
         deeplKeys = settings.deeplKeys
         yandexCloudKeys = settings.yandexCloudKeys
         yandexCloudFolderId = settings.yandexCloudFolderId
+        openAiCompatibleResponsePath = settings.openAiCompatibleResponsePath
         activePrompt = settings.activePrompt
         mangaPrompt = settings.mangaPrompt
         promptPresets.clear()

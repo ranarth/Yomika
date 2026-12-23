@@ -9,6 +9,8 @@ import dev.mirutime.translator.TranslationProviderConfig
 import dev.mirutime.translator.TranslationUnit
 import dev.mirutime.translator.internal.KeyRotator
 import dev.mirutime.translator.internal.KeyedHttpExecutor
+import dev.mirutime.translator.internal.TranslationLogContext
+import dev.mirutime.translator.internal.hostOf
 import dev.mirutime.translator.internal.ProviderRequest
 import dev.mirutime.translator.internal.ProviderResult
 import dev.mirutime.translator.internal.TranslationProvider
@@ -44,7 +46,10 @@ internal class DeepLProvider(
     private val timeout = config.timeout
     private val maxChars = cappedMaxChars(config.maxCharsPerRequest, MAX_CHARS)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
-    private val executor = KeyedHttpExecutor(keys, id, config.maxAttempts)
+    private val executor = KeyedHttpExecutor(
+        keys, id, config.maxAttempts,
+        eventListener = config.eventListener, logHost = hostOf(endpoint),
+    )
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val plan = splitToBudget(request.units, maxChars, id)
@@ -66,6 +71,7 @@ internal class DeepLProvider(
                         )
                     }
                 },
+                logContext = TranslationLogContext(group.size, group.sumOf { it.text.length }),
                 parse = { response -> parseResponse(response.bodyAsText(), group) },
             )
             translations.putAll(parsed.translations)

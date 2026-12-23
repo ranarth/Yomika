@@ -66,7 +66,7 @@ class DownloadTranslationRunner(
         val source = config.mode.source
         val target = config.mode.target
         val provider = config.mode.provider
-        val promptHash = ChapterTranslationPlanner.promptHash(config.prompt)
+        val promptHash = ChapterTranslationPlanner.promptHash(config)
         val pending = allRows
             .filter { it.status.equals(DownloadTranslationQueue.STATUS_PENDING, true) }
 

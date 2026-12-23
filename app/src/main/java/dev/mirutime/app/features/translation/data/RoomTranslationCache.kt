@@ -58,6 +58,11 @@ class RoomTranslationCache(
                 cacheHit = true,
             ),
         )
+        TranslationLogStore.recordCacheHit(
+            provider = request.provider,
+            units = result.size,
+            chars = request.units.sumOf { it.text.length },
+        )
         return result
     }
 
@@ -163,7 +168,7 @@ class RoomTranslationCache(
     }
 
     private fun promptHash(request: TranslationRequest): String =
-        ChapterTranslationPlanner.promptHash(request.prompt)
+        ChapterTranslationPlanner.promptHash(request.prompt, request.provider)
 
     private fun sha256(text: String): String =
         MessageDigest.getInstance("SHA-256")

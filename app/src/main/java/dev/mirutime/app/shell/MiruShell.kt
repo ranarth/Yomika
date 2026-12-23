@@ -138,6 +138,7 @@ import dev.mirutime.app.features.settings.ui.ReaderSettingsScreen
 import dev.mirutime.app.features.settings.ui.RegexRulesScreen
 import dev.mirutime.app.features.settings.ui.SettingsRoutes
 import dev.mirutime.app.features.settings.ui.SettingsScreen
+import dev.mirutime.app.features.settings.ui.TranslationLogsScreen
 import dev.mirutime.app.features.settings.ui.TranslationSettingsScreen
 import dev.mirutime.app.features.settings.ui.UpdatesSettingsScreen
 import dev.mirutime.app.features.settings.ui.settingsHeaderRes
@@ -772,6 +773,9 @@ fun MiruShell(
             }
             composable(SettingsRoutes.PluginTranslation) {
                 PluginTranslationScreen(contentPadding = padding, provider = pluginProvider)
+            }
+            composable(SettingsRoutes.TranslationLogs) {
+                TranslationLogsScreen(contentPadding = padding)
             }
             composable(
                 route = SettingsRoutes.RegexPattern,

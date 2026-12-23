@@ -26,28 +26,47 @@ class TranslationManagerImpl(
     configs: List<TranslationProviderConfig>,
     private val timeSource: TimeSource = TimeSource.Monotonic,
     private val detectProvider: ProviderId = ProviderId.GOOGLE_FREE,
+    eventListener: TranslationEventListener? = null,
 ) : TranslationManager {
     constructor(
         client: HttpClient,
         configs: List<TranslationProviderConfig>,
         timeSource: TimeSource = TimeSource.Monotonic,
         detectProvider: ProviderId = ProviderId.GOOGLE_FREE,
-    ) : this(KtorTranslationHttpClient(client), configs, timeSource, detectProvider)
+        eventListener: TranslationEventListener? = null,
+    ) : this(KtorTranslationHttpClient(client), configs, timeSource, detectProvider, eventListener)
 
-    private val providers: Map<ProviderId, TranslationProvider> = configs.associate { config ->
-        config.provider to when (config.provider) {
-            ProviderId.GOOGLE_PA -> GooglePaProvider(http, config, timeSource)
-            ProviderId.GOOGLE_FREE -> GoogleFreeProvider(http, config, timeSource)
-            ProviderId.GEMINI -> GeminiProvider(http, config, timeSource)
-            ProviderId.OPENAI -> OpenAiProvider(http, config, timeSource)
-            ProviderId.OPENAI_COMPATIBLE -> OpenAiCompatibleProvider(http, config, timeSource)
-            ProviderId.ANTHROPIC -> AnthropicProvider(http, config, timeSource)
-            ProviderId.DEEPL -> DeepLProvider(http, config, timeSource)
-            ProviderId.YANDEX_CLOUD -> YandexCloudProvider(http, config, timeSource)
-            ProviderId.YANDEX_FREE -> YandexFreeProvider(http, config, timeSource)
-            ProviderId.YANDEX_PA -> YandexPageProvider(http, config, timeSource)
+    // A manager-level listener applies to every provider whose config does
+    // not carry its own.
+    private val effectiveConfigs: List<TranslationProviderConfig> =
+        if (eventListener == null) {
+            configs
+        } else {
+            configs.map { config ->
+                if (config.eventListener == null) {
+                    config.copy(eventListener = eventListener)
+                } else {
+                    config
+                }
+            }
         }
-    }
+
+    private val providers: Map<ProviderId, TranslationProvider> =
+        effectiveConfigs.associate { config ->
+            config.provider to when (config.provider) {
+                ProviderId.GOOGLE_PA -> GooglePaProvider(http, config, timeSource)
+                ProviderId.GOOGLE_FREE -> GoogleFreeProvider(http, config, timeSource)
+                ProviderId.GEMINI -> GeminiProvider(http, config, timeSource)
+                ProviderId.OPENAI -> OpenAiProvider(http, config, timeSource)
+                ProviderId.OPENAI_COMPATIBLE ->
+                    OpenAiCompatibleProvider(http, config, timeSource)
+                ProviderId.ANTHROPIC -> AnthropicProvider(http, config, timeSource)
+                ProviderId.DEEPL -> DeepLProvider(http, config, timeSource)
+                ProviderId.YANDEX_CLOUD -> YandexCloudProvider(http, config, timeSource)
+                ProviderId.YANDEX_FREE -> YandexFreeProvider(http, config, timeSource)
+                ProviderId.YANDEX_PA -> YandexPageProvider(http, config, timeSource)
+            }
+        }
 
     override suspend fun translateBatch(
         request: BatchTranslationRequest,
@@ -281,7 +300,17 @@ class TranslationManagerImpl(
         source: LanguageCode?,
         target: LanguageCode,
     ): String = if (provider in LLM_PROVIDERS) {
-        stableHash(renderPrompt(prompt, source, target))
+        val rendered = renderPrompt(prompt, source, target)
+        val path = if (provider == ProviderId.OPENAI_COMPATIBLE) {
+            effectiveConfigs
+                .firstOrNull { it.provider == ProviderId.OPENAI_COMPATIBLE }
+                ?.responsePath?.trim().orEmpty()
+        } else {
+            ""
+        }
+        // A custom response path changes what a response means, so it joins
+        // the cache identity; blank keeps the historical hash.
+        if (path.isEmpty()) stableHash(rendered) else stableHash(rendered + "\u0000" + path)
     } else {
         ""
     }

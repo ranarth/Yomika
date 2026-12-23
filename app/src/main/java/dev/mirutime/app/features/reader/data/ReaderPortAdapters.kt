@@ -183,7 +183,7 @@ internal class AppReaderTranslationPort(
     override fun promptKey(bookUrl: String): String {
         val mode = activeTranslationMode(bookUrl) ?: return ""
         val config = ChapterTranslationPlanner.config(bookUrl, mode) ?: return ""
-        return ChapterTranslationPlanner.promptHash(config.prompt)
+        return ChapterTranslationPlanner.promptHash(config)
     }
 
     override suspend fun preloadChapter(bookUrl: String, document: ReaderDocument) {

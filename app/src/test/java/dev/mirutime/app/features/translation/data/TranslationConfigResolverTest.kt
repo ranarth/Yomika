@@ -61,6 +61,19 @@ class TranslationConfigResolverTest {
     }
 
     @Test
+    fun `openai compatible response path maps to provider config`() {
+        val snapshot = TranslationSettingsSnapshot(
+            openAiCompatibleResponsePath = " choices[0].message.content ",
+        )
+        assertEquals(
+            "choices[0].message.content",
+            config(ProviderId.OPENAI_COMPATIBLE, snapshot).responsePath,
+        )
+        assertNull(config(ProviderId.OPENAI_COMPATIBLE).responsePath)
+        assertNull(config(ProviderId.GEMINI, snapshot).responsePath)
+    }
+
+    @Test
     fun `zero limits map to contract defaults`() {
         val defaults = configs(TranslationSettingsSnapshot(maxOutputTokens = 0, maxCharsPerRequest = 0))
         assertTrue(defaults.all { it.maxOutputTokens == null })

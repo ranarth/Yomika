@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,9 +44,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
+import dev.mirutime.app.MiruApp
 import dev.mirutime.app.features.manga.MangaFeature
 import dev.mirutime.app.features.settings.data.AppSettings
+import dev.mirutime.app.features.translation.data.TranslationLogStore
+import dev.mirutime.core.api.Outcome
+import dev.mirutime.translator.BatchTranslationRequest
+import dev.mirutime.translator.LanguageCode
 import dev.mirutime.translator.ProviderId
+import dev.mirutime.translator.TranslationError
+import dev.mirutime.translator.TranslationUnit
+import dev.mirutime.uikit.MiruButton
+import java.util.Locale
 import dev.mirutime.uikit.MiruTextField
 
 private val GeminiModels = listOf(
@@ -307,6 +317,16 @@ fun TranslationSettingsScreen(
                         onChange = { s.openAiCompatibleModel = it },
                         tip = stringResource(R.string.st_tr_openai_compatible_model_tip),
                     )
+                    MiruRowDivider()
+                    SettingsTextField(
+                        label = stringResource(R.string.st_tr_response_path),
+                        value = s.openAiCompatibleResponsePath,
+                        onChange = { s.openAiCompatibleResponsePath = it },
+                        placeholder = "choices[0].message.content",
+                        tip = stringResource(R.string.st_tr_response_path_tip),
+                    )
+                    MiruRowDivider()
+                    OpenAiCompatibleTestRow()
                 }
             }
             TranslationProviderOption.Anthropic -> item(key = "anthropic") {
@@ -563,6 +583,20 @@ fun TranslationSettingsScreen(
                 )
             }
         }
+        item(key = "logs") {
+            val logCount by TranslationLogStore.entries.collectAsState()
+            MiruSectionCard(
+                title = stringResource(R.string.st_tr_logs),
+                description = stringResource(R.string.st_tr_logs_desc),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                SettingsValueRow(
+                    title = stringResource(R.string.st_tr_logs_open),
+                    value = stringResource(R.string.st_tr_logs_count_fmt, logCount.size),
+                    onClick = { onOpen(SettingsRoutes.TranslationLogs) },
+                )
+            }
+        }
     }
 
     when (promptTarget) {
@@ -704,3 +738,159 @@ fun PromptManagerSheet(
         )
     }
 }
+
+/**
+ * Sends one sample sentence through the real OpenAI-compatible pipeline (current
+ * field values, global language pair) and shows the result or error inline.
+ * The request also lands in the translation logs like any other.
+ */
+@Composable
+private fun OpenAiCompatibleTestRow() {
+    val s = AppSettings
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val extra = LocalMiruExtraColors.current
+    var testing by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var testGeneration by remember { mutableStateOf(0) }
+    // Editing the endpoint/model/path invalidates the previous result.
+    val configKey = listOf(
+        s.openAiCompatibleBaseUrl,
+        s.openAiCompatibleModel,
+        s.openAiCompatibleResponsePath,
+        s.openAiCompatibleKeys,
+    )
+    androidx.compose.runtime.LaunchedEffect(configKey) {
+        result = null
+        failed = false
+    }
+    val configured = s.openAiCompatibleBaseUrl.isNotBlank() &&
+        s.openAiCompatibleModel.isNotBlank()
+
+    Column(
+        modifier = Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.st_tr_test_model),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = when {
+                        testing -> stringResource(R.string.st_tr_test_model_running)
+                        !configured ->
+                            stringResource(R.string.st_tr_test_model_not_configured)
+                        else -> stringResource(R.string.st_tr_test_model_desc)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = extra.muted,
+                )
+            }
+            MiruButton(
+                onClick = {
+                    testing = true
+                    result = null
+                    failed = false
+                    val generation = ++testGeneration
+                    scope.launch {
+                      try {
+                        val started = System.currentTimeMillis()
+                        val source = runCatching { LanguageCode.parse(s.globalSource) }
+                            .getOrNull() ?: LanguageCode.parse("en")
+                        var target = runCatching { LanguageCode.parse(s.globalTarget) }
+                            .getOrNull() ?: LanguageCode.parse("id")
+                        if (target == source) {
+                            target = LanguageCode.parse(
+                                if (source.value == "en") "id" else "en",
+                            )
+                        }
+                        val manager = (context.applicationContext as MiruApp)
+                            .translationGraph.manager
+                        val outcome = manager.translateBatch(
+                            BatchTranslationRequest(
+                                bookId = 0,
+                                chapterKey = "openai-compatible-test",
+                                units = listOf(
+                                    TranslationUnit("test", "Hello, this is a test."),
+                                ),
+                                source = source,
+                                target = target,
+                                provider = ProviderId.OPENAI_COMPATIBLE,
+                            ),
+                        )
+                        val duration = formatTestDuration(
+                            System.currentTimeMillis() - started,
+                        )
+                        when (outcome) {
+                            is Outcome.Ok -> {
+                                failed = false
+                                result = outcome.value.translations["test"].orEmpty() to
+                                    duration
+                            }
+                            is Outcome.Err -> {
+                                failed = true
+                                result = translationErrorText(outcome.error) to duration
+                            }
+                        }
+                      } finally {
+                        if (generation == testGeneration) testing = false
+                      }
+                    }
+                },
+                enabled = configured && !testing,
+                busy = testing,
+            ) {
+                Text(text = stringResource(R.string.st_tr_test_model))
+            }
+        }
+        result?.let { (text, duration) ->
+            Text(
+                text = stringResource(
+                    if (failed) {
+                        R.string.st_tr_test_model_failed_fmt
+                    } else {
+                        R.string.st_tr_test_model_ok_fmt
+                    },
+                    text,
+                    duration,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (failed) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    extra.muted
+                },
+                modifier = Modifier.padding(top = MiruSpace.S),
+            )
+        }
+    }
+}
+
+private fun formatTestDuration(durationMs: Long): String =
+    if (durationMs < 1_000) {
+        "$durationMs ms"
+    } else {
+        String.format(Locale.US, "%.1f s", durationMs / 1_000.0)
+    }
+
+private fun translationErrorText(error: dev.mirutime.core.api.MiruError): String =
+    when (error) {
+        is TranslationError.Auth -> error.message ?: "Authentication failed"
+        is TranslationError.RateLimited -> error.message ?: "Rate limited"
+        is TranslationError.Quota -> error.message ?: "Quota exceeded"
+        is TranslationError.InvalidRequest -> error.message
+        is TranslationError.ContentBlocked ->
+            "Content blocked" + (error.finishReason?.let { ": $it" } ?: "")
+        is TranslationError.Truncated ->
+            "Expected ${error.expected} translations, got ${error.actual}"
+        is TranslationError.InvalidResponse -> error.message
+        is TranslationError.Network -> error.message ?: "Network error"
+        is TranslationError.Server -> error.message ?: "HTTP ${error.status}"
+        is TranslationError.LocalNetworkRequired -> "Local network access required"
+        is TranslationError.CleartextNotAllowed ->
+            "Plain HTTP is allowed only for a local network address"
+        TranslationError.Cancelled -> "Cancelled"
+        else -> error.toString()
+    }

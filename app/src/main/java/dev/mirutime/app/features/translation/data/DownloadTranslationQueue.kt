@@ -32,7 +32,7 @@ class DownloadTranslationQueue(
         val source = config.mode.source
         val target = config.mode.target
         val providerName = config.mode.provider
-        val promptHash = ChapterTranslationPlanner.promptHash(config.prompt)
+        val promptHash = ChapterTranslationPlanner.promptHash(config)
         val existing = chapters
             .map { it.chapterId }
             .toSet()

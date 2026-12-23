@@ -8,6 +8,9 @@ import dev.mirutime.translator.TranslationProviderConfig
 import dev.mirutime.translator.TranslationUnit
 import dev.mirutime.translator.internal.KeyRotator
 import dev.mirutime.translator.internal.KeyedHttpExecutor
+import dev.mirutime.translator.internal.TranslationLogContext
+import dev.mirutime.translator.internal.extractResponsePathTranslations
+import dev.mirutime.translator.internal.hostOf
 import dev.mirutime.translator.internal.LLM_UNIT_OVERHEAD
 import dev.mirutime.translator.internal.ProviderRequest
 import dev.mirutime.translator.internal.ProviderResult
@@ -55,9 +58,13 @@ internal class OpenAiCompatibleProvider(
     private val maxOutputTokens = config.maxOutputTokens?.takeIf { it > 0 } ?: DEFAULT_MAX_OUTPUT
     private val maxCharsPerRequest = config.maxCharsPerRequest
     private val useJsonSchema = config.useJsonSchema
+    private val responsePath = config.responsePath?.trim().orEmpty()
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
-    private val executor = KeyedHttpExecutor(keys, id, config.maxAttempts)
+    private val executor = KeyedHttpExecutor(
+        keys, id, config.maxAttempts,
+        eventListener = config.eventListener, logModel = model, logHost = hostOf(endpoint),
+    )
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val resolvedModel = model ?: throw TranslationFailure(
@@ -108,8 +115,15 @@ internal class OpenAiCompatibleProvider(
                 )
             }
         },
+        logContext = TranslationLogContext(group.size, group.sumOf { it.text.length }),
         parse = { response ->
-            parseTranslations(parseContent(response.bodyAsText(), group.size), group, id)
+            val body = response.bodyAsText()
+            if (responsePath.isBlank()) {
+                parseTranslations(parseContent(body, group.size), group, id)
+            } else {
+                checkFinishReason(body, group.size)
+                extractResponsePathTranslations(body, responsePath, group, id)
+            }
         },
     )
 
@@ -144,6 +158,25 @@ internal class OpenAiCompatibleProvider(
         }
     }.toString()
 
+    /** Truncation / content-filter signals, when the server sends choices. */
+    private fun checkFinishReason(body: String, expected: Int) {
+        val root = runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull()
+            ?: return
+        val choice = root["choices"]?.jsonArray?.firstOrNull()?.jsonObject ?: return
+        checkFinishReason(choice, expected)
+    }
+
+    private fun checkFinishReason(choice: JsonObject, expected: Int) {
+        when (choice["finish_reason"]?.jsonPrimitive?.contentOrNull) {
+            "length" -> throw TranslationFailure(
+                TranslationError.Truncated(id, expected, 0),
+            )
+            "content_filter" -> throw TranslationFailure(
+                TranslationError.ContentBlocked(id, "content_filter"),
+            )
+        }
+    }
+
     private fun parseContent(body: String, expected: Int): String {
         val root = runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull()
             ?: throw TranslationFailure(
@@ -155,14 +188,7 @@ internal class OpenAiCompatibleProvider(
                 TranslationError.InvalidResponse(id, "OpenAI-compatible response has no choices"),
             )
 
-        when (choice["finish_reason"]?.jsonPrimitive?.contentOrNull) {
-            "length" -> throw TranslationFailure(
-                TranslationError.Truncated(id, expected, 0),
-            )
-            "content_filter" -> throw TranslationFailure(
-                TranslationError.ContentBlocked(id, "content_filter"),
-            )
-        }
+        checkFinishReason(choice, expected)
 
         val messageText = when (val content = choice["message"]?.jsonObject?.get("content")) {
             is JsonPrimitive -> content.contentOrNull

@@ -409,7 +409,12 @@ class ReaderGraph(
     override fun mangaSettingsKey(bookUrl: String): String {
         val mode = activeTranslationMode(bookUrl)
         val promptHash = mangaTranslationTarget(bookUrl)?.prompt
-            ?.let { ChapterTranslationPlanner.promptHash(it).take(12) }
+            ?.let {
+                ChapterTranslationPlanner.promptHash(
+                    it,
+                    dev.mirutime.translator.ProviderId.from(mode?.provider.orEmpty()),
+                ).take(12)
+            }
             ?: "noprompt"
         return listOf(
             mode?.provider.orEmpty(),

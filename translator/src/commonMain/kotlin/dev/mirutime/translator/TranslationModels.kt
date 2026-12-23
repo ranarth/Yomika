@@ -156,11 +156,20 @@ data class TranslationProviderConfig(
         ProviderId.GOOGLE_FREE, ProviderId.GOOGLE_PA, ProviderId.YANDEX_PA -> 8
         else -> 1
     },
+    /**
+     * Only read by [ProviderId.OPENAI_COMPATIBLE]: where the translated
+     * text lives in the JSON response, e.g. `choices[0].message.content`.
+     * Null/blank keeps the automatic OpenAI-style parsing.
+     */
+    val responsePath: String? = null,
+    /** Optional translation-log sink; null disables request logging. */
+    val eventListener: TranslationEventListener? = null,
 ) {
     override fun toString(): String =
         "TranslationProviderConfig(provider=$provider, " +
             "apiKeys=${apiKeys.map { "***" }}, model=$model, baseUrl=$baseUrl, " +
             "maxOutputTokens=$maxOutputTokens, timeout=$timeout, maxAttempts=$maxAttempts, " +
             "maxCharsPerRequest=$maxCharsPerRequest, folderId=$folderId, " +
-            "useJsonSchema=$useJsonSchema, chunkConcurrency=$chunkConcurrency)"
+            "useJsonSchema=$useJsonSchema, chunkConcurrency=$chunkConcurrency, " +
+            "responsePath=$responsePath)"
 }
