@@ -90,7 +90,7 @@ fun NovelPromptsScreen(contentPadding: PaddingValues) {
 
     SettingsPage(contentPadding) {
         item(key = "search") {
-            MiruCard(contentPadding = PaddingValues(MiruSpace.S)) {
+            MiruCard(shape = RoundedCornerShape(MiruRadius.Xl), contentPadding = PaddingValues(MiruSpace.S)) {
                 MiruSearchBar(
                     value = query,
                     onValueChange = { query = it },

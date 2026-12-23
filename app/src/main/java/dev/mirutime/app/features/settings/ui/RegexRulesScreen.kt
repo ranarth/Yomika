@@ -319,7 +319,7 @@ fun RegexRulesScreen(
         bottomInset = ime + MiruSize.ButtonCompact,
     ) {
         item(key = "regex") {
-            MiruCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(0.dp)) {
+            MiruCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(MiruRadius.Xl), contentPadding = PaddingValues(0.dp)) {
                 // Scope switcher, live counter, batch IO.
                 val scopeItems: @Composable () -> Unit = {
                     if (novelUrl != null) {

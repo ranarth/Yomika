@@ -578,6 +578,7 @@ private fun ReaderStyleSection(
         MiruSectionCard(
             title = title,
             contentPadding = PaddingValues(0.dp),
+            titleOutside = true,
             content = content,
         )
     }

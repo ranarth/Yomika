@@ -267,6 +267,7 @@ fun DownloadsScreen(
         busyLabel?.let { label ->
             item(key = "busy") {
                 MiruCard(
+                    shape = RoundedCornerShape(MiruRadius.Xl),
                     contentPadding = PaddingValues(
                         horizontal = MiruSpace.L,
                         vertical = MiruSpace.S,
@@ -340,7 +341,7 @@ fun DownloadsScreen(
             }
         }
         item(key = "downloads-list") {
-            MiruCard(contentPadding = PaddingValues(0.dp)) {
+            MiruCard(shape = RoundedCornerShape(MiruRadius.Xl), contentPadding = PaddingValues(0.dp)) {
                 ChipRail(
                     contentPadding = PaddingValues(
                         horizontal = MiruSpace.L,
