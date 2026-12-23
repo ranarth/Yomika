@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -60,7 +62,8 @@ fun MiruButton(
 ) {
     val scheme = MaterialTheme.colorScheme
     val extra = LocalMiruExtraColors.current
-    val shape = MaterialTheme.shapes.small
+    // Stitch buttons are full pills.
+    val shape = RoundedCornerShape(50)
     val backing = when (style) {
         MiruButtonStyle.Primary -> scheme.primary
         MiruButtonStyle.InversePrimary -> scheme.onBackground
@@ -152,7 +155,7 @@ fun MiruIconButton(
 ) {
     val scheme = MaterialTheme.colorScheme
     val extra = LocalMiruExtraColors.current
-    val shape = MaterialTheme.shapes.small
+    val shape = CircleShape
     val touchSize = if (compact) compactTouchTarget(MiruSize.ControlCompact) else MiruSize.Touch
     val visualSize = if (compact) MiruSize.ControlCompact else MiruSize.Control
     val ink = when {
