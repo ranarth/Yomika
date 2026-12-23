@@ -83,7 +83,6 @@ import dev.mirutime.uikit.LocalMiruExtraColors
 import dev.mirutime.uikit.MiruCard
 import dev.mirutime.uikit.MiruRadius
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.mirutime.uikit.MiruSize
 import dev.mirutime.uikit.MiruTabItem
 import dev.mirutime.uikit.ThemeMode
