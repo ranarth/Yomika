@@ -8,7 +8,9 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -82,6 +84,10 @@ class ResponsePathTest {
 
     @Test
     fun providerUsesConfiguredResponsePathAndLogsMaskedKey() = runTest {
+        withContext(Dispatchers.Default) { providerResponsePathBody() }
+    }
+
+    private suspend fun providerResponsePathBody() {
         val events = mutableListOf<TranslationLogEvent>()
         val engine = MockEngine {
             respond(
@@ -129,6 +135,10 @@ class ResponsePathTest {
 
     @Test
     fun promptHashChangesWithResponsePath() = runTest {
+        withContext(Dispatchers.Default) { promptHashBody() }
+    }
+
+    private suspend fun promptHashBody() {
         suspend fun hashFor(path: String?): String {
             val engine = MockEngine {
                 respond(
