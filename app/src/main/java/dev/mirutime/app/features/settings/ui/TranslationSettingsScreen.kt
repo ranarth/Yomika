@@ -3,6 +3,8 @@ package dev.mirutime.app.features.settings.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -47,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import dev.mirutime.app.MiruApp
 import dev.mirutime.app.features.manga.MangaFeature
 import dev.mirutime.app.features.settings.data.AppSettings
+import dev.mirutime.app.features.translation.data.PartialTranslationCache
 import dev.mirutime.app.features.translation.data.TranslationLogStore
 import dev.mirutime.core.api.Outcome
 import dev.mirutime.translator.BatchTranslationRequest
@@ -82,6 +85,8 @@ fun TranslationSettingsScreen(
 ) {
     val s = AppSettings
     var promptTarget by remember { mutableStateOf<PromptSheetTarget?>(null) }
+    var confirmClearPartial by remember { mutableStateOf(false) }
+    val settingsScope = rememberCoroutineScope()
     val providerOption = TranslationProviderOption.from(s.provider)
     val isLlm = providerOption.isLlm
     // Both editable OpenAI base URLs carry the key and chapter text, so the
@@ -595,7 +600,35 @@ fun TranslationSettingsScreen(
                     value = stringResource(R.string.st_tr_logs_count_fmt, logCount.size),
                     onClick = { onOpen(SettingsRoutes.TranslationLogs) },
                 )
+                val partialBlocks by PartialTranslationCache.blockCount().collectAsState()
+                SettingsValueRow(
+                    title = stringResource(R.string.st_tr_partial_cache_clear),
+                    value = stringResource(
+                        R.string.st_tr_partial_cache_count_fmt,
+                        partialBlocks,
+                    ),
+                    onClick = { confirmClearPartial = true },
+                )
             }
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        PartialTranslationCache.require().refreshCount()
+    }
+    if (confirmClearPartial) {
+        AppBottomSheet(
+            title = stringResource(R.string.st_tr_partial_cache_clear),
+            description = stringResource(R.string.st_tr_partial_cache_clear_desc),
+            onClose = { confirmClearPartial = false },
+            doneLabel = stringResource(R.string.st_delete),
+            onDone = {
+                settingsScope.launch { PartialTranslationCache.require().clearAll() }
+                confirmClearPartial = false
+            },
+            doneDanger = true,
+        ) {
+            Spacer(modifier = Modifier.height(MiruSpace.Xs))
         }
     }
 

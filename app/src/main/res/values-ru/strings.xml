@@ -1100,6 +1100,9 @@
     <string name="st_tr_logs_empty">Запросов перевода пока нет. Переведите главу или запустите проверку модели — запросы появятся здесь.</string>
     <string name="st_tr_logs_clear">Очистить журнал</string>
     <string name="st_tr_logs_clear_desc">Удалить все сохранённые записи журнала перевода?</string>
+    <string name="st_tr_partial_cache_clear">Очистить частичный кэш перевода</string>
+    <string name="st_tr_partial_cache_count_fmt">Сохранено блоков: %1$d</string>
+    <string name="st_tr_partial_cache_clear_desc">Удалить сохранённые частичные переводы? Завершённые переводы глав сохранятся.</string>
     <string name="st_tr_logs_pause">Пауза</string>
     <string name="st_tr_logs_resume">Продолжить</string>
     <string name="st_tr_logs_filter_all">Все</string>

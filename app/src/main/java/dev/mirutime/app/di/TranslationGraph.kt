@@ -7,6 +7,7 @@ import dev.mirutime.app.di.host.AppCookieStore
 import dev.mirutime.app.di.host.MiruCoreLogger
 import dev.mirutime.app.features.settings.data.AppSettings
 import dev.mirutime.app.features.translation.data.LocalNetworkAccess
+import dev.mirutime.app.features.translation.data.PartialTranslationCache
 import dev.mirutime.app.features.translation.data.TranslationLogStore
 import dev.mirutime.app.features.translation.data.TranslationSettingsSnapshot
 import dev.mirutime.app.features.translation.data.resolveProviderConfigs
@@ -33,6 +34,7 @@ class TranslationGraph(context: Context, gate: CfGate, engine: HttpClientEngine)
     init {
         // Both graphs (reader + browser) feed the same process-wide log.
         TranslationLogStore.init(appContext)
+        PartialTranslationCache.init(appContext)
     }
     private val cookieStore = AppCookieStore.get()
 

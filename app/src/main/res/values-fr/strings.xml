@@ -1877,6 +1877,9 @@
     <string name="st_tr_logs_empty">Échec</string>
     <string name="st_tr_logs_clear">En cours</string>
     <string name="st_tr_logs_clear_desc">Réussi</string>
+    <string name="st_tr_partial_cache_clear">Effacer le cache de traduction partielle</string>
+    <string name="st_tr_partial_cache_count_fmt">%1$d blocs enregistrés</string>
+    <string name="st_tr_partial_cache_clear_desc">Supprimer les traductions partielles enregistrées ? Les traductions de chapitres terminées sont conservées.</string>
     <string name="st_tr_logs_pause">Délai dépassé</string>
     <string name="st_tr_logs_resume">Journaux de traduction</string>
     <string name="st_tr_logs_filter_all">Effacer les journaux</string>

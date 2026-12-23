@@ -1877,6 +1877,9 @@
     <string name="st_tr_logs_empty">Falló</string>
     <string name="st_tr_logs_clear">En curso</string>
     <string name="st_tr_logs_clear_desc">Correcto</string>
+    <string name="st_tr_partial_cache_clear">Borrar caché de traducción parcial</string>
+    <string name="st_tr_partial_cache_count_fmt">%1$d bloques guardados</string>
+    <string name="st_tr_partial_cache_clear_desc">¿Borrar las traducciones parciales guardadas? Las traducciones de capítulos terminadas se conservan.</string>
     <string name="st_tr_logs_pause">Tiempo agotado</string>
     <string name="st_tr_logs_resume">Registros de traducción</string>
     <string name="st_tr_logs_filter_all">Borrar registros</string>

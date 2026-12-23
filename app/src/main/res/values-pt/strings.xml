@@ -1876,6 +1876,9 @@
     <string name="st_tr_logs_empty">Falhou</string>
     <string name="st_tr_logs_clear">Em execução</string>
     <string name="st_tr_logs_clear_desc">Sucesso</string>
+    <string name="st_tr_partial_cache_clear">Limpar cache de tradução parcial</string>
+    <string name="st_tr_partial_cache_count_fmt">%1$d blocos salvos</string>
+    <string name="st_tr_partial_cache_clear_desc">Excluir traduções parciais salvas? As traduções de capítulos concluídas são mantidas.</string>
     <string name="st_tr_logs_pause">Tempo esgotado</string>
     <string name="st_tr_logs_resume">Logs de tradução</string>
     <string name="st_tr_logs_filter_all">Limpar logs</string>

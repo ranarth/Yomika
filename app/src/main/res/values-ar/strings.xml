@@ -1918,6 +1918,9 @@
     <string name="st_tr_logs_empty">فشل</string>
     <string name="st_tr_logs_clear">قيد التشغيل</string>
     <string name="st_tr_logs_clear_desc">نجح</string>
+    <string name="st_tr_partial_cache_clear">مسح ذاكرة الترجمة الجزئية</string>
+    <string name="st_tr_partial_cache_count_fmt">تم حفظ %1$d كتلة</string>
+    <string name="st_tr_partial_cache_clear_desc">حذف الترجمات الجزئية المحفوظة؟ ستبقى ترجمات الفصول المكتملة.</string>
     <string name="st_tr_logs_pause">انتهت المهلة</string>
     <string name="st_tr_logs_resume">سجلات الترجمة</string>
     <string name="st_tr_logs_filter_all">مسح السجلات</string>

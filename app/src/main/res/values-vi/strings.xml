@@ -1849,6 +1849,9 @@
     <string name="st_tr_logs_empty">Thất bại</string>
     <string name="st_tr_logs_clear">Đang chạy</string>
     <string name="st_tr_logs_clear_desc">Thành công</string>
+    <string name="st_tr_partial_cache_clear">Xóa bộ nhớ đệm dịch một phần</string>
+    <string name="st_tr_partial_cache_count_fmt">Đã lưu %1$d khối</string>
+    <string name="st_tr_partial_cache_clear_desc">Xóa các bản dịch một phần đã lưu? Bản dịch chương đã hoàn thành sẽ được giữ lại.</string>
     <string name="st_tr_logs_pause">Hết thời gian</string>
     <string name="st_tr_logs_resume">Nhật ký dịch</string>
     <string name="st_tr_logs_filter_all">Xóa nhật ký</string>

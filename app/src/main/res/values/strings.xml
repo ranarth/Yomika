@@ -1087,6 +1087,9 @@
     <string name="st_tr_logs_empty">No translation requests yet. Translate a chapter or run the model test and the requests will appear here.</string>
     <string name="st_tr_logs_clear">Clear logs</string>
     <string name="st_tr_logs_clear_desc">Delete all saved translation log entries?</string>
+    <string name="st_tr_partial_cache_clear">Clear partial translation cache</string>
+    <string name="st_tr_partial_cache_count_fmt">%1$d blocks saved</string>
+    <string name="st_tr_partial_cache_clear_desc">Delete saved partial translations? Finished chapter translations are kept.</string>
     <string name="st_tr_logs_pause">Pause</string>
     <string name="st_tr_logs_resume">Resume</string>
     <string name="st_tr_logs_filter_all">All</string>

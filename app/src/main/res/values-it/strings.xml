@@ -1877,6 +1877,9 @@
     <string name="st_tr_logs_empty">Non riuscito</string>
     <string name="st_tr_logs_clear">In corso</string>
     <string name="st_tr_logs_clear_desc">Riuscito</string>
+    <string name="st_tr_partial_cache_clear">Cancella cache di traduzione parziale</string>
+    <string name="st_tr_partial_cache_count_fmt">%1$d blocchi salvati</string>
+    <string name="st_tr_partial_cache_clear_desc">Eliminare le traduzioni parziali salvate? Le traduzioni dei capitoli completate vengono conservate.</string>
     <string name="st_tr_logs_pause">Timeout</string>
     <string name="st_tr_logs_resume">Log di traduzione</string>
     <string name="st_tr_logs_filter_all">Cancella log</string>
