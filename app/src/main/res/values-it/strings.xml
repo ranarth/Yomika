@@ -1346,7 +1346,7 @@
     <string name="st_backup_notifications_on">Consentite</string>
     <string name="st_backup_notifications_off">Disattive</string>
     <string name="st_backup_never">Mai</string>
-    <string name="st_about_desc">A reader for novels, manga and video with built-in AI translation. Built by Ranarth.</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Versione</string>
     <string name="st_about_repo">Repository GitHub</string>
     <string name="st_about_report">Segnala un problema</string>

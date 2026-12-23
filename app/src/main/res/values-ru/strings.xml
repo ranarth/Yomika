@@ -1415,7 +1415,7 @@
     <string name="st_backup_notifications_on">Разрешены</string>
     <string name="st_backup_notifications_off">Выключены</string>
     <string name="st_backup_never">Никогда</string>
-    <string name="st_about_desc">A reader for novels, manga and video with built-in AI translation. Built by Ranarth.</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Версия</string>
     <string name="st_about_repo">Репозиторий на GitHub</string>
     <string name="st_about_report">Сообщить об ошибке</string>
