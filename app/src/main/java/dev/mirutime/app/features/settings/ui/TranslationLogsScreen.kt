@@ -252,7 +252,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                 }
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable {
                         pausedSnapshot = if (pausedSnapshot == null) liveEntries else null
                     },
@@ -272,7 +272,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                                 Icons.Filled.PlayArrow
                             },
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
@@ -284,7 +284,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                                 },
                             ),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
                 }
@@ -747,9 +747,9 @@ private fun LogFilterChip(
     Surface(
         shape = RoundedCornerShape(50),
         color = if (selected) {
-            MaterialTheme.colorScheme.primaryContainer
+            MaterialTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme.surfaceContainer
+            miruCardSurface()
         },
         border = miruCardBorder(),
         modifier = Modifier.clickable(onClick = onClick),
@@ -768,7 +768,7 @@ private fun LogFilterChip(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
+                    MaterialTheme.colorScheme.onPrimary
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },
