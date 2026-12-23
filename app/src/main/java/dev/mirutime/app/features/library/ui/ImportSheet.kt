@@ -133,8 +133,9 @@ fun ImportSheet(
         doneLabel = stringResource(R.string.lib_done),
         doneEnabled = !busy,
         onDone = { if (!busy) onClose() },
+        compact = true,
     ) {
-        SheetSection(title = stringResource(R.string.import_from_storage)) {
+        Column {
             if (busy) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -180,7 +181,7 @@ fun ImportSheet(
                                 ),
                             )
                         }
-                        .padding(vertical = MiruSpace.Xl, horizontal = 16.dp),
+                        .padding(vertical = MiruSpace.M, horizontal = 16.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Upload,

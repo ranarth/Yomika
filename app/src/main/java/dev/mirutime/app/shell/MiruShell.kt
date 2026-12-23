@@ -545,7 +545,7 @@ fun MiruShell(
                     description = if (onWebView) {
                         webViewHost.ifBlank { webViewDisplayUrl }
                     } else if (bookTitle != null) {
-                        bookUrl?.let { BookPageSnapshotStore.summaryFor(it) }.orEmpty()
+                        ""
                     } else if (settingsHeader != null) {
                         stringResource(settingsHeader.second)
                     } else if (sourceName != null) {
