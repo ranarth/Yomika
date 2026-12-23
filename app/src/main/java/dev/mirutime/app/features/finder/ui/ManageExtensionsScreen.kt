@@ -1117,6 +1117,7 @@ private fun InstalledRow(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Switch(
+                                    modifier = Modifier.scale(0.82f),
                                     checked = plugin.enabled,
                                     onCheckedChange = null,
                                     modifier = Modifier.scale(0.82f),

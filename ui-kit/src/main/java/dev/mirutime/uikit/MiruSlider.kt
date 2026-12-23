@@ -33,8 +33,8 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-// MiruTime's slider: an 8dp pill track and a 26dp iOS/Telegram-style white
-// knob with a soft shadow, inside the 48dp touch lane. The value label lives
+// Stitch slider: a 6dp pill track and a small 20dp filled accent thumb,
+// inside the 48dp touch lane. The value label lives
 // in the settings row (right side), never above the thumb.
 //
 // [compact] is the same control at plate scale for the floating TTS strip: a
@@ -60,10 +60,10 @@ fun MiruSlider(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val density = LocalDensity.current
     val thumbRadius = with(density) {
-        (if (compact) MiruSpace.Xs else 13.dp).toPx()
+        (if (compact) MiruSpace.Xs else 10.dp).toPx()
     }
     val trackHeight = with(density) {
-        (if (compact) MiruSpace.Xxs else 8.dp).toPx()
+        (if (compact) MiruSpace.Xxs else 6.dp).toPx()
     }
     val laneHeight = if (compact) MiruSize.Chip else MiruSize.Touch
     val activeColor = if (enabled) extra.accent else extra.muted
@@ -195,30 +195,8 @@ fun MiruSlider(
             if (rtl) trackLeft + trackWidth - activeWidth else trackLeft + activeWidth,
             centerY,
         )
-        if (compact) {
-            // A filled accent dot: at 24dp a white knob, a ring and a shadow
-            // have no room to read as depth and just look dirty.
-            drawCircle(color = activeColor, radius = radius, center = thumbCenter)
-        } else {
-            // iOS/Telegram knob: white circle, hairline ring and a soft drop
-            // shadow, so it reads on both light and dark sheets.
-            drawCircle(
-                color = Color.Black.copy(alpha = 0.18f),
-                radius = radius,
-                center = Offset(thumbCenter.x, thumbCenter.y + 1.5.dp.toPx()),
-            )
-            drawCircle(
-                color = if (enabled) Color.White else extra.muted.copy(alpha = 0.55f),
-                radius = radius,
-                center = thumbCenter,
-            )
-            drawCircle(
-                color = extra.muted.copy(alpha = 0.28f),
-                radius = radius,
-                center = thumbCenter,
-                style = Stroke(width = 1.dp.toPx()),
-            )
-        }
+        // Stitch thumb: a small filled accent circle on a slim track.
+        drawCircle(color = activeColor, radius = radius, center = thumbCenter)
     }
 }
 
