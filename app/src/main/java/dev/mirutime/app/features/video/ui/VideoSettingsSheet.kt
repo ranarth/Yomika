@@ -370,8 +370,8 @@ private fun VideoVariantRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Button, onClick = onSelect)
-            .defaultMinSize(minHeight = MiruSize.Row)
             .padding(vertical = MiruSpace.S),
+            .defaultMinSize(minHeight = MiruSize.Row)
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
     ) {

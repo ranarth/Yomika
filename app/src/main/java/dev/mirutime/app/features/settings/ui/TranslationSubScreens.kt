@@ -121,8 +121,8 @@ fun NovelPromptsScreen(contentPadding: PaddingValues) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable(role = Role.Button) { editing = item }
-                            .defaultMinSize(minHeight = MiruSize.Row)
                             .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+                            .defaultMinSize(minHeight = MiruSize.Row)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(

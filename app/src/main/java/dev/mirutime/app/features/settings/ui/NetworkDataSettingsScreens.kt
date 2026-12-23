@@ -244,8 +244,8 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .defaultMinSize(minHeight = MiruSize.Row)
                             .padding(start = MiruSpace.L, end = MiruSpace.S),
+                            .defaultMinSize(minHeight = MiruSize.Row)
                         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -318,8 +318,8 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .defaultMinSize(minHeight = MiruSize.Row)
                         .padding(start = MiruSpace.L, end = MiruSpace.S),
+                        .defaultMinSize(minHeight = MiruSize.Row)
                     horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {

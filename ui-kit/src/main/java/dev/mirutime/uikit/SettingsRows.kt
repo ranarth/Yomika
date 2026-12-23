@@ -125,8 +125,8 @@ fun SettingsSwitchRow(
                 role = Role.Switch,
                 onValueChange = onChange,
             )
-            .defaultMinSize(minHeight = MiruSize.Row)
             .padding(horizontal = horizontalPadding, vertical = MiruPad.RowV),
+            .defaultMinSize(minHeight = MiruSize.Row)
     ) {
         RowTexts(title, subtitle, Modifier.weight(1f), enabled)
         Switch(
@@ -181,8 +181,8 @@ fun SettingsValueRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .defaultMinSize(minHeight = MiruSize.Row)
             .padding(horizontal = horizontalPadding, vertical = MiruSpace.S),
+            .defaultMinSize(minHeight = MiruSize.Row)
     ) {
         val maxValueWidth = maxWidth / 2
         Row(
@@ -224,8 +224,8 @@ fun SettingsInfoRow(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = MiruSize.Row)
             .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+            .defaultMinSize(minHeight = MiruSize.Row)
     ) {
         val maxValueWidth = maxWidth / 2
         Row(

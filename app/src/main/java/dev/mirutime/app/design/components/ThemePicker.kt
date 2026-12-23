@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -487,41 +488,41 @@ private fun MiniLibrary() {
 // "+" tile that opens the add-background sheet.
 @Composable
 private fun AddBackgroundTile(onClick: () -> Unit) {
+    // Stitch: one dashed box, "+" over "Add" inside it.
+    val outline = MaterialTheme.colorScheme.outline
     Column(
         modifier = Modifier
             .width(132.dp)
+            .height(148.dp)
             .clip(RoundedCornerShape(MiruRadius.Xl))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(MiruRadius.Xl),
-            )
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(8.dp),
+            .background(LocalMiruExtraColors.current.accent.copy(alpha = 0.06f))
+            .drawBehind {
+                val stroke = 1.dp.toPx()
+                drawRoundRect(
+                    color = outline,
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(MiruRadius.Xl.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = stroke,
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                            floatArrayOf(6.dp.toPx(), 4.dp.toPx()),
+                        ),
+                    ),
+                )
+            }
+            .clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .width(116.dp)
-                .height(104.dp)
-                .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(MiruRadius.BadgeLarge),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = "+",
-                style = MaterialTheme.typography.displaySmall,
-                color = LocalMiruExtraColors.current.muted,
-            )
-        }
-        Spacer(modifier = Modifier.height(MiruSpace.S))
+        Text(
+            text = "+",
+            style = MaterialTheme.typography.displaySmall,
+            color = LocalMiruExtraColors.current.muted,
+        )
         Text(
             text = stringResource(UiKitR.string.theme_custom_add),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -1025,8 +1025,8 @@ private fun InstalledRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .defaultMinSize(minHeight = MiruSize.Row)
             .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S),
+            .defaultMinSize(minHeight = MiruSize.Row)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val maxActionWidth = maxWidth * 0.34f
@@ -1171,8 +1171,8 @@ private fun CatalogueRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = MiruSize.Row)
             .padding(start = MiruSpace.L, end = MiruSpace.M, top = MiruSpace.S, bottom = MiruSpace.S),
+            .defaultMinSize(minHeight = MiruSize.Row)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
