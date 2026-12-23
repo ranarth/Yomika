@@ -102,7 +102,7 @@ android {
             // release package must not replace each other.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            resValue("string", "app_name", "MiruTime Debug")
+            resValue("string", "app_name", "Yomika Debug")
         }
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }

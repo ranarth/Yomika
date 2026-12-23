@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Launcher label: release default; the debug build overrides it with
-    resValue("string", "app_name", "MiruTime Debug"). -->
-    <string name="app_name" translatable="false">MiruTime</string>
+    resValue("string", "app_name", "Yomika Debug"). -->
+    <string name="app_name" translatable="false">Yomika</string>
 
     <!-- Bottom navigation -->
     <string name="nav_dashboard">Dashboard</string>
