@@ -1,0 +1,45 @@
+name: Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/response-path-test-logs]
+    paths: [.github/workflows/debug-apk.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  debug-apk:
+    name: Build debug APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.3.0
+
+      - name: Build debug APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --build-cache --parallel :app:assemblePlainDebug :app:assembleMangaDebug
+
+      - name: Upload plain debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yomika-plain-debug
+          path: app/build/outputs/apk/plain/debug/*.apk
+
+      - name: Upload manga debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yomika-manga-debug
+          path: app/build/outputs/apk/manga/debug/*.apk
