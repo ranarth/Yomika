@@ -189,7 +189,7 @@ fun AppBottomSheet(
         },
         modifier = modifier
             .widthIn(max = MiruSize.ContentMaxWidth)
-            .padding(start = MiruSpace.S, end = MiruSpace.S, bottom = MiruSpace.S),
+            .padding(start = MiruSpace.L, end = MiruSpace.L, bottom = MiruSpace.L),
         sheetState = sheetState,
         sheetMaxWidth = MiruSize.ContentMaxWidth,
         shape = RoundedCornerShape(MiruRadius.Sheet),
@@ -442,7 +442,7 @@ private fun CollapsibleSheetSection(
     val isExpanded = expanded ?: internalExpanded
     val requester = remember { BringIntoViewRequester() }
     val chevron by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
+        targetValue = if (isExpanded) 90f else -90f,
         animationSpec = tween(180),
         label = "sheet-section-chevron",
     )
@@ -464,7 +464,6 @@ private fun CollapsibleSheetSection(
             .fillMaxWidth()
             .bringIntoViewRequester(requester),
     ) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -506,7 +505,7 @@ private fun CollapsibleSheetSection(
                             MaterialTheme.typography.bodySmall
                         },
                         color = if (summaryEmphasized) {
-                            MaterialTheme.colorScheme.primary
+                            LocalMiruExtraColors.current.accent
                         } else {
                             LocalMiruExtraColors.current.muted
                         },
