@@ -136,7 +136,7 @@ class AppUpdateChecker(
                 apiUrl,
                 mapOf(
                     "Accept" to "application/vnd.github+json",
-                    "User-Agent" to "MiruTime/$currentVersion",
+                    "User-Agent" to "Yomika/$currentVersion",
                 ),
                 timeoutMs,
             )
