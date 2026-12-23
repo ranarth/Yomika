@@ -44,3 +44,5 @@ jobs:
           name: yomika-manga-debug
           path: app/build/outputs/apk/manga/debug/*.apk
 # rebuild: launcher icon
+
+# rebuild: Yomika label
