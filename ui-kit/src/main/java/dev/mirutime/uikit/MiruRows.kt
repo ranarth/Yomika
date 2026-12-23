@@ -46,7 +46,7 @@ fun MiruActionRow(
     val extra = LocalMiruExtraColors.current
     val mainTone = if (destructive) MaterialTheme.colorScheme.error else extra.accent
     val badgeBg = if (enabled) mainTone.copy(alpha = 0.14f) else extra.muted.copy(alpha = 0.10f)
-    val badgeShape = RoundedCornerShape(MiruRadius.Control)
+    val badgeShape = RoundedCornerShape(MiruRadius.BadgeLarge)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier

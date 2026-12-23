@@ -21,7 +21,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 // Stitch bottom navigation item: icon over a visible label; the selected tab
-// sits on a rounded secondary-container plate.
+// sits on a rounded plate washed with the theme primary (never a fixed
+// lavender container).
 @Composable
 fun MiruTabItem(
     label: String,
@@ -31,11 +32,11 @@ fun MiruTabItem(
     modifier: Modifier = Modifier,
 ) {
     val muted = LocalMiruExtraColors.current.muted
-    val ink = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else muted
+    val ink = if (selected) MaterialTheme.colorScheme.primary else muted
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
         } else {
             Color.Transparent
         },

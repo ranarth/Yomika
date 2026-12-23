@@ -298,7 +298,7 @@ private fun SettingsMenuRow(
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
-                .background(MaterialTheme.colorScheme.surfaceContainer),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
