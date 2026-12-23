@@ -28,7 +28,8 @@ class ChipRailContractTest {
         assertFalse(steps.contains("MiruChipFlow("))
         assertFalse(screen.contains("MiruChipFlow("))
         assertTrue(steps.contains("ChipRail {"))
-        assertTrue(screen.contains("ChipRail {"))
+        // Stitch redesign: the screen tabs are a segmented pill, not chips.
+        assertTrue(screen.contains("MiruSegmentedTabs("))
     }
 
     @Test
