@@ -33,7 +33,6 @@ import dev.mirutime.uikit.ChipRow
 import dev.mirutime.uikit.MiruChipFlow
 import dev.mirutime.uikit.MiruFilterChip
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.uikit.SettingsRadioRow
 import dev.mirutime.uikit.SettingsSliderRow
@@ -115,7 +114,7 @@ fun TranslationSettingsScreen(
 
     SettingsPage(contentPadding) {
         item(key = "mode") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_global_title),
                 description = stringResource(R.string.st_tr_global_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -156,7 +155,7 @@ fun TranslationSettingsScreen(
         }
         if (mangaAvailable) {
             item(key = "manga") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_manga_title),
                     description = stringResource(R.string.st_manga_desc),
                     contentPadding = PaddingValues(0.dp),
@@ -166,7 +165,7 @@ fun TranslationSettingsScreen(
             }
         }
         item(key = "provider") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_provider),
                 description = stringResource(R.string.st_tr_provider_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -188,7 +187,7 @@ fun TranslationSettingsScreen(
         }
         when (providerOption) {
             TranslationProviderOption.GooglePa -> item(key = "pa") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_tr_pa_keys),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -206,7 +205,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.Gemini -> item(key = "gemini") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_gemini),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -232,7 +231,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.OpenAi -> item(key = "openai") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_openai),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -280,7 +279,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.OpenAiCompatible -> item(key = "openai_compatible") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_openai_compatible),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -337,7 +336,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.Anthropic -> item(key = "anthropic") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_anthropic),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -361,7 +360,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.DeepL -> item(key = "deepl") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_deepl),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -378,7 +377,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.YandexCloud -> item(key = "yandex_cloud") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_yandex_cloud),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -408,7 +407,7 @@ fun TranslationSettingsScreen(
         item(key = "advanced") {
             val maxConcurrency = providerOption.maxChunkConcurrency
             val concurrency = s.chunkConcurrency.coerceIn(1, maxConcurrency)
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_advanced),
                 description = stringResource(R.string.st_tr_advanced_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -460,7 +459,7 @@ fun TranslationSettingsScreen(
         }
         if (isLlm) {
             item(key = "prompts") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_tr_prompts),
                     description = stringResource(R.string.st_tr_prompts_desc),
                     contentPadding = PaddingValues(0.dp),
@@ -497,7 +496,7 @@ fun TranslationSettingsScreen(
                 }
             }
             item(key = "limits") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_tr_limits),
                     description = stringResource(R.string.st_tr_limits_desc),
                     contentPadding = PaddingValues(0.dp),
@@ -519,7 +518,7 @@ fun TranslationSettingsScreen(
             }
         }
         item(key = "display") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_display),
                 description = stringResource(R.string.st_tr_display_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -559,7 +558,7 @@ fun TranslationSettingsScreen(
         item(key = "novels") {
             // Per-novel overrides sit next to the global pair they inherit
             // from; the per-plugin overrides follow below.
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_novels),
                 description = stringResource(R.string.st_tr_novels_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -575,7 +574,7 @@ fun TranslationSettingsScreen(
             }
         }
         item(key = "plugins") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_plugins),
                 description = stringResource(R.string.st_tr_plugins_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -592,7 +591,7 @@ fun TranslationSettingsScreen(
         }
         item(key = "logs") {
             val logCount by TranslationLogStore.entries.collectAsState()
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_logs),
                 description = stringResource(R.string.st_tr_logs_desc),
                 contentPadding = PaddingValues(0.dp),

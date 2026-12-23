@@ -120,8 +120,41 @@ fun MiruSectionCard(
     // Compact result sections keep the dense 32dp strip and only switch the
     // title to labelSmall; the strip itself is the same for every card.
     compact: Boolean = false,
+    // Stitch settings layout: title + description sit above the card and the
+    // card (rounded-xl) holds only the content.
+    titleOutside: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (titleOutside) {
+        Column(modifier = modifier.fillMaxWidth()) {
+            HeaderRow(
+                title = title,
+                description = description,
+                actionLabel = actionLabel,
+                onAction = onAction,
+                trailing = trailing,
+                compact = compact,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = MiruSpace.Xs,
+                        end = if (actionLabel != null || trailing != null) 0.dp else MiruSpace.Xs,
+                    ),
+            )
+            Spacer(Modifier.height(MiruSpace.S))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(MiruRadius.Xl),
+                color = miruCardSurface(),
+                shadowElevation = miruCardElevation(),
+                border = miruCardBorder(),
+                tonalElevation = 0.dp,
+            ) {
+                Column(modifier = Modifier.padding(contentPadding), content = content)
+            }
+        }
+        return
+    }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(MiruRadius.Card),

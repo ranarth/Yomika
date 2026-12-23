@@ -56,7 +56,6 @@ import dev.mirutime.uikit.AppBottomSheet
 import dev.mirutime.uikit.MiruCard
 import dev.mirutime.uikit.MiruFilterChip
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.uikit.SettingsValueRow
 import dev.mirutime.uikit.SheetSection
@@ -103,7 +102,7 @@ fun NovelPromptsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "list") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_novel_prompts),
                 description = stringResource(R.string.st_np_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -248,7 +247,7 @@ fun PluginTranslationScreen(
 
     SettingsPage(contentPadding) {
         item(key = "list") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_plugins),
                 description = stringResource(R.string.st_pt_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -308,7 +307,7 @@ fun NovelTranslationScreen(
 
     SettingsPage(contentPadding) {
         item(key = "list") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_novels),
                 description = stringResource(R.string.st_tr_novels_desc),
                 contentPadding = PaddingValues(0.dp),

@@ -1,7 +1,12 @@
 package dev.mirutime.app.features.settings.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import dev.mirutime.uikit.MiruPad
+import dev.mirutime.uikit.MiruSectionCard
 import androidx.compose.ui.res.stringResource
 import dev.mirutime.app.R
 import dev.mirutime.uikit.ChoiceOption
@@ -176,4 +181,35 @@ fun settingsHeaderRes(route: String?): Pair<Int, Int>? = when (SettingsRoutes.ti
     "backup" -> R.string.st_backup to R.string.st_backup_header_desc
     "about" -> R.string.st_about to R.string.st_about_header_desc
     else -> null
+}
+
+// Every settings section card follows the Stitch layout: the title and its
+// description sit outside (above) the rounded-xl card.
+@Composable
+fun SettingsSectionCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(
+        horizontal = MiruPad.CardH,
+        vertical = MiruPad.CardV,
+    ),
+    compact: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    MiruSectionCard(
+        title = title,
+        modifier = modifier,
+        description = description,
+        actionLabel = actionLabel,
+        onAction = onAction,
+        trailing = trailing,
+        contentPadding = contentPadding,
+        compact = compact,
+        titleOutside = true,
+        content = content,
+    )
 }

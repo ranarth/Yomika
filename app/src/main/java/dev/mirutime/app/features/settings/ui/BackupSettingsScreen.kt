@@ -50,7 +50,6 @@ import dev.mirutime.uikit.ChoiceOption
 import dev.mirutime.uikit.ChoiceSheet
 import dev.mirutime.uikit.MiruActionRow
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.SettingsHint
 import dev.mirutime.uikit.SettingsInfoRow
 import dev.mirutime.uikit.SettingsPage
@@ -231,7 +230,7 @@ fun BackupSettingsScreen(contentPadding: PaddingValues) {
 
     SettingsPage(contentPadding) {
         item(key = "manual") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_backup_section_manual),
                 description = stringResource(R.string.st_backup_section_manual_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -322,7 +321,7 @@ fun BackupSettingsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "auto") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_backup_auto),
                 description = stringResource(R.string.st_backup_auto_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -420,7 +419,7 @@ fun BackupSettingsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "contents") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_backup_section_contents),
                 description = stringResource(R.string.st_backup_section_contents_desc),
                 contentPadding = PaddingValues(0.dp),

@@ -296,6 +296,7 @@ fun DownloadsScreen(
                 title = stringResource(R.string.dl_storage_title),
                 description = stringResource(R.string.dl_storage_used_fmt, storageValue),
                 contentPadding = PaddingValues(0.dp),
+                titleOutside = true,
             ) {
                 Column(modifier = Modifier.padding(MiruSpace.L)) {
                     if (!usageLoaded) {

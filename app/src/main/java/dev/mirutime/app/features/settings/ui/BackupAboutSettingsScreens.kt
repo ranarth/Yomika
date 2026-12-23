@@ -34,7 +34,6 @@ import dev.mirutime.core.log.MiruLog
 import dev.mirutime.uikit.LocalMiruExtraColors
 import dev.mirutime.uikit.MiruActionRow
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.app.features.updates.data.AppRelease
 import java.time.Instant
@@ -107,7 +106,7 @@ fun AboutSettingsScreen(contentPadding: PaddingValues) {
 
     SettingsPage(contentPadding) {
         item(key = "about") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_about),
                 description = stringResource(R.string.st_about_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -142,7 +141,7 @@ fun AboutSettingsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "support") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_support),
                 description = stringResource(R.string.st_support_desc),
                 contentPadding = PaddingValues(0.dp),
