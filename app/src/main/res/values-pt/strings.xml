@@ -15,7 +15,7 @@
     <string name="header_theme">Tema</string>
     <string name="header_more">Mais telas</string>
     <string name="header_more_desc">Migração, downloads, expressões regulares e extensões</string>
-    <string name="header_app_icon">MiruTime</string>
+    <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Atualizações</string>
     <string name="header_updates_desc">Novos capítulos e atualização automática</string>
     <string name="header_history">Histórico</string>
@@ -947,7 +947,7 @@
     <string name="st_order_newest">Mais recentes primeiro</string>
     <string name="st_order_oldest">Mais antigos primeiro</string>
     <string name="st_updates_app">Atualizações do app</string>
-    <string name="st_updates_app_desc">Novas versões do próprio MiruTime</string>
+    <string name="st_updates_app_desc">Novas versões do próprio Yomika</string>
     <string name="st_updates_app_auto">Verificar atualizações do app automaticamente</string>
     <string name="st_updates_app_auto_desc">Uma vez por dia; uma notificação aparece só se houver lançamento</string>
     <string name="st_updates_check_now">Verificar atualizações do app agora</string>
@@ -972,8 +972,8 @@
     <string name="st_updates_notif_failed_fmt">Não foi possível verificar %1$d livros.</string>
     <string name="st_updates_notif_skipped_fmt">e %1$d ignorados (fonte em resfriamento)</string>
     <string name="st_updates_notif_cf_title">Verificação de segurança necessária</string>
-    <string name="st_updates_notif_cf_fmt">Abra o MiruTime para concluir a atualização de %1$s.</string>
-    <string name="st_updates_notif_cf_new_fmt">%1$d capítulos novos encontrados. Abra o MiruTime para concluir a atualização de %2$s.</string>
+    <string name="st_updates_notif_cf_fmt">Abra o Yomika para concluir a atualização de %1$s.</string>
+    <string name="st_updates_notif_cf_new_fmt">%1$d capítulos novos encontrados. Abra o Yomika para concluir a atualização de %2$s.</string>
     <string name="st_updates_notif_cf_action">Abrir</string>
     <string name="st_updates_pending_fmt">Com atualizações: %1$d</string>
     <string name="st_updates_notif_failed_generic">A execução da atualização falhou.</string>
@@ -981,9 +981,9 @@
     <string name="st_updates_notif_more_fmt">e mais %1$d</string>
     <string name="st_updates_notif_summary_fmt">Verificados %1$d · atualizados %2$d · erros %3$d</string>
     <string name="st_updates_app_notif_channel">Atualizações do app</string>
-    <string name="st_updates_app_notif_channel_desc">Um novo lançamento do MiruTime</string>
+    <string name="st_updates_app_notif_channel_desc">Um novo lançamento do Yomika</string>
     <string name="st_updates_app_notif_title">Atualização disponível</string>
-    <string name="st_updates_app_notif_fmt">O MiruTime %1$s está disponível.</string>
+    <string name="st_updates_app_notif_fmt">O Yomika %1$s está disponível.</string>
     <string name="st_updates_app_notif_installed_fmt">Instalado: %1$s</string>
     <string name="st_updates_app_notif_open_release">Abrir lançamento</string>
     <string name="st_updates_library">Atualizações da biblioteca</string>
@@ -1317,7 +1317,7 @@
     <string name="st_backup_folder_pick_failed">Não foi possível manter o acesso a essa pasta. Escolha outra.</string>
     <string name="st_backup_interval">Intervalo de backup</string>
     <string name="st_backup_interval_desc">Com que frequência um backup é feito.</string>
-    <string name="st_backup_interval_hint">O intervalo mínimo é 1 hora. Só arquivos do MiruTime além do limite são excluídos.</string>
+    <string name="st_backup_interval_hint">O intervalo mínimo é 1 hora. Só arquivos do Yomika além do limite são excluídos.</string>
     <string name="st_interval_minutes_fmt">%1$d min</string>
     <string name="st_backup_max">Máximo de arquivos de backup</string>
     <string name="st_backup_max_fmt">%1$d arquivos</string>
@@ -1346,7 +1346,7 @@
     <string name="st_backup_notifications_on">Permitidas</string>
     <string name="st_backup_notifications_off">Desligado</string>
     <string name="st_backup_never">Nunca</string>
-    <string name="st_about_desc">MiruTime</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Versão</string>
     <string name="st_about_repo">Repositório no GitHub</string>
     <string name="st_about_report">Relatar um problema</string>

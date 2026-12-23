@@ -15,7 +15,7 @@
     <string name="header_theme">Tema</string>
     <string name="header_more">Diğer ekranlar</string>
     <string name="header_more_desc">Taşıma, indirmeler, düzenli ifade kuralları ve uzantılar</string>
-    <string name="header_app_icon">MiruTime</string>
+    <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Güncellemeler</string>
     <string name="header_updates_desc">Yeni bölümler ve otomatik güncelleme</string>
     <string name="header_history">Geçmiş</string>
@@ -936,7 +936,7 @@
     <string name="st_order_newest">Önce en yeni</string>
     <string name="st_order_oldest">Önce en eski</string>
     <string name="st_updates_app">Uygulama güncellemeleri</string>
-    <string name="st_updates_app_desc">MiruTime\'ın yeni sürümleri</string>
+    <string name="st_updates_app_desc">Yomika\'ın yeni sürümleri</string>
     <string name="st_updates_app_auto">Uygulama güncellemelerini otomatik kontrol et</string>
     <string name="st_updates_app_auto_desc">Günde bir kez; bildirim yalnızca bir sürüm varsa görünür</string>
     <string name="st_updates_check_now">Uygulama güncellemelerini şimdi kontrol et</string>
@@ -961,8 +961,8 @@
     <string name="st_updates_notif_failed_fmt">%1$d kitap kontrol edilemedi.</string>
     <string name="st_updates_notif_skipped_fmt">ve %1$d atlandı (kaynak soğumada)</string>
     <string name="st_updates_notif_cf_title">Güvenlik doğrulaması gerekli</string>
-    <string name="st_updates_notif_cf_fmt">%1$s güncellemesini tamamlamak için MiruTime\'ı açın.</string>
-    <string name="st_updates_notif_cf_new_fmt">%1$d yeni bölüm bulundu. %2$s güncellemesini tamamlamak için MiruTime\'ı açın.</string>
+    <string name="st_updates_notif_cf_fmt">%1$s güncellemesini tamamlamak için Yomika\'ı açın.</string>
+    <string name="st_updates_notif_cf_new_fmt">%1$d yeni bölüm bulundu. %2$s güncellemesini tamamlamak için Yomika\'ı açın.</string>
     <string name="st_updates_notif_cf_action">Aç</string>
     <string name="st_updates_pending_fmt">Güncellemesi olan: %1$d</string>
     <string name="st_updates_notif_failed_generic">Güncelleme çalışması başarısız oldu.</string>
@@ -970,9 +970,9 @@
     <string name="st_updates_notif_more_fmt">ve %1$d tane daha</string>
     <string name="st_updates_notif_summary_fmt">Kontrol %1$d · güncellenen %2$d · hata %3$d</string>
     <string name="st_updates_app_notif_channel">Uygulama güncellemeleri</string>
-    <string name="st_updates_app_notif_channel_desc">Yeni bir MiruTime sürümü</string>
+    <string name="st_updates_app_notif_channel_desc">Yeni bir Yomika sürümü</string>
     <string name="st_updates_app_notif_title">Güncelleme var</string>
-    <string name="st_updates_app_notif_fmt">MiruTime %1$s mevcut.</string>
+    <string name="st_updates_app_notif_fmt">Yomika %1$s mevcut.</string>
     <string name="st_updates_app_notif_installed_fmt">Yüklü: %1$s</string>
     <string name="st_updates_app_notif_open_release">Sürümü aç</string>
     <string name="st_updates_library">Kitaplık güncellemeleri</string>
@@ -1306,7 +1306,7 @@
     <string name="st_backup_folder_pick_failed">O klasöre erişim korunamadı. Başka bir tane seçin.</string>
     <string name="st_backup_interval">Yedekleme aralığı</string>
     <string name="st_backup_interval_desc">Yedeğin ne sıklıkla alındığı.</string>
-    <string name="st_backup_interval_hint">En kısa aralık 1 saattir. Yalnızca sınırı aşan MiruTime dosyaları silinir.</string>
+    <string name="st_backup_interval_hint">En kısa aralık 1 saattir. Yalnızca sınırı aşan Yomika dosyaları silinir.</string>
     <string name="st_interval_minutes_fmt">%1$d dk</string>
     <string name="st_backup_max">Maksimum yedek dosyası</string>
     <string name="st_backup_max_fmt">%1$d dosya</string>
@@ -1335,7 +1335,7 @@
     <string name="st_backup_notifications_on">İzin verildi</string>
     <string name="st_backup_notifications_off">Kapalı</string>
     <string name="st_backup_never">Hiçbir zaman</string>
-    <string name="st_about_desc">MiruTime</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Sürüm</string>
     <string name="st_about_repo">GitHub deposu</string>
     <string name="st_about_report">Sorun bildir</string>

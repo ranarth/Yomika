@@ -15,7 +15,7 @@
     <string name="header_theme">Chủ đề</string>
     <string name="header_more">Thêm màn hình</string>
     <string name="header_more_desc">Chuyển đổi, tải xuống, quy tắc biểu thức chính quy và tiện ích mở rộng</string>
-    <string name="header_app_icon">MiruTime</string>
+    <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Cập nhật</string>
     <string name="header_updates_desc">Chương mới và tự động cập nhật</string>
     <string name="header_history">Lịch sử</string>
@@ -925,7 +925,7 @@
     <string name="st_order_newest">Mới nhất trước</string>
     <string name="st_order_oldest">Cũ nhất trước</string>
     <string name="st_updates_app">Cập nhật ứng dụng</string>
-    <string name="st_updates_app_desc">Phiên bản mới của chính MiruTime</string>
+    <string name="st_updates_app_desc">Phiên bản mới của chính Yomika</string>
     <string name="st_updates_app_auto">Tự động kiểm tra cập nhật ứng dụng</string>
     <string name="st_updates_app_auto_desc">Mỗi ngày một lần; thông báo chỉ hiện khi có bản phát hành</string>
     <string name="st_updates_check_now">Kiểm tra cập nhật ứng dụng ngay</string>
@@ -950,8 +950,8 @@
     <string name="st_updates_notif_failed_fmt">Không kiểm tra được %1$d sách.</string>
     <string name="st_updates_notif_skipped_fmt">và bỏ qua: %1$d (nguồn đang tạm nghỉ)</string>
     <string name="st_updates_notif_cf_title">Cần xác minh bảo mật</string>
-    <string name="st_updates_notif_cf_fmt">Mở MiruTime để hoàn tất cập nhật %1$s.</string>
-    <string name="st_updates_notif_cf_new_fmt">Đã tìm thấy %1$d chương mới. Mở MiruTime để hoàn tất cập nhật %2$s.</string>
+    <string name="st_updates_notif_cf_fmt">Mở Yomika để hoàn tất cập nhật %1$s.</string>
+    <string name="st_updates_notif_cf_new_fmt">Đã tìm thấy %1$d chương mới. Mở Yomika để hoàn tất cập nhật %2$s.</string>
     <string name="st_updates_notif_cf_action">Mở</string>
     <string name="st_updates_pending_fmt">Có cập nhật: %1$d</string>
     <string name="st_updates_notif_failed_generic">Lần chạy cập nhật thất bại.</string>
@@ -959,9 +959,9 @@
     <string name="st_updates_notif_more_fmt">và %1$d mục nữa</string>
     <string name="st_updates_notif_summary_fmt">Đã kiểm tra %1$d · đã cập nhật %2$d · lỗi %3$d</string>
     <string name="st_updates_app_notif_channel">Cập nhật ứng dụng</string>
-    <string name="st_updates_app_notif_channel_desc">Bản phát hành MiruTime mới</string>
+    <string name="st_updates_app_notif_channel_desc">Bản phát hành Yomika mới</string>
     <string name="st_updates_app_notif_title">Có bản cập nhật</string>
-    <string name="st_updates_app_notif_fmt">Đã có MiruTime %1$s.</string>
+    <string name="st_updates_app_notif_fmt">Đã có Yomika %1$s.</string>
     <string name="st_updates_app_notif_installed_fmt">Đã cài: %1$s</string>
     <string name="st_updates_app_notif_open_release">Mở bản phát hành</string>
     <string name="st_updates_library">Cập nhật thư viện</string>
@@ -1295,7 +1295,7 @@
     <string name="st_backup_folder_pick_failed">Không giữ được quyền truy cập thư mục đó. Chọn thư mục khác.</string>
     <string name="st_backup_interval">Khoảng sao lưu</string>
     <string name="st_backup_interval_desc">Tần suất tạo bản sao lưu.</string>
-    <string name="st_backup_interval_hint">Khoảng ngắn nhất là 1 giờ. Chỉ tệp của MiruTime vượt giới hạn mới bị xóa.</string>
+    <string name="st_backup_interval_hint">Khoảng ngắn nhất là 1 giờ. Chỉ tệp của Yomika vượt giới hạn mới bị xóa.</string>
     <string name="st_interval_minutes_fmt">%1$d phút</string>
     <string name="st_backup_max">Số tệp sao lưu tối đa</string>
     <string name="st_backup_max_fmt">%1$d tệp</string>
@@ -1324,7 +1324,7 @@
     <string name="st_backup_notifications_on">Được phép</string>
     <string name="st_backup_notifications_off">Tắt</string>
     <string name="st_backup_never">Chưa bao giờ</string>
-    <string name="st_about_desc">MiruTime</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Phiên bản</string>
     <string name="st_about_repo">Kho GitHub</string>
     <string name="st_about_report">Báo lỗi</string>

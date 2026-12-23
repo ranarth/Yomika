@@ -15,7 +15,7 @@
     <string name="header_theme">السمة</string>
     <string name="header_more">شاشات أخرى</string>
     <string name="header_more_desc">النقل والتنزيلات وقواعد التعبيرات النمطية والإضافات</string>
-    <string name="header_app_icon">MiruTime</string>
+    <string name="header_app_icon">Yomika</string>
     <string name="header_updates">التحديثات</string>
     <string name="header_updates_desc">الفصول الجديدة والتحديث التلقائي</string>
     <string name="header_history">السجل</string>
@@ -979,7 +979,7 @@
     <string name="st_order_newest">الأحدث أولاً</string>
     <string name="st_order_oldest">الأقدم أولاً</string>
     <string name="st_updates_app">تحديثات التطبيق</string>
-    <string name="st_updates_app_desc">إصدارات جديدة من MiruTime نفسه</string>
+    <string name="st_updates_app_desc">إصدارات جديدة من Yomika نفسه</string>
     <string name="st_updates_app_auto">التحقق التلقائي من تحديثات التطبيق</string>
     <string name="st_updates_app_auto_desc">مرة يوميًا؛ يظهر إشعار فقط إذا وُجد إصدار</string>
     <string name="st_updates_check_now">التحقق من تحديثات التطبيق الآن</string>
@@ -1004,8 +1004,8 @@
     <string name="st_updates_notif_failed_fmt">تعذّر فحص %1$d كتاب.</string>
     <string name="st_updates_notif_skipped_fmt">تم تخطي: %1$d (المصدر في فترة تهدئة)</string>
     <string name="st_updates_notif_cf_title">التحقق الأمني مطلوب</string>
-    <string name="st_updates_notif_cf_fmt">افتح MiruTime لإكمال تحديث %1$s.</string>
-    <string name="st_updates_notif_cf_new_fmt">تم العثور على %1$d فصول جديدة. افتح MiruTime لإكمال تحديث %2$s.</string>
+    <string name="st_updates_notif_cf_fmt">افتح Yomika لإكمال تحديث %1$s.</string>
+    <string name="st_updates_notif_cf_new_fmt">تم العثور على %1$d فصول جديدة. افتح Yomika لإكمال تحديث %2$s.</string>
     <string name="st_updates_notif_cf_action">فتح</string>
     <string name="st_updates_pending_fmt">بها تحديثات: %1$d</string>
     <string name="st_updates_notif_failed_generic">فشل تشغيل التحديث.</string>
@@ -1013,9 +1013,9 @@
     <string name="st_updates_notif_more_fmt">و%1$d أخرى</string>
     <string name="st_updates_notif_summary_fmt">فُحص %1$d · حُدِّث %2$d · أخطاء %3$d</string>
     <string name="st_updates_app_notif_channel">تحديثات التطبيق</string>
-    <string name="st_updates_app_notif_channel_desc">إصدار جديد من MiruTime</string>
+    <string name="st_updates_app_notif_channel_desc">إصدار جديد من Yomika</string>
     <string name="st_updates_app_notif_title">تحديث متاح</string>
-    <string name="st_updates_app_notif_fmt">MiruTime %1$s متاح.</string>
+    <string name="st_updates_app_notif_fmt">Yomika %1$s متاح.</string>
     <string name="st_updates_app_notif_installed_fmt">المثبّت: %1$s</string>
     <string name="st_updates_app_notif_open_release">فتح الإصدار</string>
     <string name="st_updates_library">تحديثات المكتبة</string>
@@ -1349,7 +1349,7 @@
     <string name="st_backup_folder_pick_failed">تعذّر الاحتفاظ بالوصول إلى ذلك المجلد. اختر مجلدًا آخر.</string>
     <string name="st_backup_interval">فاصل النسخ الاحتياطي</string>
     <string name="st_backup_interval_desc">كم مرة تُنشأ نسخة احتياطية.</string>
-    <string name="st_backup_interval_hint">أقصر فاصل ساعة واحدة. تُحذف فقط ملفات MiruTime التي تتجاوز الحد.</string>
+    <string name="st_backup_interval_hint">أقصر فاصل ساعة واحدة. تُحذف فقط ملفات Yomika التي تتجاوز الحد.</string>
     <string name="st_interval_minutes_fmt">%1$d د</string>
     <string name="st_backup_max">أقصى عدد ملفات النسخ</string>
     <string name="st_backup_max_fmt">%1$d ملف</string>
@@ -1378,7 +1378,7 @@
     <string name="st_backup_notifications_on">مسموح</string>
     <string name="st_backup_notifications_off">معطّل</string>
     <string name="st_backup_never">أبدًا</string>
-    <string name="st_about_desc">MiruTime</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">الإصدار</string>
     <string name="st_about_repo">مستودع GitHub</string>
     <string name="st_about_report">الإبلاغ عن مشكلة</string>

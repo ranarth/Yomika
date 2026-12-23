@@ -15,7 +15,7 @@
     <string name="header_theme">Тема</string>
     <string name="header_more">Ещё</string>
     <string name="header_more_desc">Миграция, загрузки, регулярки и расширения</string>
-    <string name="header_app_icon">MiruTime</string>
+    <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Обновления</string>
     <string name="header_updates_desc">Новые главы и автообновление</string>
     <string name="header_history">История</string>
@@ -961,7 +961,7 @@
     <string name="st_order_newest">Сначала новые</string>
     <string name="st_order_oldest">Сначала старые</string>
     <string name="st_updates_app">Обновления приложения</string>
-    <string name="st_updates_app_desc">Новые версии самого MiruTime</string>
+    <string name="st_updates_app_desc">Новые версии самого Yomika</string>
     <string name="st_updates_app_auto">Автоматически проверять обновления приложения</string>
     <string name="st_updates_app_auto_desc">Раз в сутки; уведомление только если релиз существует</string>
     <string name="st_updates_check_now">Проверить обновления приложения сейчас</string>
@@ -990,13 +990,13 @@
     <string name="st_updates_notif_summary_fmt">Проверено %1$d · обновлено %2$d · ошибок %3$d</string>
     <string name="st_updates_notif_skipped_fmt">и пропущено: %1$d (источник остывает)</string>
     <string name="st_updates_notif_cf_title">Нужна проверка безопасности</string>
-    <string name="st_updates_notif_cf_fmt">Откройте MiruTime, чтобы завершить обновление %1$s.</string>
-    <string name="st_updates_notif_cf_new_fmt">Найдено новых глав: %1$d. Откройте MiruTime, чтобы завершить обновление %2$s.</string>
+    <string name="st_updates_notif_cf_fmt">Откройте Yomika, чтобы завершить обновление %1$s.</string>
+    <string name="st_updates_notif_cf_new_fmt">Найдено новых глав: %1$d. Откройте Yomika, чтобы завершить обновление %2$s.</string>
     <string name="st_updates_notif_cf_action">Открыть</string>
     <string name="st_updates_app_notif_channel">Обновления приложения</string>
-    <string name="st_updates_app_notif_channel_desc">Новый релиз MiruTime</string>
+    <string name="st_updates_app_notif_channel_desc">Новый релиз Yomika</string>
     <string name="st_updates_app_notif_title">Доступно обновление</string>
-    <string name="st_updates_app_notif_fmt">Доступен MiruTime %1$s.</string>
+    <string name="st_updates_app_notif_fmt">Доступен Yomika %1$s.</string>
     <string name="st_updates_app_notif_installed_fmt">Установлено: %1$s</string>
     <string name="st_updates_app_notif_open_release">Открыть релиз</string>
     <string name="st_updates_library">Обновления библиотеки</string>
@@ -1386,7 +1386,7 @@
     <string name="st_backup_folder_pick_failed">Не удалось сохранить доступ к папке. Выберите другую.</string>
     <string name="st_backup_interval">Интервал бекапа</string>
     <string name="st_backup_interval_desc">Как часто делать копию.</string>
-    <string name="st_backup_interval_hint">Минимальный интервал — 1 час. Удаляются только файлы MiruTime сверх лимита.</string>
+    <string name="st_backup_interval_hint">Минимальный интервал — 1 час. Удаляются только файлы Yomika сверх лимита.</string>
     <string name="st_interval_minutes_fmt">%1$d мин</string>
     <string name="st_backup_max">Максимум файлов</string>
     <string name="st_backup_max_fmt">Файлов: %1$d</string>
@@ -1415,7 +1415,7 @@
     <string name="st_backup_notifications_on">Разрешены</string>
     <string name="st_backup_notifications_off">Выключены</string>
     <string name="st_backup_never">Никогда</string>
-    <string name="st_about_desc">MiruTime</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Версия</string>
     <string name="st_about_repo">Репозиторий на GitHub</string>
     <string name="st_about_report">Сообщить об ошибке</string>

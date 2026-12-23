@@ -19,7 +19,7 @@
     <string name="header_theme">Theme</string>
     <string name="header_more">More screens</string>
     <string name="header_more_desc">Migration, downloads, regex rules and extensions</string>
-    <string name="header_app_icon">MiruTime</string>
+    <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Updates</string>
     <string name="header_updates_desc">New chapters and auto-update</string>
     <string name="header_history">History</string>
@@ -948,7 +948,7 @@
     <string name="st_order_newest">Newest first</string>
     <string name="st_order_oldest">Oldest first</string>
     <string name="st_updates_app">App updates</string>
-    <string name="st_updates_app_desc">New versions of MiruTime itself</string>
+    <string name="st_updates_app_desc">New versions of Yomika itself</string>
     <string name="st_updates_app_auto">Automatically check for app updates</string>
     <string name="st_updates_app_auto_desc">Once a day; a notification appears only if a release exists</string>
     <string name="st_updates_check_now">Check for app updates now</string>
@@ -977,13 +977,13 @@
     <string name="st_updates_notif_summary_fmt">Checked %1$d · updated %2$d · errors %3$d</string>
     <string name="st_updates_notif_skipped_fmt">and %1$d skipped (source cooling down)</string>
     <string name="st_updates_notif_cf_title">Security check needed</string>
-    <string name="st_updates_notif_cf_fmt">Open MiruTime to finish updating %1$s.</string>
-    <string name="st_updates_notif_cf_new_fmt">%1$d new chapters found. Open MiruTime to finish updating %2$s.</string>
+    <string name="st_updates_notif_cf_fmt">Open Yomika to finish updating %1$s.</string>
+    <string name="st_updates_notif_cf_new_fmt">%1$d new chapters found. Open Yomika to finish updating %2$s.</string>
     <string name="st_updates_notif_cf_action">Open</string>
     <string name="st_updates_app_notif_channel">App updates</string>
-    <string name="st_updates_app_notif_channel_desc">A new MiruTime release</string>
+    <string name="st_updates_app_notif_channel_desc">A new Yomika release</string>
     <string name="st_updates_app_notif_title">Update available</string>
-    <string name="st_updates_app_notif_fmt">MiruTime %1$s is available.</string>
+    <string name="st_updates_app_notif_fmt">Yomika %1$s is available.</string>
     <string name="st_updates_app_notif_installed_fmt">Installed: %1$s</string>
     <string name="st_updates_app_notif_open_release">Open release</string>
     <string name="st_updates_library">Library updates</string>
@@ -1373,7 +1373,7 @@
     <string name="st_backup_folder_pick_failed">Could not keep access to that folder. Choose another one.</string>
     <string name="st_backup_interval">Backup interval</string>
     <string name="st_backup_interval_desc">How often a backup is made.</string>
-    <string name="st_backup_interval_hint">The shortest interval is 1 hour. Only MiruTime files beyond the limit are deleted.</string>
+    <string name="st_backup_interval_hint">The shortest interval is 1 hour. Only Yomika files beyond the limit are deleted.</string>
     <string name="st_interval_minutes_fmt">%1$d min</string>
     <string name="st_backup_max">Max backup files</string>
     <string name="st_backup_max_fmt">%1$d files</string>
@@ -1402,7 +1402,7 @@
     <string name="st_backup_notifications_on">Allowed</string>
     <string name="st_backup_notifications_off">Off</string>
     <string name="st_backup_never">Never</string>
-    <string name="st_about_desc">MiruTime</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Version</string>
     <string name="st_about_repo">GitHub repository</string>
     <string name="st_about_report">Report an issue</string>

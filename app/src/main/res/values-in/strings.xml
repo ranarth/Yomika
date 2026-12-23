@@ -15,7 +15,7 @@
     <string name="header_theme">Tema</string>
     <string name="header_more">Layar lainnya</string>
     <string name="header_more_desc">Migrasi, unduhan, aturan ekspresi reguler, dan ekstensi</string>
-    <string name="header_app_icon">MiruTime</string>
+    <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Pembaruan</string>
     <string name="header_updates_desc">Bab baru dan pembaruan otomatis</string>
     <string name="header_history">Riwayat</string>
@@ -925,7 +925,7 @@
     <string name="st_order_newest">Terbaru dulu</string>
     <string name="st_order_oldest">Terlama dulu</string>
     <string name="st_updates_app">Pembaruan aplikasi</string>
-    <string name="st_updates_app_desc">Versi baru MiruTime sendiri</string>
+    <string name="st_updates_app_desc">Versi baru Yomika sendiri</string>
     <string name="st_updates_app_auto">Periksa pembaruan aplikasi secara otomatis</string>
     <string name="st_updates_app_auto_desc">Sekali sehari; notifikasi muncul hanya jika ada rilis</string>
     <string name="st_updates_check_now">Periksa pembaruan aplikasi sekarang</string>
@@ -950,8 +950,8 @@
     <string name="st_updates_notif_failed_fmt">Tidak dapat memeriksa %1$d buku.</string>
     <string name="st_updates_notif_skipped_fmt">dan %1$d dilewati (sumber sedang mendingin)</string>
     <string name="st_updates_notif_cf_title">Perlu verifikasi keamanan</string>
-    <string name="st_updates_notif_cf_fmt">Buka MiruTime untuk menyelesaikan pembaruan %1$s.</string>
-    <string name="st_updates_notif_cf_new_fmt">Ditemukan %1$d bab baru. Buka MiruTime untuk menyelesaikan pembaruan %2$s.</string>
+    <string name="st_updates_notif_cf_fmt">Buka Yomika untuk menyelesaikan pembaruan %1$s.</string>
+    <string name="st_updates_notif_cf_new_fmt">Ditemukan %1$d bab baru. Buka Yomika untuk menyelesaikan pembaruan %2$s.</string>
     <string name="st_updates_notif_cf_action">Buka</string>
     <string name="st_updates_pending_fmt">Dengan pembaruan: %1$d</string>
     <string name="st_updates_notif_failed_generic">Proses pembaruan gagal.</string>
@@ -959,9 +959,9 @@
     <string name="st_updates_notif_more_fmt">dan %1$d lagi</string>
     <string name="st_updates_notif_summary_fmt">Diperiksa %1$d · diperbarui %2$d · kesalahan %3$d</string>
     <string name="st_updates_app_notif_channel">Pembaruan aplikasi</string>
-    <string name="st_updates_app_notif_channel_desc">Rilis MiruTime yang baru</string>
+    <string name="st_updates_app_notif_channel_desc">Rilis Yomika yang baru</string>
     <string name="st_updates_app_notif_title">Pembaruan tersedia</string>
-    <string name="st_updates_app_notif_fmt">MiruTime %1$s tersedia.</string>
+    <string name="st_updates_app_notif_fmt">Yomika %1$s tersedia.</string>
     <string name="st_updates_app_notif_installed_fmt">Terpasang: %1$s</string>
     <string name="st_updates_app_notif_open_release">Buka rilis</string>
     <string name="st_updates_library">Pembaruan perpustakaan</string>
@@ -1351,7 +1351,7 @@
     <string name="st_backup_folder_pick_failed">Tidak dapat mempertahankan akses ke folder itu. Pilih folder lain.</string>
     <string name="st_backup_interval">Interval cadangan</string>
     <string name="st_backup_interval_desc">Seberapa sering cadangan dibuat.</string>
-    <string name="st_backup_interval_hint">Interval terpendek 1 jam. Hanya file MiruTime yang melebihi batas yang dihapus.</string>
+    <string name="st_backup_interval_hint">Interval terpendek 1 jam. Hanya file Yomika yang melebihi batas yang dihapus.</string>
     <string name="st_interval_minutes_fmt">%1$d mnt</string>
     <string name="st_backup_max">Maks file cadangan</string>
     <string name="st_backup_max_fmt">%1$d file</string>
@@ -1380,7 +1380,7 @@
     <string name="st_backup_notifications_on">Diizinkan</string>
     <string name="st_backup_notifications_off">Nonaktif</string>
     <string name="st_backup_never">Tidak pernah</string>
-    <string name="st_about_desc">MiruTime</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Versi</string>
     <string name="st_about_repo">Repositori GitHub</string>
     <string name="st_about_report">Laporkan masalah</string>
