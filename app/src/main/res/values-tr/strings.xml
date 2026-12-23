@@ -1005,6 +1005,7 @@
     <string name="st_tr_not_set">Ayarlanmadı</string>
     <string name="st_tr_pair_desc">Bir dil seçin.</string>
     <string name="st_tr_levels_hint">Çeviri, roman, eklentisi veya genel anahtar istediğinde açılır. Çift önce romandan, sonra eklentiden, en son buradan alınır.</string>
+    <string name="st_tr_selected_provider">Seçili sağlayıcı</string>
     <string name="st_tr_provider">Çeviri hizmeti</string>
     <string name="st_tr_provider_desc">Metni kimin çevirdiği</string>
     <string name="st_provider_google_pa">Google Çeviri (Gelişmiş)</string>

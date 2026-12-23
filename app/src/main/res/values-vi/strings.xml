@@ -994,6 +994,7 @@
     <string name="st_tr_not_set">Chưa đặt</string>
     <string name="st_tr_pair_desc">Chọn một ngôn ngữ.</string>
     <string name="st_tr_levels_hint">Dịch bật khi tiểu thuyết, tiện ích của nó hoặc công tắc toàn cầu yêu cầu. Cặp ngôn ngữ lấy từ tiểu thuyết trước, rồi đến tiện ích, rồi đến đây.</string>
+    <string name="st_tr_selected_provider">Nhà cung cấp đã chọn</string>
     <string name="st_tr_provider">Dịch vụ dịch</string>
     <string name="st_tr_provider_desc">Ai dịch văn bản</string>
     <string name="st_provider_google_pa">Google Translate (Nâng cao)</string>

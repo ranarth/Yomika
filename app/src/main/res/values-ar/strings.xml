@@ -1048,6 +1048,7 @@
     <string name="st_tr_not_set">غير محددة</string>
     <string name="st_tr_pair_desc">اختر لغة.</string>
     <string name="st_tr_levels_hint">تُفعّل الترجمة عندما تطلبها الرواية أو إضافتها أو المفتاح العام. يُؤخذ الزوج من الرواية أولاً، ثم الإضافة، ثم هنا.</string>
+    <string name="st_tr_selected_provider">المزود المحدد</string>
     <string name="st_tr_provider">خدمة الترجمة</string>
     <string name="st_tr_provider_desc">من يترجم النص</string>
     <string name="st_provider_google_pa">ترجمة Google (محسّنة)</string>

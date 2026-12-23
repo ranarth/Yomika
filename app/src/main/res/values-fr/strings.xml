@@ -1016,6 +1016,7 @@
     <string name="st_tr_not_set">Non définie</string>
     <string name="st_tr_pair_desc">Choisissez une langue.</string>
     <string name="st_tr_levels_hint">La traduction s\'active quand le roman, son extension ou l\'interrupteur global le demande. La paire est prise d\'abord au roman, puis à l\'extension, puis ici.</string>
+    <string name="st_tr_selected_provider">Fournisseur sélectionné</string>
     <string name="st_tr_provider">Service de traduction</string>
     <string name="st_tr_provider_desc">Qui traduit le texte</string>
     <string name="st_provider_google_pa">Google Traduction (amélioré)</string>

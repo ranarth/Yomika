@@ -994,6 +994,7 @@
     <string name="st_tr_not_set">Belum diatur</string>
     <string name="st_tr_pair_desc">Pilih bahasa.</string>
     <string name="st_tr_levels_hint">Terjemahan aktif ketika novel, plugin-nya, atau sakelar global memintanya. Pasangan diambil dari novel dulu, lalu plugin, lalu dari sini.</string>
+    <string name="st_tr_selected_provider">Provider terpilih</string>
     <string name="st_tr_provider">Layanan terjemahan</string>
     <string name="st_tr_provider_desc">Siapa yang menerjemahkan teks</string>
     <string name="st_provider_google_pa">Google Translate (Ditingkatkan)</string>

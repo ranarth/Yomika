@@ -1,5 +1,9 @@
 package dev.mirutime.app.features.settings.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -93,6 +97,7 @@ fun TranslationSettingsScreen(
     var tabName by rememberSaveable { mutableStateOf(GlobalTranslationTab.Provider.name) }
     val tab = GlobalTranslationTab.entries.firstOrNull { it.name == tabName } ?: GlobalTranslationTab.Provider
     var confirmClearPartial by remember { mutableStateOf(false) }
+    var providerSheet by remember { mutableStateOf(false) }
     var partialCleared by remember { mutableStateOf(false) }
     val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
     val settingsScope = rememberCoroutineScope()
@@ -135,7 +140,6 @@ fun TranslationSettingsScreen(
                     onChange = { s.translationGlobalMode = it },
                     enabled = hasGlobalPair,
                 )
-                MiruRowDivider()
                 // Same pair editor as the per-novel and per-plugin levels.
                 // At the global level a blank side is simply "not set", not
                 // an inherited value.
@@ -191,18 +195,46 @@ fun TranslationSettingsScreen(
                 description = stringResource(R.string.st_tr_provider_desc),
                 contentPadding = PaddingValues(0.dp),
             ) {
-                TranslationProviderOption.entries.forEachIndexed { index, option ->
-                    if (index > 0) MiruRowDivider()
-                    SettingsRadioRow(
-                        title = stringResource(option.label),
-                        subtitle = stringResource(option.description),
-                        selected = s.provider == option.key,
-                        onClick = {
-                            s.provider = option.key
-                            // Yandex PA caps concurrency lower than the rest.
-                            s.chunkConcurrency = s.chunkConcurrency.coerceAtMost(option.maxChunkConcurrency)
-                        },
+                // Stitch: one selected-provider field; the list opens on tap
+                // and only the chosen provider's fields follow below.
+                Column(
+                    Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
+                ) {
+                    Text(
+                        text = stringResource(R.string.st_tr_selected_provider),
+                        style = MaterialTheme.typography.bodyMedium
+                            .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
+                    Spacer(Modifier.height(MiruSpace.S))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(50))
+                            .background(dev.mirutime.uikit.miruCardSurface())
+                            .border(
+                                1.dp,
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                                RoundedCornerShape(50),
+                            )
+                            .clickable { providerSheet = true }
+                            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
+                    ) {
+                        Text(
+                            text = stringResource(providerOption.label),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Filled.ExpandMore,
+                            contentDescription = null,
+                            tint = LocalMiruExtraColors.current.muted,
+                        )
+                    }
                 }
             }
         }
@@ -683,6 +715,28 @@ fun TranslationSettingsScreen(
             doneDanger = true,
         ) {
             Spacer(modifier = Modifier.height(MiruSpace.Xs))
+        }
+    }
+
+    if (providerSheet) {
+        AppBottomSheet(
+            title = stringResource(R.string.st_tr_provider),
+            description = stringResource(R.string.st_tr_provider_desc),
+            onClose = { providerSheet = false },
+        ) {
+            TranslationProviderOption.entries.forEachIndexed { index, option ->
+                if (index > 0) MiruRowDivider()
+                SettingsRadioRow(
+                    title = stringResource(option.label),
+                    subtitle = stringResource(option.description),
+                    selected = s.provider == option.key,
+                    onClick = {
+                        s.provider = option.key
+                        s.chunkConcurrency = s.chunkConcurrency.coerceAtMost(option.maxChunkConcurrency)
+                        providerSheet = false
+                    },
+                )
+            }
         }
     }
 

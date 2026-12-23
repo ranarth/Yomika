@@ -447,7 +447,12 @@ internal fun TranslationPairControls(
         uiLanguageName(effectiveTarget)
     }
 
-    SheetSection(title = sectionTitle ?: stringResource(R.string.st_pt_pair)) {
+    SheetSection(
+        title = sectionTitle ?: stringResource(R.string.st_pt_pair),
+        // Stitch: the pair itself sits beside the header, e.g. Auto → English.
+        summary = "${if (effectiveSource.isBlank()) "Auto" else effectiveSourceLabel} → $effectiveTargetLabel",
+        summaryEmphasized = true,
+    ) {
         // One card with two equal halves: the caption lives inside its own
         // half, so the two language windows always line up.
         Row(

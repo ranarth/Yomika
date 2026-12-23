@@ -1016,6 +1016,7 @@
     <string name="st_tr_not_set">Non impostata</string>
     <string name="st_tr_pair_desc">Scegli una lingua.</string>
     <string name="st_tr_levels_hint">La traduzione si attiva quando la chiede il romanzo, la sua estensione o l\'interruttore globale. La coppia viene presa prima dal romanzo, poi dall\'estensione, poi da qui.</string>
+    <string name="st_tr_selected_provider">Provider selezionato</string>
     <string name="st_tr_provider">Servizio di traduzione</string>
     <string name="st_tr_provider_desc">Chi traduce il testo</string>
     <string name="st_provider_google_pa">Google Translate (avanzato)</string>

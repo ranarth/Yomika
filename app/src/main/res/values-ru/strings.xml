@@ -1029,6 +1029,7 @@
     <string name="st_tr_not_set">Не задан</string>
     <string name="st_tr_pair_desc">Выберите язык.</string>
     <string name="st_tr_levels_hint">Перевод включается, если его просит новелла, её плагин или глобальный переключатель. Пара берётся сначала у новеллы, затем у плагина, затем отсюда.</string>
+    <string name="st_tr_selected_provider">Выбранный провайдер</string>
     <string name="st_tr_provider">Сервис перевода</string>
     <string name="st_tr_provider_desc">Кто переводит текст</string>
     <string name="st_provider_google_pa">Google Переводчик (Улучшенный)</string>

@@ -1016,6 +1016,7 @@
     <string name="st_tr_not_set">Não definido</string>
     <string name="st_tr_pair_desc">Escolha um idioma.</string>
     <string name="st_tr_levels_hint">A tradução liga quando a novel, o complemento dela ou a chave global pede. O par vem primeiro da novel, depois do complemento, depois daqui.</string>
+    <string name="st_tr_selected_provider">Provedor selecionado</string>
     <string name="st_tr_provider">Serviço de tradução</string>
     <string name="st_tr_provider_desc">Quem traduz o texto</string>
     <string name="st_provider_google_pa">Google Translate (Aprimorado)</string>
