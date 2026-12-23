@@ -57,3 +57,4 @@ jobs:
 # rebuild: log sessions
 # rebuild: log chips theme
 # rebuild: reader tabs
+# rebuild: provider dropdown
