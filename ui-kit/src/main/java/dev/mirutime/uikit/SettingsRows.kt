@@ -188,6 +188,7 @@ fun SettingsValueRow(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
         ) {
             RowTexts(title, subtitle, Modifier.weight(1f), enabled)
             Text(
@@ -231,6 +232,7 @@ fun SettingsInfoRow(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
         ) {
             RowTexts(title, subtitle, Modifier.weight(1f))
             Text(
