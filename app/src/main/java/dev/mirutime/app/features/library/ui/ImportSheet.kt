@@ -144,7 +144,7 @@ fun ImportSheet(
                 ) {
                     CircularProgressIndicator(
                         strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = LocalMiruExtraColors.current.accent,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -159,11 +159,11 @@ fun ImportSheet(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(MiruRadius.Control))
+                        .clip(RoundedCornerShape(MiruRadius.Xl))
                         .border(
                             1.dp,
                             MaterialTheme.colorScheme.outline,
-                            RoundedCornerShape(MiruRadius.Control),
+                            RoundedCornerShape(MiruRadius.Xl),
                         )
                         .clickable {
                             picker.launch(
@@ -185,12 +185,12 @@ fun ImportSheet(
                     Icon(
                         imageVector = Icons.Filled.Upload,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = LocalMiruExtraColors.current.accent,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.import_choose),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                     )

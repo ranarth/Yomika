@@ -32,7 +32,7 @@ fun MiruSelectionPlate(
     header: @Composable RowScope.() -> Unit,
     actions: @Composable RowScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(MiruRadius.Control)
+    val shape = RoundedCornerShape(MiruRadius.Xl)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -43,7 +43,7 @@ fun MiruSelectionPlate(
             .miruCardShadow(shape)
             .clip(shape)
             .background(
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                LocalMiruExtraColors.current.accent.copy(alpha = 0.10f)
                     .compositeOver(MaterialTheme.colorScheme.surface),
             ),
     ) {
