@@ -1120,7 +1120,6 @@ private fun InstalledRow(
                                     modifier = Modifier.scale(0.82f),
                                     checked = plugin.enabled,
                                     onCheckedChange = null,
-                                    modifier = Modifier.scale(0.82f),
                                     colors = SwitchDefaults.colors(
                                         checkedThumbColor = extra.onAccent,
                                         checkedTrackColor = extra.accent,
