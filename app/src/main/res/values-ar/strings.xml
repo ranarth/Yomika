@@ -1378,7 +1378,7 @@
     <string name="st_backup_notifications_on">مسموح</string>
     <string name="st_backup_notifications_off">معطّل</string>
     <string name="st_backup_never">أبدًا</string>
-    <string name="st_about_desc">Yomika is a fork of MiruTime by HnDK0, with a redesigned interface and extra translation features. Built by Ranarth.</string>
+    <string name="st_about_desc">A reader for novels, manga and video with built-in AI translation. Built by Ranarth.</string>
     <string name="st_about_version">الإصدار</string>
     <string name="st_about_repo">مستودع GitHub</string>
     <string name="st_about_report">الإبلاغ عن مشكلة</string>
