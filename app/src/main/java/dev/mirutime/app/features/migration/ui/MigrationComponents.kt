@@ -250,7 +250,7 @@ fun MigrationSourceRow(
                 role = Role.Checkbox,
                 onValueChange = { onToggle() },
             )
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Row)
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
@@ -369,7 +369,7 @@ fun MigrationResultRow(
                 role = Role.RadioButton,
                 onValueChange = { onClick() },
             )
-            .padding(vertical = MiruSpace.Xs),
+            .padding(vertical = MiruSpace.Xs)
             .defaultMinSize(minHeight = MiruSize.Row)
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),

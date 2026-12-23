@@ -4219,7 +4219,7 @@ private fun ChapterOrderToggle(newestFirst: Boolean, onClick: () -> Unit) {
                 onClickLabel = stringResource(R.string.book_order_cd),
                 onClick = onClick,
             )
-            .padding(horizontal = MiruSpace.S),
+            .padding(horizontal = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Touch)
     ) {
         Icon(

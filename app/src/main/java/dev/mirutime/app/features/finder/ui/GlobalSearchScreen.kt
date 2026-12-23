@@ -608,7 +608,7 @@ private fun HistoryRow(text: String, onClick: () -> Unit, onRemove: () -> Unit) 
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = MiruSpace.L),
+            .padding(start = MiruSpace.L)
             .defaultMinSize(minHeight = MiruSize.Touch)
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {

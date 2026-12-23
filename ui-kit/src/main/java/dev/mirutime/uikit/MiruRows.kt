@@ -52,7 +52,7 @@ fun MiruActionRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Row)
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {

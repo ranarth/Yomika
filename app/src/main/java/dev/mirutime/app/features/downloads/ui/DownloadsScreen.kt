@@ -592,7 +592,7 @@ private fun WorkRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S),
+            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S)
             .defaultMinSize(minHeight = 88.dp)
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
@@ -673,7 +673,7 @@ private fun QueueRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S),
+            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S)
             .defaultMinSize(minHeight = 88.dp)
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
     ) {
@@ -964,7 +964,7 @@ private fun DownloadsSkeleton() {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = MiruSpace.L, end = MiruSpace.L, top = MiruSpace.S, bottom = MiruSpace.S),
+                    .padding(start = MiruSpace.L, end = MiruSpace.L, top = MiruSpace.S, bottom = MiruSpace.S)
                     .defaultMinSize(minHeight = 88.dp)
                 horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
             ) {

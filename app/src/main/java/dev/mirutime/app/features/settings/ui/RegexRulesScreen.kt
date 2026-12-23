@@ -759,7 +759,7 @@ private fun RegexRuleLine(
         modifier = Modifier
             .fillMaxWidth()
             .bringIntoViewRequester(requester)
-            .padding(horizontal = MiruSpace.S, vertical = MiruSpace.Xs),
+            .padding(horizontal = MiruSpace.S, vertical = MiruSpace.Xs)
             .defaultMinSize(minHeight = MiruSize.RowDense)
     ) {
         DragHandle(

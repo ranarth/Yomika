@@ -1025,7 +1025,7 @@ private fun InstalledRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S),
+            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Row)
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -1171,7 +1171,7 @@ private fun CatalogueRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = MiruSpace.L, end = MiruSpace.M, top = MiruSpace.S, bottom = MiruSpace.S),
+            .padding(start = MiruSpace.L, end = MiruSpace.M, top = MiruSpace.S, bottom = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Row)
     ) {
         Row(

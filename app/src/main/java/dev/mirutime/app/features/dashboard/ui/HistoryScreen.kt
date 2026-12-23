@@ -366,7 +366,7 @@ private fun HistoryRowSkeleton(modifier: Modifier = Modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = CoverInset, top = 8.dp, end = 12.dp, bottom = 8.dp),
+                .padding(start = CoverInset, top = 8.dp, end = 12.dp, bottom = 8.dp)
                 .defaultMinSize(minHeight = 72.dp)
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -407,7 +407,7 @@ fun HistoryRow(
             .clip(RoundedCornerShape(MiruRadius.Inner))
             .semantics(mergeDescendants = true) { if (selectionMode) semanticsSelected = selected }
             .combinedClickable(onClick = onOpen, onLongClick = onLongPress)
-            .padding(start = CoverInset, top = 8.dp, end = 12.dp, bottom = 8.dp),
+            .padding(start = CoverInset, top = 8.dp, end = 12.dp, bottom = 8.dp)
             .defaultMinSize(minHeight = 72.dp)
         verticalAlignment = Alignment.CenterVertically,
     ) {
