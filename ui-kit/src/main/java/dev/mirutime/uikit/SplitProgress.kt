@@ -157,6 +157,7 @@ fun MiruSplitProgress(
     val shape = RoundedCornerShape(MiruRadius.Split)
     val unknown = state.unknown
     val hasProgress = !unknown && state.fraction > 0f
+    val complete = !unknown && state.fraction >= 1f
     val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
     val layoutDirection = LocalLayoutDirection.current
     val semanticsModifier = if (contentDescription != null) {
@@ -290,7 +291,11 @@ fun MiruSplitProgress(
                         maxLines = 1,
                         overflow = TextOverflow.Clip,
                         style = fit.style,
-                        color = if (unknown) extra.muted else MaterialTheme.colorScheme.onSurface,
+                        color = when {
+                            unknown -> extra.muted
+                            complete -> extra.onAccent
+                            else -> MaterialTheme.colorScheme.onSurface
+                        },
                     )
                 }
             }

@@ -631,8 +631,8 @@ private fun QuickActionTile(
         ) {
             Box(
                 modifier = Modifier
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(MiruRadius.Badge))
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
                     .background(extra.accent.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
