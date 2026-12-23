@@ -1324,7 +1324,7 @@
     <string name="st_backup_notifications_on">Được phép</string>
     <string name="st_backup_notifications_off">Tắt</string>
     <string name="st_backup_never">Chưa bao giờ</string>
-    <string name="st_about_desc">Yomika</string>
+    <string name="st_about_desc">Yomika is a fork of MiruTime by HnDK0, with a redesigned interface and extra translation features. Built by Ranarth.</string>
     <string name="st_about_version">Phiên bản</string>
     <string name="st_about_repo">Kho GitHub</string>
     <string name="st_about_report">Báo lỗi</string>

@@ -1335,7 +1335,7 @@
     <string name="st_backup_notifications_on">İzin verildi</string>
     <string name="st_backup_notifications_off">Kapalı</string>
     <string name="st_backup_never">Hiçbir zaman</string>
-    <string name="st_about_desc">Yomika</string>
+    <string name="st_about_desc">Yomika is a fork of MiruTime by HnDK0, with a redesigned interface and extra translation features. Built by Ranarth.</string>
     <string name="st_about_version">Sürüm</string>
     <string name="st_about_repo">GitHub deposu</string>
     <string name="st_about_report">Sorun bildir</string>
