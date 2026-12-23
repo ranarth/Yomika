@@ -63,10 +63,10 @@ fun SettingsPage(
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier.widthIn(max = MiruSize.ContentMaxWidth).fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(MiruSize.Gap),
+            verticalArrangement = Arrangement.spacedBy(MiruSpace.L),
             contentPadding = PaddingValues(
-                start = MiruSize.ScreenPad,
-                end = MiruSize.ScreenPad,
+                start = MiruSpace.L,
+                end = MiruSpace.L,
                 top = contentPadding.calculateTopPadding() + MiruSpace.Xs,
                 bottom = contentPadding.calculateBottomPadding() + MiruSize.Touch + bottomInset,
             ),

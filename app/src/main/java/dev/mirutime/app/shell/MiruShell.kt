@@ -1277,28 +1277,24 @@ private fun MiruTabBar(
     currentRoute: String?,
     navigate: (String) -> Unit,
 ) {
-    Surface(
+    // Stitch chrome: a full-width bottom bar with a top hairline, not a
+    // floating plate.
+    Column(
         modifier = Modifier
-            // Floating plate: 8dp above the gesture bar, with the nav inset
-            // inside the surface. The root strip paints only the inset.
-            .padding(
-                start = MiruSize.ScreenPad,
-                end = MiruSize.ScreenPad,
-                top = TabBarPlateTopInset,
-                bottom = 6.dp,
-            )
+            .fillMaxWidth()
+            .background(miruCardSurface().let { if (it.alpha < 1f) it.copy(alpha = 0.97f) else it })
             .windowInsetsPadding(WindowInsets.navigationBars),
-        shape = RoundedCornerShape(MiruRadius.Plate),
-        // Match the header plate translucency on photo themes; opaque on classic themes.
-        color = miruCardSurface().let { if (it.alpha < 1f) it.copy(alpha = 0.94f) else it },
-        shadowElevation = miruCardElevation(),
-        border = miruPlateBorder(),
-        tonalElevation = 0.dp,
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant),
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {

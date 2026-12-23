@@ -20,7 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 // One floating plate header for the app shell and the reader chrome. The
 // caller owns navigation/actions and any progress strip, so ui-kit stays
@@ -50,7 +52,7 @@ fun MiruPlateHeader(
             }
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Normal),
                 color = ink,
                 maxLines = titleMaxLines,
                 overflow = TextOverflow.Ellipsis,
@@ -102,8 +104,8 @@ fun MiruPlateHeader(
     Surface(
         modifier = modifier
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = MiruSize.ScreenPad, vertical = 4.dp),
-        shape = RoundedCornerShape(MiruRadius.Plate),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(20.dp),
         // The plate floats over scrolling content: 0.96 keeps the glass tint
         // without letting the list ghost through the title.
         color = if (opaque) {
@@ -133,7 +135,7 @@ private fun HeaderSubtitle(
         style = if (largeText) {
             MaterialTheme.typography.bodySmall
         } else {
-            MaterialTheme.typography.labelSmall
+            MaterialTheme.typography.bodySmall
         },
         color = color,
         maxLines = 1,

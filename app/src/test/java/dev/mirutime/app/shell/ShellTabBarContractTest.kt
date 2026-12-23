@@ -13,14 +13,15 @@ class ShellTabBarContractTest {
     ).first { it.isFile }.readText()
 
     @Test
-    fun `tab bar uses labelled items and a circular selection plate`() {
+    fun `tab bar uses labelled items and a rounded selection plate`() {
         val shell = source("src/main/java/dev/mirutime/app/shell/MiruShell.kt")
         val item = source("ui-kit/src/main/java/dev/mirutime/uikit/MiruTabItem.kt")
 
         assertTrue(shell.contains("MiruTabItem("))
         assertTrue(shell.contains("titleRes"))
         assertFalse(shell.contains("width(44.dp).height(28.dp)"))
-        assertTrue(item.contains("CircleShape"))
+        assertTrue(item.contains("RoundedCornerShape(16.dp)"))
+        assertTrue(item.contains("Text("))
         assertTrue(item.contains("contentDescription = label"))
         assertTrue(item.contains("selectable("))
     }

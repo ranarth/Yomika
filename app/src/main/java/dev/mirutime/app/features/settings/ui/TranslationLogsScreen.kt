@@ -2,6 +2,8 @@ package dev.mirutime.app.features.settings.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,10 +25,12 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,13 +49,12 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.mirutime.app.R
 import dev.mirutime.app.features.translation.data.TranslationLogEntry
 import dev.mirutime.app.features.translation.data.TranslationLogStore
 import dev.mirutime.translator.TranslationLogOutcome
 import dev.mirutime.uikit.AppBottomSheet
-import dev.mirutime.uikit.ChipOption
-import dev.mirutime.uikit.ChipRow
 import dev.mirutime.uikit.LocalMiruExtraColors
 import dev.mirutime.uikit.MiruRadius
 import dev.mirutime.uikit.MiruRowDivider
@@ -242,40 +245,59 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                 placeholder = {
                     Text(stringResource(R.string.st_tr_logs_search_hint))
                 },
-                shape = RoundedCornerShape(MiruRadius.Large),
+                shape = RoundedCornerShape(50),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    focusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
         item(key = "filters") {
-            ChipRow(
-                options = listOf(
-                    ChipOption("all", stringResource(R.string.st_tr_logs_filter_all)),
-                    ChipOption(
-                        TranslationLogOutcome.SUCCESS.name,
-                        stringResource(R.string.st_tr_log_success),
-                    ),
-                    ChipOption(
-                        TranslationLogOutcome.FAILED.name,
-                        stringResource(R.string.st_tr_log_failed),
-                    ),
-                    ChipOption(
-                        TranslationLogOutcome.TIMEOUT.name,
-                        stringResource(R.string.st_tr_log_timeout),
-                    ),
-                    ChipOption(
-                        TranslationLogOutcome.CACHE.name,
-                        stringResource(R.string.st_tr_log_cache),
-                    ),
-                ),
-                selectedIds = setOf(filter ?: "all"),
-                onToggle = { id -> filter = if (id == "all") null else id },
-                contentPadding = PaddingValues(0.dp),
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(vertical = MiruSpace.Xs),
+            ) {
+                LogFilterChip(
+                    label = stringResource(R.string.st_tr_logs_filter_all),
+                    dot = null,
+                    selected = filter == null,
+                    onClick = { filter = null },
+                )
+                LogFilterChip(
+                    label = stringResource(R.string.st_tr_log_success),
+                    dot = LogSuccess,
+                    selected = filter == TranslationLogOutcome.SUCCESS.name,
+                    onClick = { filter = TranslationLogOutcome.SUCCESS.name },
+                )
+                LogFilterChip(
+                    label = stringResource(R.string.st_tr_log_failed),
+                    dot = LogFailed,
+                    selected = filter == TranslationLogOutcome.FAILED.name,
+                    onClick = { filter = TranslationLogOutcome.FAILED.name },
+                )
+                LogFilterChip(
+                    label = stringResource(R.string.st_tr_log_timeout),
+                    dot = LogTimeout,
+                    selected = filter == TranslationLogOutcome.TIMEOUT.name,
+                    onClick = { filter = TranslationLogOutcome.TIMEOUT.name },
+                )
+                LogFilterChip(
+                    label = stringResource(R.string.st_tr_log_cache),
+                    dot = LogCache,
+                    selected = filter == TranslationLogOutcome.CACHE.name,
+                    onClick = { filter = TranslationLogOutcome.CACHE.name },
+                )
+            }
         }
         item(key = "terminal") {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(MiruRadius.Card),
+                shape = RoundedCornerShape(20.dp),
                 color = miruCardSurface(),
                 shadowElevation = miruCardElevation(),
                 border = miruCardBorder(),
@@ -323,7 +345,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
         item(key = "stream-actions") {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(MiruRadius.Card),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 border = miruCardBorder(),
                 tonalElevation = 0.dp,
@@ -357,6 +379,11 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                         )
                         Spacer(Modifier.height(MiruSpace.S))
                         Button(
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ),
                             onClick = {
                                 clipboard.setText(AnnotatedString(rawLogText(filtered)))
                             },
@@ -417,7 +444,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
 private fun TerminalLogBlock(entry: TranslationLogEntry, onClick: () -> Unit) {
     val extra = LocalMiruExtraColors.current
     val color = outcomeColor(entry.outcome)
-    val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
+    val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 19.sp)
     Column(
         verticalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
@@ -623,6 +650,46 @@ private fun TranslationLogDetailSheet(
                 style = MaterialTheme.typography.bodySmall
                     .copy(fontFamily = FontFamily.Monospace),
                 color = extra.muted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LogFilterChip(
+    label: String,
+    dot: Color?,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
+        border = miruCardBorder(),
+        modifier = Modifier.clickable(onClick = onClick),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+            modifier = Modifier.padding(horizontal = MiruSpace.M, vertical = MiruSpace.Xs),
+        ) {
+            if (dot != null) {
+                Box(
+                    Modifier.size(8.dp).clip(CircleShape).background(dot),
+                )
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
             )
         }
     }

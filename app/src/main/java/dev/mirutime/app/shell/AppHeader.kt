@@ -1,6 +1,8 @@
 package dev.mirutime.app.shell
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -54,15 +56,21 @@ fun AppHeader(
                 )
             }
         } else {
-            Image(
-                painter = painterResource(R.drawable.miru_logo),
-                contentDescription = stringResource(R.string.header_app_icon),
-                contentScale = ContentScale.Fit,
+            Box(
                 modifier = Modifier
                     .padding(start = 12.dp)
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(MiruRadius.Badge)),
-            )
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.miru_logo),
+                    contentDescription = stringResource(R.string.header_app_icon),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)),
+                )
+            }
         }
     }
     val actions: @Composable () -> Unit = {
