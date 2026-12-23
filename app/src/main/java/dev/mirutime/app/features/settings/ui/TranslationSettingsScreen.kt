@@ -321,6 +321,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                     MiruRowDivider()
                     SettingsTextField(
@@ -369,6 +370,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                     MiruRowDivider()
                     SettingsTextField(
@@ -403,6 +405,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                     MiruRowDivider()
                     SettingsTextField(
@@ -427,6 +430,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                 }
             }
@@ -444,6 +448,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                     MiruRowDivider()
                     SettingsTextField(

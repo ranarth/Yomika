@@ -32,11 +32,11 @@ fun MiruTabItem(
     modifier: Modifier = Modifier,
 ) {
     val muted = LocalMiruExtraColors.current.muted
-    val ink = if (selected) MaterialTheme.colorScheme.primary else muted
+    val ink = if (selected) LocalMiruExtraColors.current.accent else muted
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+            LocalMiruExtraColors.current.accent.copy(alpha = 0.16f)
         } else {
             Color.Transparent
         },

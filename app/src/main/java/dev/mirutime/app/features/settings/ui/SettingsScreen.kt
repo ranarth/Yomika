@@ -220,8 +220,8 @@ fun SettingsScreen(
     FloatingActionButton(
         onClick = { onOpen(SettingsRoutes.TranslationLogs) },
         shape = RoundedCornerShape(MiruRadius.Xl),
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = LocalMiruExtraColors.current.accent,
+        contentColor = LocalMiruExtraColors.current.onAccent,
         modifier = Modifier
             .align(Alignment.BottomEnd)
             .padding(
@@ -298,13 +298,13 @@ private fun SettingsMenuRow(
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                .background(extra.accent.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = extra.accent,
                 modifier = Modifier.size(20.dp),
             )
         }
