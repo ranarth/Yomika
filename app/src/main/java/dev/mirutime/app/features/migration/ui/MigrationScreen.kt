@@ -62,6 +62,7 @@ import dev.mirutime.uikit.LocalMiruCardSurface
 import dev.mirutime.uikit.LocalMiruExtraColors
 import dev.mirutime.uikit.ChipRail
 import dev.mirutime.uikit.MiruFilterChip
+import dev.mirutime.uikit.MiruSegmentedTabs
 import dev.mirutime.uikit.MiruSize
 import dev.mirutime.uikit.MiruSpace
 import dev.mirutime.uikit.SectionHeader
@@ -797,24 +798,16 @@ private fun librarySourceName(source: MigrationLibrarySource): String =
 
 @Composable
 private fun MigrationTabs(selected: MigrationTab, onSelect: (MigrationTab) -> Unit) {
-    // One scrolling line at 200% font instead of a wrapping block.
-    ChipRail {
-        MigrationTab.entries.forEach { entry ->
-            item(key = entry.key) {
-                MiruFilterChip(
-                    selected = selected == entry,
-                    onClick = { onSelect(entry) },
-                    label = stringResource(
-                        when (entry) {
-                            MigrationTab.Single -> R.string.migration_tab_single
-                            MigrationTab.Mass -> R.string.migration_tab_mass
-                            MigrationTab.History -> R.string.migration_tab_history
-                        },
-                    ),
-                )
-            }
-        }
-    }
+    // Stitch: segmented pill Single / Mass / History.
+    MiruSegmentedTabs(
+        labels = listOf(
+            stringResource(R.string.migration_tab_single),
+            stringResource(R.string.migration_tab_mass),
+            stringResource(R.string.migration_tab_history),
+        ),
+        selectedIndex = MigrationTab.entries.indexOf(selected),
+        onSelect = { onSelect(MigrationTab.entries[it]) },
+    )
 }
 
 @Composable

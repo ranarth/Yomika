@@ -80,7 +80,10 @@ import dev.mirutime.core.host.CfChallenge
 import dev.mirutime.core.log.MiruLog
 import kotlinx.coroutines.launch
 import dev.mirutime.uikit.LocalMiruExtraColors
+import dev.mirutime.uikit.MiruCard
 import dev.mirutime.uikit.MiruRadius
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.mirutime.uikit.MiruSize
 import dev.mirutime.uikit.MiruTabItem
 import dev.mirutime.uikit.ThemeMode
@@ -1225,6 +1228,12 @@ fun MiruShell(
             description = stringResource(R.string.header_more_desc),
             onClose = { extrasSheetOpen = false },
         ) {
+            // Stitch More screens: one rounded card holding every row.
+            MiruCard(
+                shape = RoundedCornerShape(MiruRadius.Xl),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+            Column {
             MiruActionRow(
                 icon = Icons.Filled.Download,
                 title = stringResource(R.string.st_downloads),
@@ -1264,6 +1273,8 @@ fun MiruShell(
                     navController.navigate("finder/extensions")
                 },
             )
+            }
+            }
         }
     }
 }

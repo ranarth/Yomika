@@ -9,6 +9,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -479,17 +481,36 @@ fun RegexRulesScreen(
                 }
                 RuleDivider()
                 if (shown.isEmpty()) {
-                    Text(
-                        text = stringResource(
-                            if (rules.isEmpty()) R.string.st_rx_empty else R.string.st_rx_no_match,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = extra.muted,
-                        modifier = Modifier.padding(
-                            horizontal = MiruSpace.S,
-                            vertical = MiruSpace.L,
-                        ),
-                    )
+                    // Stitch empty state: accent circle icon over a title.
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(MiruSpace.S),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.Xl),
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(CircleShape)
+                                .background(extra.accent.copy(alpha = 0.16f)),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Code,
+                                contentDescription = null,
+                                tint = extra.accent,
+                                modifier = Modifier.size(26.dp),
+                            )
+                        }
+                        Text(
+                            text = stringResource(
+                                if (rules.isEmpty()) R.string.st_rx_empty else R.string.st_rx_no_match,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 } else {
                     Column(modifier = Modifier.padding(vertical = MiruSpace.Xxs)) {
                         shown.forEach { rule ->
