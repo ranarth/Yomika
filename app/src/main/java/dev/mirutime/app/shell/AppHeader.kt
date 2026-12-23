@@ -56,21 +56,12 @@ fun AppHeader(
                 )
             }
         } else {
-            Box(
-                modifier = Modifier
-                    .padding(start = 12.dp)
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(dev.mirutime.uikit.MiruRadius.BadgeLarge))
-                    .background(androidx.compose.ui.graphics.Color(0xFF0F1427)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painter = painterResource(R.mipmap.ic_launcher_foreground),
-                    contentDescription = stringResource(R.string.header_app_icon),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(40.dp),
-                )
-            }
+            Image(
+                painter = painterResource(R.mipmap.ic_launcher_foreground),
+                contentDescription = stringResource(R.string.header_app_icon),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.padding(start = 8.dp).size(48.dp),
+            )
         }
     }
     val actions: @Composable () -> Unit = {
@@ -80,14 +71,14 @@ fun AppHeader(
                 Icon(
                     imageVector = Icons.Filled.Palette,
                     contentDescription = stringResource(R.string.header_theme),
-                    tint = ink,
+                    tint = dev.mirutime.uikit.LocalMiruExtraColors.current.accent,
                 )
             }
             IconButton(onClick = onExtras) {
                 Icon(
                     imageVector = Icons.Filled.MoreHoriz,
                     contentDescription = stringResource(R.string.header_more),
-                    tint = ink,
+                    tint = dev.mirutime.uikit.LocalMiruExtraColors.current.accent,
                 )
             }
         }
