@@ -84,9 +84,12 @@ class ResumableTranslationTest {
             val engine = ResumableTranslationEngine(
                 delegate = fake,
                 store = { store },
-                chunkChars = { 32 },
+                chunkChars = { 256 },
             )
-            val request = request(units(5))
+            val longUnits = units(5).map {
+                it.copy(text = it.text + " " + "x".repeat(160))
+            }
+            val request = request(longUnits)
 
             val first = engine.translateChapter(request)
             assertTrue(first is Outcome.Err)
@@ -131,7 +134,8 @@ class ResumableTranslationTest {
         clock += 20_000
         val expired = store.loadValid("key", units)
         assertTrue(expired.blocks.isEmpty())
-        assertEquals(2, expired.missReasons[PartialTranslationStore.MISS_EXPIRED])
+        assertEquals(1, expired.missReasons[PartialTranslationStore.MISS_EXPIRED])
+        assertEquals(2, expired.missReasons[PartialTranslationStore.MISS_MISSING])
     }
 
     @Test
