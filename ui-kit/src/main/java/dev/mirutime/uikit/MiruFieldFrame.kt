@@ -30,7 +30,9 @@ internal fun MiruFieldFrame(
 ) {
     val scheme = MaterialTheme.colorScheme
     val extra = LocalMiruExtraColors.current
-    val shape = if (pill) RoundedCornerShape(50) else MaterialTheme.shapes.small
+    // Stitch input boxes: generously rounded on every side, not the old
+    // slim near-rectangle.
+    val shape = if (pill) RoundedCornerShape(50) else RoundedCornerShape(MiruRadius.Xl)
     val stroke = if (isError || focused) MiruSize.StrokeFocus else MiruSize.Stroke
     val borderColor = when {
         isError -> scheme.error

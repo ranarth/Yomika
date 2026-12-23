@@ -290,12 +290,18 @@ private fun MiruFieldLabels(
         if (label != null) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (isError) MaterialTheme.colorScheme.error else extra.muted,
+                // Stitch field labels: semibold, on-surface, above the box.
+                style = MaterialTheme.typography.bodyMedium
+                    .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                color = if (isError) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .padding(start = MiruSpace.S, bottom = MiruSpace.Xxs)
+                    .padding(bottom = MiruSpace.S)
                     .clearAndSetSemantics {},
             )
         }
@@ -305,7 +311,7 @@ private fun MiruFieldLabels(
                 text = supportingText,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (isError) MaterialTheme.colorScheme.error else extra.muted,
-                modifier = Modifier.padding(start = MiruSpace.S, top = MiruSpace.Xs),
+                modifier = Modifier.padding(top = MiruSpace.S),
             )
         }
     }
@@ -339,7 +345,7 @@ private fun MiruFieldDecoration(
         Box(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = MiruSpace.S, vertical = MiruSpace.Xs),
+                .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
             contentAlignment = if (singleLine) Alignment.CenterStart else Alignment.TopStart,
         ) {
             if (isEmpty && placeholder != null) {
