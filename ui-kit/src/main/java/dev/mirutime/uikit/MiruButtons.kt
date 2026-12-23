@@ -65,14 +65,14 @@ fun MiruButton(
     // Stitch buttons are full pills.
     val shape = RoundedCornerShape(50)
     val backing = when (style) {
-        MiruButtonStyle.Primary -> scheme.primary
+        MiruButtonStyle.Primary -> extra.accent
         MiruButtonStyle.InversePrimary -> scheme.onBackground
         MiruButtonStyle.Secondary -> scheme.surfaceContainerLow
         MiruButtonStyle.Destructive -> scheme.error
         MiruButtonStyle.Text -> Color.Transparent
     }
     val ink = when (style) {
-        MiruButtonStyle.Primary -> scheme.onPrimary
+        MiruButtonStyle.Primary -> extra.onAccent
         MiruButtonStyle.InversePrimary -> scheme.background
         MiruButtonStyle.Secondary -> scheme.onSurface
         MiruButtonStyle.Destructive -> scheme.onError

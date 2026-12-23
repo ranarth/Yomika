@@ -51,14 +51,14 @@ fun MiruTabPill(
     val zone = accent.photoTop
     val scheme = MaterialTheme.colorScheme
     val ink = if (selected) {
-        if (onImage) accent.onAccent else scheme.onPrimary
+        accent.onAccent
     } else if (onImage) {
         zone.pillInk
     } else {
         scheme.onSurface
     }
     val background = if (selected) {
-        if (onImage) accent.accent else scheme.primary
+        accent.accent
     } else {
         scheme.surfaceContainerLow
     }
@@ -75,7 +75,7 @@ fun MiruTabPill(
         Box(
             modifier = Modifier
                 .heightIn(min = MiruSize.ControlCompactLarge)
-                .clip(RoundedCornerShape(MiruRadius.Control))
+                .clip(RoundedCornerShape(50))
                 .background(background)
                 .padding(horizontal = MiruSpace.M),
             contentAlignment = Alignment.Center,

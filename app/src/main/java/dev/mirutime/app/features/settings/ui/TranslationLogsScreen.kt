@@ -143,6 +143,11 @@ private fun sessionOutcome(parts: List<TranslationLogEntry>): String = when {
         it.outcome == TranslationLogOutcome.FAILED.name ||
             it.outcome == TranslationLogOutcome.TIMEOUT.name
     } -> TranslationLogOutcome.FAILED.name
+    parts.none {
+        it.outcome == TranslationLogOutcome.SUCCESS.name ||
+            it.outcome == TranslationLogOutcome.CACHE.name
+    } && parts.any { it.outcome == TranslationLogOutcome.CANCELLED.name } ->
+        TranslationLogOutcome.CANCELLED.name
     parts.all { it.outcome == TranslationLogOutcome.CACHE.name } ->
         TranslationLogOutcome.CACHE.name
     else -> TranslationLogOutcome.SUCCESS.name
@@ -252,7 +257,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                 }
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = extra.accent,
                     modifier = Modifier.clickable {
                         pausedSnapshot = if (pausedSnapshot == null) liveEntries else null
                     },
@@ -272,7 +277,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                                 Icons.Filled.PlayArrow
                             },
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
+                            tint = extra.onAccent,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
@@ -284,7 +289,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                                 },
                             ),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = extra.onAccent,
                         )
                     }
                 }
@@ -409,7 +414,7 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                             Icon(
                                 imageVector = Icons.Filled.AutoAwesome,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = extra.accent,
                                 modifier = Modifier.size(18.dp),
                             )
                             Text(
@@ -427,8 +432,8 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                         Button(
                             shape = RoundedCornerShape(50),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                containerColor = extra.accent,
+                                contentColor = extra.onAccent,
                             ),
                             onClick = {
                                 clipboard.setText(AnnotatedString(rawLogText(filtered)))
@@ -747,7 +752,7 @@ private fun LogFilterChip(
     Surface(
         shape = RoundedCornerShape(50),
         color = if (selected) {
-            MaterialTheme.colorScheme.primary
+            LocalMiruExtraColors.current.accent
         } else {
             miruCardSurface()
         },
@@ -768,7 +773,7 @@ private fun LogFilterChip(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
                 color = if (selected) {
-                    MaterialTheme.colorScheme.onPrimary
+                    LocalMiruExtraColors.current.onAccent
                 } else {
                     MaterialTheme.colorScheme.onSurface
                 },
