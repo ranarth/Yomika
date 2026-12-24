@@ -115,7 +115,7 @@ class DefaultReaderRepository(
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (failure: ChapterDownloadException) {
-            // feature-reader cannot import :mirutime-core: translate the typed
+            // feature-reader cannot import :yomika-lib: translate the typed
             // plugin failure into plain strings at this boundary.
             val report = buildPluginErrorReport(
                 error = failure.pluginError,

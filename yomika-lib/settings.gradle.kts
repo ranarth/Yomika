@@ -19,4 +19,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mirutime-core"
+rootProject.name = "yomika-lib"

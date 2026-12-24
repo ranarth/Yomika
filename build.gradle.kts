@@ -1,7 +1,7 @@
 // Top-level build file for the throwaway spike. No shared logic.
 // NOTE: AGP 9 ships built-in Kotlin support (kotl.in/gradle/agp-built-in-kotlin):
 // no org.jetbrains.kotlin.* plugin is applied in this project.
-// AGP 9.4 defaults to KGP 2.2.x, but mirutime-core (in-repo module) builds
+// AGP 9.4 defaults to KGP 2.2.x, but yomika-lib (in-repo module) builds
 // with Kotlin 2.4.20 (metadata 2.4.0) — bump the built-in compiler to match
 // (per AGP 9.0 release notes: buildscript classpath on kotlin-gradle-plugin).
 buildscript {

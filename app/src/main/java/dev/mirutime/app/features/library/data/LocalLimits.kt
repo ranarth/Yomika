@@ -5,7 +5,7 @@ package dev.mirutime.app.features.library.data
 // single import within a sane size rather than protecting the heap.
 internal object LocalLimits {
     private const val MB = 1024L * 1024L
-    const val FB2 = 64 * MB // must match MAX_FB2_FILE_BYTES in mirutime-core
+    const val FB2 = 64 * MB // must match MAX_FB2_FILE_BYTES in yomika-lib
     const val TXT = 128 * MB
     const val EPUB = 128 * MB
     const val CBZ = 512 * MB

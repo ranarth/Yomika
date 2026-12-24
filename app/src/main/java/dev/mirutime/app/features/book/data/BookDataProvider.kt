@@ -29,7 +29,7 @@ data class ChapterRefresh(
 
 // Book-shaped slice of the future data layer. The screen depends only on
 // this interface; the real one will resolve bookUrl
-// through mirutime-core and the DB tables.
+// through yomika-lib and the DB tables.
 interface BookDataProvider {
     suspend fun book(bookUrl: String): BookDetails?
 

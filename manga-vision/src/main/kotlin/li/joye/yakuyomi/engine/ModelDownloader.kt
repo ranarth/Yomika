@@ -42,7 +42,7 @@ object ModelDownloader {
 
     /** Default manifest (application repo, MangaModels/ folder; the reader may override). */
     const val DEFAULT_MANIFEST_URL =
-        "https://raw.githubusercontent.com/HnDK0/MiruTime/main/MangaModels/models.json"
+        "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/models.json"
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)

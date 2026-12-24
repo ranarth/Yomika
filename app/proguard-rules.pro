@@ -9,7 +9,7 @@
 # - javax.script.**  : LuaJ JSR-223 engine (absent on Android; unused).
 # - java.beans.**    : snakeyaml introspector (java.beans absent on Android).
 # Recommendation for core: ship these three -dontwarn lines in
-# mirutime-core/consumer-rules.pro. First-failure log: /tmp/spike/r8-first-failure.log
+# yomika-lib/consumer-rules.pro. First-failure log: /tmp/spike/r8-first-failure.log
 -dontwarn org.apache.bcel.**
 -dontwarn javax.script.**
 -dontwarn java.beans.**

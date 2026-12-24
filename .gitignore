@@ -6,7 +6,7 @@
 # Keystore written into the workspace by CI (secrets -> file)
 /app/storeFile.jks
 /build
-/mirutime-core/build
+/yomika-lib/build
 /translator/build
 .codegraph
 app/src/.DS_Store
@@ -19,7 +19,7 @@ local.properties
 docs/
 CHANGES*.md
 /testfile
-/mirutime-core/.gradle
+/yomika-lib/.gradle
 
 /translator/.gradle
 

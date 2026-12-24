@@ -40,7 +40,7 @@ class ArchitectureBoundaryTest {
                 forbidden = listOf("dev.mirutime.app.", "dev.mirutime.feature."),
             )
         }
-        listOf("mirutime-data", "translator", "mirutime-core").forEach { module ->
+        listOf("yomika-data", "translator", "yomika-lib").forEach { module ->
             assertNoImports(
                 module = module,
                 forbidden = listOf("dev.mirutime.app.", "dev.mirutime.feature."),

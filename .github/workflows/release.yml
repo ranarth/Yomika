@@ -68,13 +68,13 @@ jobs:
             :core-log:testDebugUnitTest :core-log:lintDebug \
             :feature-tts:testDebugUnitTest :feature-tts:lintDebug \
             :feature-reader:testDebugUnitTest :feature-reader:lintDebug \
-            :mirutime-core:jvmTest :mirutime-data:jvmTest :translator:jvmTest \
+            :yomika-lib:jvmTest :yomika-data:jvmTest :translator:jvmTest \
             :image-loader:testDebugUnitTest :image-loader:lintDebug \
             :app:testPlainDebugUnitTest :app:lintPlainDebug \
             :app:assemblePlainRelease \
-            :mirutime-core:publishToMavenLocal \
+            :yomika-lib:publishToMavenLocal \
             -PabiSplits=true \
-            -Pgroup=com.github.HnDK0.MiruTime \
+            -Pgroup=com.github.ranarth.Yomika \
             -Pversion="$CORE_VERSION" \
             -PlocalPropertiesFilePath="$GITHUB_WORKSPACE/custom.properties"
 
@@ -82,7 +82,7 @@ jobs:
           # -PabiSplits so it stays one universal file (the flag is variant-global).
           ./gradlew --no-daemon --build-cache --parallel \
             :app:assembleMangaRelease \
-            -Pgroup=com.github.HnDK0.MiruTime \
+            -Pgroup=com.github.ranarth.Yomika \
             -Pversion="$CORE_VERSION" \
             -PlocalPropertiesFilePath="$GITHUB_WORKSPACE/custom.properties"
 
@@ -110,16 +110,16 @@ jobs:
             echo "::warning::mangaRelease mapping.txt is missing; the experimental build's stack traces stay obfuscated"
           fi
 
-          core_repo="$HOME/.m2/repository/com/github/HnDK0/MiruTime"
-          core_jvm="$core_repo/mirutime-core-jvm/$CORE_VERSION/mirutime-core-jvm-$CORE_VERSION.jar"
-          core_android="$core_repo/mirutime-core-android/$CORE_VERSION/mirutime-core-android-$CORE_VERSION.aar"
+          core_repo="$HOME/.m2/repository/com/github/ranarth/Yomika"
+          core_jvm="$core_repo/yomika-lib-jvm/$CORE_VERSION/yomika-lib-jvm-$CORE_VERSION.jar"
+          core_android="$core_repo/yomika-lib-android/$CORE_VERSION/yomika-lib-android-$CORE_VERSION.aar"
           test -f "$core_jvm"
           test -f "$core_android"
-          cp "$core_jvm" "release-artifacts/mirutime-core-jvm-${CORE_VERSION}.jar"
-          cp "$core_android" "release-artifacts/mirutime-core-android-${CORE_VERSION}.aar"
+          cp "$core_jvm" "release-artifacts/yomika-lib-jvm-${CORE_VERSION}.jar"
+          cp "$core_android" "release-artifacts/yomika-lib-android-${CORE_VERSION}.aar"
           (cd "$HOME/.m2/repository" && \
-            zip -qr "$GITHUB_WORKSPACE/release-artifacts/mirutime-core-maven-${CORE_VERSION}.zip" \
-              "com/github/HnDK0/MiruTime")
+            zip -qr "$GITHUB_WORKSPACE/release-artifacts/yomika-lib-maven-${CORE_VERSION}.zip" \
+              "com/github/ranarth/Yomika")
           ls -lah release-artifacts
 
       - name: Verify APKs
@@ -233,8 +233,8 @@ jobs:
             echo "- \`Yomika-${TAG}-arm64-v8a.apk\` — для современных 64-битных устройств (большинство телефонов); это обычная загрузка."
             echo "- \`Yomika-${TAG}-universal.apk\` — для x86_64 (эмуляторы, Chromebooks, WSA) и 32-битных устройств; содержит все четыре ABI, поэтому больше по размеру."
             echo "- \`Yomika-${TAG}-experimental-manga-universal.apk\` — **экспериментальная** сборка с переводом манги на устройстве; все четыре ABI (быстрый путь NCNN на arm64, ONNX Runtime на остальных)."
-            echo "- \`mirutime-core-maven-${CORE_VERSION}.zip\` — Maven-репозиторий с core JVM JAR и Android AAR для plugin tester."
-            echo "- \`mirutime-core-jvm-${CORE_VERSION}.jar\`, \`mirutime-core-android-${CORE_VERSION}.aar\` — core без Maven-обёртки."
+            echo "- \`yomika-lib-maven-${CORE_VERSION}.zip\` — Maven-репозиторий с core JVM JAR и Android AAR для plugin tester."
+            echo "- \`yomika-lib-jvm-${CORE_VERSION}.jar\`, \`yomika-lib-android-${CORE_VERSION}.aar\` — core без Maven-обёртки."
             echo "- R8 mapping — для деобфускации стектрейсов."
             echo
             if [ -n "$PREV_TAG" ]; then
@@ -267,8 +267,8 @@ jobs:
             echo "- \`Yomika-${TAG}-arm64-v8a.apk\` — for modern 64-bit devices (most phones); this is the normal download."
             echo "- \`Yomika-${TAG}-universal.apk\` — for x86_64 targets (emulators, Chromebooks, WSA) and 32-bit-only devices; it contains all four ABIs, so it is larger."
             echo "- \`Yomika-${TAG}-experimental-manga-universal.apk\` — **experimental** build with on-device manga translation; all four ABIs (NCNN fast path on arm64, ONNX Runtime elsewhere)."
-            echo "- \`mirutime-core-maven-${CORE_VERSION}.zip\` — Maven repository with the core JVM JAR and Android AAR for the plugin tester."
-            echo "- \`mirutime-core-jvm-${CORE_VERSION}.jar\`, \`mirutime-core-android-${CORE_VERSION}.aar\` — raw core artifacts."
+            echo "- \`yomika-lib-maven-${CORE_VERSION}.zip\` — Maven repository with the core JVM JAR and Android AAR for the plugin tester."
+            echo "- \`yomika-lib-jvm-${CORE_VERSION}.jar\`, \`yomika-lib-android-${CORE_VERSION}.aar\` — raw core artifacts."
             echo "- R8 mapping — for deobfuscating crash stack traces."
             echo
             if [ -n "$PREV_TAG" ]; then

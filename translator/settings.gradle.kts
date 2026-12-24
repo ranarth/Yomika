@@ -22,4 +22,4 @@ dependencyResolutionManagement {
 rootProject.name = "translator"
 
 // Local standalone build: use the sibling core without a published version.
-includeBuild("../mirutime-core")
+includeBuild("../yomika-lib")

@@ -27,7 +27,7 @@ git clone https://github.com/ranarth/Yomika
 Run only the modules you touched; the full suite runs in CI.
 
 ```bash
-./gradlew :mirutime-core:jvmTest :mirutime-data:jvmTest :translator:jvmTest
+./gradlew :yomika-lib:jvmTest :yomika-data:jvmTest :translator:jvmTest
 ./gradlew :core-reader-model:test
 ./gradlew :ui-kit:testDebugUnitTest :feature-reader:testDebugUnitTest :feature-tts:testDebugUnitTest
 ./gradlew :<module>:lintDebug
@@ -45,8 +45,8 @@ A bug fix needs a regression test. Empty or fully skipped test runs do not count
 | `:feature-reader` | Reader UI, paging and reader state |
 | `:feature-tts` | Text-to-speech playback and overlay |
 | `:core-reader-model` | Pure reader document model |
-| `:mirutime-core` | Domain contracts, plugin runtime, storage contracts |
-| `:mirutime-data` | Persistence (Room KMP, settings, files) |
+| `:yomika-lib` | Domain contracts, plugin runtime, storage contracts |
+| `:yomika-data` | Persistence (Room KMP, settings, files) |
 | `:translator` | Translation providers and queue |
 | `:core-log` | `MiruLog` logging facade |
 | `:image-loader` | Image fetching and caching |
@@ -60,7 +60,7 @@ Module boundaries are enforced by `ArchitectureBoundaryTest` and dependency test
 - All user-facing strings live in `app/src/main/res/values/strings.xml` and `values-ru/strings.xml`.
 - Logs go through `MiruLog` only, with a stable `event=<name>`. Never log chapter bodies, queries, full URLs, cookies, tokens, keys or SAF paths.
 - New domain APIs are `suspend`; callbacks are for platform events only (TTS, progress).
-- New code should follow the existing patterns for chunked reads (`LIMIT`, keyset), prefs stores and error handling (`Outcome` in `:mirutime-core` and `:translator`).
+- New code should follow the existing patterns for chunked reads (`LIMIT`, keyset), prefs stores and error handling (`Outcome` in `:yomika-lib` and `:translator`).
 - Local UI layout stays `private` in its screen; a second use moves it to `:ui-kit`.
 
 ## Pull requests

@@ -387,7 +387,7 @@ private fun sameOrigin(from: String, to: String): Boolean {
 private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
 
 // Typed redirect overflow: the page that answered the last 3xx (or carried the
-// last JS hop) travels in an internal property — the published :mirutime-core
+// last JS hop) travels in an internal property — the published :yomika-lib
 // ABI must not expose a URL field. The message stays URL-free too:
 // NetworkBindings surfaces this as PluginError.Network.
 class RedirectLimitException(internal val url: String) :
