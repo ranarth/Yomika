@@ -1927,5 +1927,5 @@
     <string name="st_glossary_add">Aggiungi termine</string>
     <string name="st_glossary_empty">Ancora nessun termine. Aggiungi un titolo o un nome per non farlo tradurre.</string>
     <string name="st_glossary_count_fmt">%1$d termini</string>
-    <string name="st_glossary_keep">Lascia com&apos;è</string>
+    <string name="st_glossary_keep">Lascia invariato</string>
 </resources>

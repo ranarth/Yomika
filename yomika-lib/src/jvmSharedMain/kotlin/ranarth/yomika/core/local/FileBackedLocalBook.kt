@@ -82,6 +82,8 @@ class EpubFileReader(file: File, private val checkDrm: Boolean = false) : Closea
     private val rootPath: String
 
     val title: String
+    /** rendition:layout=pre-paginated: fixed-layout (comic/manga) EPUB. */
+    val isFixedLayout: Boolean
     val author: String?
     val description: String?
     val coverBytes: ByteArray?
@@ -119,6 +121,10 @@ class EpubFileReader(file: File, private val checkDrm: Boolean = false) : Closea
                 ?: throw IllegalStateException(".opf file spine section missing")
 
             title = metadata.selectFirstChildTag("dc:title")?.textContent ?: "Unknown Title"
+            isFixedLayout = metadata.selectChildTag("meta").any { meta ->
+                meta.attr("property") == "rendition:layout" &&
+                    meta.textContent.trim() == "pre-paginated"
+            }
             author = metadata.selectFirstChildTag("dc:creator")?.textContent
             description = metadata.selectFirstChildTag("dc:description")?.textContent
 
