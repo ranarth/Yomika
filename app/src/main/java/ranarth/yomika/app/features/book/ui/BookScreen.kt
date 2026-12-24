@@ -188,6 +188,9 @@ import ranarth.yomika.app.features.book.data.BookExportService
 import ranarth.yomika.app.features.book.data.BookCbzExporter
 import ranarth.yomika.app.features.finder.data.isLocalFileBook
 import ranarth.yomika.app.features.library.data.LocalBookProvider
+import ranarth.yomika.app.features.library.data.LocalBooksInstallId
+import ranarth.yomika.app.features.library.data.LocalMangaInstallId
+import ranarth.yomika.data.library.decodeLibraryBookKey
 import ranarth.yomika.app.features.book.data.epubDisplayTitle
 import ranarth.yomika.app.features.book.data.epubFileName
 import ranarth.yomika.app.features.book.data.languageTag
@@ -461,9 +464,7 @@ internal fun BookScreen(
     val mangaBook = book?.contentType == ContentType.Manga
     // Audio rides the video player but exposes no reader/download actions.
     val isAudioBook = book?.contentType == ContentType.Audio
-    val isLocalBook = remember(bookUrl) {
-        isLocalFileBook(bookUrl) || LocalBookProvider.isLocalBook(bookUrl)
-    }
+    val isLocalBook = remember(bookUrl) { isLocalBookIdentity(bookUrl) }
     // Bulk passes: the bar/plate shows a spinner and rejects a second tap
     // until the enqueue/translate call returns.
     var bulkBusy by remember { mutableStateOf<BulkAction?>(null) }
@@ -1745,6 +1746,7 @@ internal fun BookScreen(
                     onOpenSearch = { onOpenSearch(current.title) },
                     onCoverRetry = retryCover,
                     onOpenSource = { sourcePanelOpen = true },
+                    isLocalBook = isLocalBook,
                     onToggleLibrary = { requestMembership(!current.inLibrary) },
                     membershipPending = membershipPending,
                     // A catalogue entry has no shelf and no membership write:
@@ -1847,7 +1849,8 @@ internal fun BookScreen(
                     downloadPercent = downloadProgress,
                     onStopDownload = { stopDownloadsConfirm = true },
                     showSource = current.sourceUrl.isNotBlank(),
-                    sourceEnabled = !current.bookUrl.startsWith("local") && !current.bookUrl.startsWith("miru-book:"),
+                    sourceEnabled = !isLocalBook &&
+                        !isLocalBookIdentity(current.bookUrl, current.installId),
                     // ToolsSection always paints Migrate, even when disabled: text books show
                     // translator/export/glossary + migrate, manga adds the translator in the manga
                     // build (export + migrate otherwise), video shows source + migrate.
@@ -1911,8 +1914,7 @@ internal fun BookScreen(
                         cbzEnabled = cbzExporter != null && !exportBusy && !isLocalBook,
                         cbzBusy = cbzExporting,
                         cbzProgress = cbzProgressLabel,
-                        migrateEnabled = migration != null && current.inLibrary &&
-                            !current.bookUrl.startsWith("local"),
+                        migrateEnabled = migration != null && current.inLibrary && !isLocalBook,
                         glossaryCount = AppSettings.bookGlossary[current.bookUrl].orEmpty().size,
                         onTranslator = { translatorSheetOpen = true },
                         onGlossary = { glossarySheetOpen = true },
@@ -2837,6 +2839,8 @@ private fun AnnounceCard(
     onOpenSearch: () -> Unit,
     onCoverRetry: suspend () -> String?,
     onOpenSource: () -> Unit,
+    // Local books have no source site: the pill stays a plain label.
+    isLocalBook: Boolean = false,
     onToggleLibrary: () -> Unit,
     membershipPending: Boolean,
     // An OPDS entry is not a library row yet: no shelf, no membership toggle,
@@ -2896,7 +2900,14 @@ private fun AnnounceCard(
                         } else {
                             "${book.source} · $pluginLabel"
                         },
-                        onClick = if (book.bookUrl.startsWith("miru-book:") || book.bookUrl.startsWith("local")) null else if (catalogEntry) onOpenCatalog else onOpenSource,
+                        onClick = when {
+                            catalogEntry -> onOpenCatalog.takeIf { book.originCatalogUrl != null }
+                            // Imported local manga/LN stay label-only even if
+                            // the route identity alone does not say so.
+                            isLocalBook || isLocalBookIdentity(book.bookUrl, book.installId) -> null
+                            book.sourceUrl.isBlank() && book.authUrl == null -> null
+                            else -> onOpenSource
+                        },
                         contentAlignment = Alignment.CenterStart,
                         modifier = Modifier.weight(1f, fill = false),
                     )
@@ -3114,6 +3125,21 @@ private fun AnnounceCard(
         }
 
     }
+}
+
+// A library row's route identity is the opaque `miru-book:v1:…` key for
+// plugin and local books alike, so locality must be read from the decoded
+// installId/URL — never from the key prefix, which would disable the
+// source pill and Site/Login for every plugin book in the library.
+internal fun isLocalBookIdentity(bookUrl: String, installId: String? = null): Boolean {
+    val identity = decodeLibraryBookKey(bookUrl)
+    val realUrl = identity?.url ?: bookUrl
+    val realInstallId = installId ?: identity?.installId
+    return realInstallId == "local" ||
+        realInstallId == LocalBooksInstallId ||
+        realInstallId == LocalMangaInstallId ||
+        isLocalFileBook(realUrl) ||
+        LocalBookProvider.isLocalBook(realUrl)
 }
 
 internal fun shelfLabel(shelfId: String, shelves: List<Shelf>): String =

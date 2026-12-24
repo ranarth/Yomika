@@ -69,12 +69,16 @@ fun MiruSourceChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Icon(
-                imageVector = Icons.Outlined.OpenInNew,
-                contentDescription = null,
-                tint = extra.accent.copy(alpha = 0.8f),
-                modifier = Modifier.size(MiruSize.IconSmall),
-            )
+            // The outbound glyph promises a tap; a label-only chip (local
+            // books) must not wear it.
+            if (onClick != null) {
+                Icon(
+                    imageVector = Icons.Outlined.OpenInNew,
+                    contentDescription = null,
+                    tint = extra.accent.copy(alpha = 0.8f),
+                    modifier = Modifier.size(MiruSize.IconSmall),
+                )
+            }
         }
     }
 }
