@@ -15,48 +15,48 @@
       "role": "ocr",
       "name": "manga_rec.onnx",
       "url": "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/manga_rec.onnx",
-      "size": 21334702,
-      "sha256": "fa273cd95a8b1467b6c18fec1b7e454d6729a6aac2a7f9b3d87d76d8219f0af8",
+      "size": 84468836,
+      "sha256": "26fa4f47060f58e25962b9af6beaee05c8182b90e026c4ecc6db165d9dfdc38a",
       "license": "Apache-2.0"
     },
     {
       "role": "ocr",
       "name": "ppocrv6_dict.txt",
       "url": "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/ppocrv6_dict.txt",
-      "size": 76327,
-      "sha256": "4f0f8971ecb95e3a4d278985d6eaac154413e81fda0b4c941db17389580e9e9b",
+      "size": 74012,
+      "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
       "license": "Apache-2.0"
     },
     {
       "role": "ocr-en",
       "name": "en_rec.onnx",
       "url": "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/en_rec.onnx",
-      "size": 7830888,
-      "sha256": "4e16deb22c4da6468bdca539b2cd3c8687825538b67109177c47d359ab994cd7",
+      "size": 21159378,
+      "sha256": "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634",
       "license": "Apache-2.0"
     },
     {
       "role": "ocr-en",
       "name": "en_dict.txt",
       "url": "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/en_dict.txt",
-      "size": 1416,
-      "sha256": "e025a66d31f327ba0c232e03f407ae8d105e1e709e7ccb3f408aa778c24e70d6",
+      "size": 74945,
+      "sha256": "c8cb17c640b38f6bb4400d364e62e4d6c54f5587ef26802a9c2eac0984271a7f",
       "license": "Apache-2.0"
     },
     {
       "role": "ocr-ko",
       "name": "ko_rec.onnx",
       "url": "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/ko_rec.onnx",
-      "size": 13401252,
-      "sha256": "322f140154c820fcb83c3d24cfe42c9ec70dd1a1834163306a7338136e4f1eaa",
+      "size": 13418787,
+      "sha256": "92f0b7785e64fc9090106a241cf4c1eb97472824558272751b88a2a4476d3a08",
       "license": "Apache-2.0"
     },
     {
       "role": "ocr-ko",
       "name": "ko_keys.txt",
       "url": "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/ko_keys.txt",
-      "size": 47451,
-      "sha256": "a88071c68c01707489baa79ebe0405b7beb5cca229f4fc94cc3ef992328802d7",
+      "size": 47514,
+      "sha256": "d7e77c961182f7d6fe0c40180db296187348c85ac576450d8863e6c8f61c57fa",
       "license": "Apache-2.0"
     },
     {
