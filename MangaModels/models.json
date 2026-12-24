@@ -15,16 +15,16 @@
       "role": "ocr",
       "name": "manga_rec.onnx",
       "url": "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/manga_rec.onnx",
-      "size": 21334702,
-      "sha256": "fa273cd95a8b1467b6c18fec1b7e454d6729a6aac2a7f9b3d87d76d8219f0af8",
+      "size": 84468836,
+      "sha256": "26fa4f47060f58e25962b9af6beaee05c8182b90e026c4ecc6db165d9dfdc38a",
       "license": "Apache-2.0"
     },
     {
       "role": "ocr",
       "name": "ppocrv6_dict.txt",
       "url": "https://raw.githubusercontent.com/ranarth/Yomika/main/MangaModels/ppocrv6_dict.txt",
-      "size": 76327,
-      "sha256": "4f0f8971ecb95e3a4d278985d6eaac154413e81fda0b4c941db17389580e9e9b",
+      "size": 74012,
+      "sha256": "d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b",
       "license": "Apache-2.0"
     },
     {
