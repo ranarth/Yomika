@@ -2823,7 +2823,7 @@ private fun AnnounceCard(
                         } else {
                             "${book.source} · $pluginLabel"
                         },
-                        onClick = if (catalogEntry) onOpenCatalog else onOpenSource,
+                        onClick = if (book.bookUrl.startsWith("miru-book:") || book.bookUrl.startsWith("local")) null else if (catalogEntry) onOpenCatalog else onOpenSource,
                         contentAlignment = Alignment.TopStart,
                         modifier = Modifier.weight(1f, fill = false),
                     )
