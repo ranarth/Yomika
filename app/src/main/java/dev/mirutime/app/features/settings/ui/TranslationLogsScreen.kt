@@ -130,7 +130,7 @@ private fun groupLogSessions(entries: List<TranslationLogEntry>): List<List<Tran
             entry.timestampMs <= prevEnd + SESSION_GAP_MS
         if (joins) current.add(entry) else sessions.add(mutableListOf(entry))
     }
-    return sessions.reversed()
+    return sessions
 }
 
 private const val SESSION_GAP_MS = 5_000L
