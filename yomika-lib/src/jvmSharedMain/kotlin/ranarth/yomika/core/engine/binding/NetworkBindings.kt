@@ -7,6 +7,7 @@ import ranarth.yomika.core.host.WebviewClickSelector
 import ranarth.yomika.core.host.WebviewFetcher
 import ranarth.yomika.core.host.WebviewCaptureOptions
 import ranarth.yomika.core.host.WebviewCaptureResult
+import ranarth.yomika.core.host.WebviewJsOptions
 import ranarth.yomika.core.host.CapturedMedia
 import ranarth.yomika.core.host.CapturedRequest
 import ranarth.yomika.core.network.PluginHttpClient
@@ -148,6 +149,7 @@ class NetworkBindings(
         webviewFetcher?.let {
             session.globals.set("webview_fetch", webviewFetch)
             session.globals.set("webview_capture", webviewCapture)
+            session.globals.set("webview_eval", webviewEval)
         }
     }
 
@@ -314,6 +316,82 @@ class NetworkBindings(
             }
             return result?.let(::captureTable) ?: LuaValue.NIL
         }
+    }
+
+    // webview_eval(url, script, { waitFor, settle, headers, timeout })
+    //   -> { success=true, value=<decoded JSON> }
+    //    | { success=false, error="<prefix>: <detail>" }
+    // `script` is an async function BODY: it may `await` and must `return`
+    // a JSON-serializable value. This is the one lane where plugin JS runs
+    // in the page (dynamic-key extraction); the host enforces https/SSRF,
+    // launch limits, size caps and the timeout, and destroys the WebView.
+    // Absent entirely without a host WebView (feature-detect like
+    // webview_fetch); a present-but-unsupported host reports
+    // error="unavailable" instead of hanging.
+    private val webviewEval = object : ThreeArgFunction() {
+        override fun call(url: LuaValue, scriptArg: LuaValue, opts: LuaValue): LuaValue {
+            val fetcher = webviewFetcher ?: return LuaValue.NIL
+            val target = url.checkjstring()
+            val script = scriptArg.checkjstring()
+            if (script.isBlank() || script.length > WebviewJsOptions.MAX_SCRIPT_CHARS) {
+                return evalErrorTable("bad-script: empty or over ${WebviewJsOptions.MAX_SCRIPT_CHARS} chars")
+            }
+            val options = opts.takeIf { it.istable() }?.checktable()
+            fun str(key: String): String? =
+                options?.get(key)?.takeIf { it.isstring() }?.tojstring()
+            val waitFor = str("waitFor")?.let {
+                WebviewClickSelector.extract(it) ?: return evalErrorTable("bad-selector: waitFor")
+            }
+            val settle = options?.get("settle")?.optlong(0L)?.coerceIn(0L, MAX_SETTLE_MS) ?: 0L
+            val timeout = options?.get("timeout")?.optlong(defaultTimeoutMs)
+                ?.coerceIn(MIN_CAPTURE_TIMEOUT_MS, defaultTimeoutMs)
+                ?: defaultTimeoutMs
+            val result = try {
+                runBlocking {
+                    withTimeout(defaultTimeoutMs) {
+                        fetcher.evaluate(
+                            target,
+                            script,
+                            WebviewJsOptions(
+                                waitForSelector = waitFor,
+                                settleMs = settle,
+                                headers = parseHeaders(options),
+                            ),
+                            timeout,
+                        )
+                    }
+                }
+            } catch (e: TimeoutCancellationException) {
+                return evalErrorTable("timeout")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                return evalErrorTable("host-error: ${e::class.simpleName}")
+            }
+            if (!result.success) return evalErrorTable(result.error ?: "host-error")
+            val valueJson = result.valueJson ?: "null"
+            if (valueJson.length > WebviewJsOptions.MAX_RESULT_CHARS) {
+                return evalErrorTable("result-too-large")
+            }
+            val value = try {
+                with(JsonBindings) {
+                    kotlinx.serialization.json.Json.parseToJsonElement(valueJson).toLuaValue()
+                }
+            } catch (_: Exception) {
+                return evalErrorTable("bad-result: host returned non-JSON")
+            }
+            val table = LuaTable()
+            table.set("success", LuaValue.TRUE)
+            table.set("value", value)
+            return table
+        }
+    }
+
+    private fun evalErrorTable(error: String): LuaValue {
+        val table = LuaTable()
+        table.set("success", LuaValue.FALSE)
+        table.set("error", error)
+        return table
     }
 
     private fun captureTable(result: WebviewCaptureResult): LuaValue {

@@ -49,7 +49,7 @@ object JsonBindings {
         return value > MAX_EXACT_DOUBLE || value < -MAX_EXACT_DOUBLE
     }
 
-    private fun JsonElement.toLuaValue(): LuaValue = when (this) {
+    internal fun JsonElement.toLuaValue(): LuaValue = when (this) {
         is JsonNull -> LuaValue.NIL
         is JsonPrimitive -> when {
             isString -> LuaValue.valueOf(content)

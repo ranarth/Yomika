@@ -28,6 +28,8 @@ import ranarth.yomika.core.host.CaptureStep
 import ranarth.yomika.core.host.CapturedRequest
 import ranarth.yomika.core.host.WebviewCaptureOptions
 import ranarth.yomika.core.host.WebviewCaptureResult
+import ranarth.yomika.core.host.WebviewJsOptions
+import ranarth.yomika.core.host.WebviewJsResult
 import ranarth.yomika.core.media.MediaSniffer
 import ranarth.yomika.core.network.PluginUserAgentRegistry
 import ranarth.yomika.core.network.cf.CfChallengeRequiredException
@@ -382,6 +384,9 @@ internal class AndroidWebviewFetcher(
         private val clickSelector: String?,
         private val expect: String?,
         private val captureOptions: WebviewCaptureOptions? = null,
+        // webview_eval lane: DOM storage on (key extraction may read it),
+        // popups stay off, no request recording.
+        private val jsOptions: WebviewJsOptions? = null,
     ) {
         private val web = WebView(context)
         private var pageFinished = false
@@ -532,7 +537,7 @@ internal class AndroidWebviewFetcher(
                 // Turnstile needs JS, not DOM storage: keep the shared profile
                 // free of localStorage/sessionStorage/WebSQL. A capture page
                 // (probe/localStorage reporting) opts in explicitly.
-                domStorageEnabled = captureOptions != null
+                domStorageEnabled = captureOptions != null || jsOptions != null
                 databaseEnabled = false
                 // Fetch lane never opens windows. The capture lane follows
                 // popup players (see chrome.onCreateWindow); the budget caps
@@ -607,7 +612,7 @@ internal class AndroidWebviewFetcher(
             // Initial document only (WebView limitation); Cache-Control stays
             // ours. Values are validated-ish: WebView rejects illegal names by
             // ignoring the map, so blank pairs are dropped here.
-            captureOptions?.headers?.forEach { (name, value) ->
+            (captureOptions?.headers ?: jsOptions?.headers)?.forEach { (name, value) ->
                 // Plugin text: an illegal name/value makes WebView drop the
                 // whole header map (or throw), so keep only HTTP-safe pairs.
                 if (HEADER_NAME.matches(name) && value.isNotBlank()) {
@@ -775,6 +780,59 @@ internal class AndroidWebviewFetcher(
             )
         }
 
+        // webview_eval: load, optional waitFor/settle, inject the wrapper,
+        // poll for the parked result until the deadline. The page may
+        // navigate during eval (result store lost) — that reads as timeout.
+        suspend fun runEvaluate(script: String, timeoutMs: Long): WebviewJsResult {
+            val options = jsOptions ?: return WebviewJsResult.failure("unavailable")
+            val deadline = SystemClock.uptimeMillis() + timeoutMs
+            val reserveMs = options.settleMs + DOM_READ_RESERVE_MS
+            val documentDeadline = if (timeoutMs > reserveMs + MIN_DOCUMENT_WAIT_MS) {
+                deadline - reserveMs
+            } else {
+                deadline
+            }
+            awaitDocument(documentDeadline)
+            if (blocked) return WebviewJsResult.failure("blocked")
+            if (challenged) return WebviewJsResult.failure("blocked: cloudflare")
+            options.waitForSelector?.let {
+                awaitSelector(it, boundedDeadline(deadline, SELECTOR_WAIT_MS))
+            }
+            settleWithin(options.settleMs, deadline)
+            if (blocked) return WebviewJsResult.failure("blocked")
+            if (challenged) return WebviewJsResult.failure("blocked: cloudflare")
+            val token = "t" + SystemClock.uptimeMillis().toString(36) +
+                (0..999999).random().toString(36)
+            evaluate(WebviewScripts.evalWrapper(token, script))
+                ?: return WebviewJsResult.failure("host-error: inject failed")
+            try {
+                while (true) {
+                    if (blocked) return WebviewJsResult.failure("blocked")
+                    if (challenged) return WebviewJsResult.failure("blocked: cloudflare")
+                    val raw = evaluate(WebviewScripts.evalPoll(token))
+                    if (raw != null && raw != "null") {
+                        val obj = runCatching { JSONObject(raw) }.getOrNull()
+                        if (obj != null && obj.optBoolean("done")) {
+                            return if (obj.optBoolean("ok")) {
+                                WebviewJsResult.ok(obj.optString("value", "null"))
+                            } else {
+                                WebviewJsResult.failure(
+                                    obj.optString("error").ifBlank { "js-error" },
+                                )
+                            }
+                        }
+                    }
+                    if (SystemClock.uptimeMillis() >= deadline) {
+                        return WebviewJsResult.failure("timeout")
+                    }
+                    delay(EVAL_POLL_MS)
+                }
+            } finally {
+                // Best effort: the WebView is destroyed right after anyway.
+                runCatching { evaluate(WebviewScripts.evalCleanup(token)) }
+            }
+        }
+
         private suspend fun awaitSelector(selector: String, deadline: Long) {
             val script = WebviewScripts.selectorPresent(selector)
             while (SystemClock.uptimeMillis() < deadline && !blocked && !challenged) {
@@ -850,6 +908,7 @@ internal class AndroidWebviewFetcher(
         const val CLICK_NAVIGATION_MS = 8_000L
         const val MULTI_CLICK_NAVIGATION_MS = 1_500L
         const val EVAL_TIMEOUT_MS = 2_000L
+        const val EVAL_POLL_MS = 250L
         // PluginHttpClient.maxResponseBytes parity: over the cap the document
         // is not handed to the plugin at all.
         const val MAX_HTML_CHARS = 25 * 1024 * 1024

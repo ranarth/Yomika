@@ -5,10 +5,12 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * Scripts shared by every WebView host (Android app, JVM plugin tester).
  *
- * Plugins never send JS: only a validated CSS selector is interpolated, as a
- * JSON string literal. Keeping the page-side code in one place prevents the
- * tester and the app from drifting (the probe drives what `webview_capture`
- * reports).
+ * For fetch/capture, plugins never send JS: only a validated CSS selector
+ * is interpolated, as a JSON string literal. The `webview_eval` wrapper
+ * below is the deliberate exception — it embeds the plugin's script as an
+ * async function body. Keeping the page-side code in one place prevents
+ * the tester and the app from drifting (the probe drives what
+ * `webview_capture` reports).
  */
 object WebviewScripts {
 
@@ -112,6 +114,51 @@ object WebviewScripts {
           setTimeout(scan, 1500);
         })();
     """.trimIndent()
+
+    /**
+     * `webview_eval` wrapper. evaluateJavascript cannot return a Promise's
+     * value, so the awaited result is parked on window under a host-chosen
+     * [token] and the host polls [evalPoll]. The plugin [script] runs as an
+     * async function body (`await` + `return`); its value must be
+     * JSON-serializable. Errors are captured, never thrown into the page.
+     * [token] is host-generated ([A-Za-z0-9]+), never plugin text.
+     */
+    fun evalWrapper(token: String, script: String): String {
+        require(token.isNotEmpty() && token.all { it.isLetterOrDigit() }) { "bad eval token" }
+        return """
+            (function(){
+              var store = window.__yomikaEval || (window.__yomikaEval = {});
+              store["$token"] = {done:false};
+              (async function(){
+                try {
+                  var value = await (async function(){
+            $script
+                  })();
+                  var json;
+                  try { json = JSON.stringify(value === undefined ? null : value); }
+                  catch (e) { store["$token"] = {done:true, ok:false, error:"not-serializable: " + String(e && e.message || e)}; return; }
+                  if (json === undefined) json = "null";
+                  store["$token"] = {done:true, ok:true, value:json};
+                } catch (e) {
+                  store["$token"] = {done:true, ok:false, error:"js-error: " + String(e && e.name ? e.name + ": " + (e.message || "") : e)};
+                }
+              })();
+              return "started";
+            })()
+        """.trimIndent()
+    }
+
+    /** Poll one eval token: JSON string, or "null" while still running. */
+    fun evalPoll(token: String): String {
+        require(token.isNotEmpty() && token.all { it.isLetterOrDigit() }) { "bad eval token" }
+        return "JSON.stringify((window.__yomikaEval||{})["$token"]||null)"
+    }
+
+    /** Drop a finished eval result so a long-lived page does not retain it. */
+    fun evalCleanup(token: String): String {
+        require(token.isNotEmpty() && token.all { it.isLetterOrDigit() }) { "bad eval token" }
+        return "(function(){try{delete (window.__yomikaEval||{})["$token"];}catch(e){}return true;})()"
+    }
 
     private fun quote(value: String): String = JsonPrimitive(value).toString()
 }

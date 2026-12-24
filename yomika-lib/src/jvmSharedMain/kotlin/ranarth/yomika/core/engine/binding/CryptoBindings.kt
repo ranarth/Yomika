@@ -293,16 +293,26 @@ object CryptoBindings {
                 LuaValue.valueOf(Json.encodeToString(JsonElement.serializer(), arg.toJson(arrayListOf())))
         })
 
-        // zlib by default, optional "gzip" mode (NoveLA ethalon); corrupt or
-        // truncated data → nil (caller does `or original`).
+        // zlib by default; optional "gzip" (NoveLA ethalon) and "deflate"
+        // (raw DEFLATE, RFC 1951: no zlib header/Adler-32, no gzip wrapper)
+        // modes. "raw" is an alias for "deflate". Corrupt or truncated data
+        // → nil (caller does `or original`); empty input → nil for every
+        // mode (an empty stream is not a valid compressed payload).
         globals.set("inflate", object : TwoArgFunction() {
             override fun call(data: LuaValue, mode: LuaValue): LuaValue {
                 val s = data.checkstring()
                 val m = if (mode.isnil()) "zlib" else mode.checkjstring()
-                if (m != "zlib" && m != "gzip") return LuaValue.NIL
+                if (m != "zlib" && m != "gzip" && m != "deflate" && m != "raw") return LuaValue.NIL
                 val input = s.bytes()
+                if (input.isEmpty()) return LuaValue.NIL
                 return try {
-                    LuaValue.valueOf(if (m == "gzip") inflateGzip(input) else inflateZlib(input))
+                    LuaValue.valueOf(
+                        when (m) {
+                            "gzip" -> inflateGzip(input)
+                            "deflate", "raw" -> inflateRawDeflate(input)
+                            else -> inflateZlib(input)
+                        },
+                    )
                 } catch (e: Exception) {
                     LuaValue.NIL
                 }
@@ -416,8 +426,14 @@ object CryptoBindings {
         return out
     }
 
-    private fun inflateZlib(input: ByteArray): ByteArray {
-        val inf = Inflater()
+    private fun inflateZlib(input: ByteArray): ByteArray = inflateWith(input, nowrap = false)
+
+    // Raw DEFLATE: Inflater(nowrap=true) skips the 2-byte zlib header and
+    // the trailing Adler-32. Available since API 1, so no new dependency.
+    private fun inflateRawDeflate(input: ByteArray): ByteArray = inflateWith(input, nowrap = true)
+
+    private fun inflateWith(input: ByteArray, nowrap: Boolean): ByteArray {
+        val inf = Inflater(nowrap)
         try {
             inf.setInput(input)
             val out = ByteArrayOutputStream()

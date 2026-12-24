@@ -10,7 +10,8 @@ package ranarth.yomika.core.host
 //
 // `click` is a CSS selector (plain or the plugin's jQuery form, already
 // extracted/validated by WebviewClickSelector), never plugin JS: the host
-// builds and runs the click script itself.
+// builds and runs the click script itself. The one deliberate exception
+// is evaluate() (`webview_eval`), whose whole purpose is plugin JS.
 interface WebviewFetcher {
     suspend fun fetch(
         url: String,
@@ -29,4 +30,21 @@ interface WebviewFetcher {
         options: WebviewCaptureOptions,
         timeoutMs: Long,
     ): WebviewCaptureResult? = null
+
+    /**
+     * Run [script] in a hidden page at [url] and return its awaited result.
+     *
+     * [script] is an async function BODY: it may use `await` and must
+     * `return` a JSON-serializable value (undefined becomes null). The
+     * host wraps it, polls for completion within [timeoutMs] and always
+     * destroys the WebView. Default: unavailable, so hosts that only wired
+     * fetch/capture keep working and plugins get a classifiable error
+     * instead of a hang.
+     */
+    suspend fun evaluate(
+        url: String,
+        script: String,
+        options: WebviewJsOptions,
+        timeoutMs: Long,
+    ): WebviewJsResult = WebviewJsResult.failure("unavailable")
 }

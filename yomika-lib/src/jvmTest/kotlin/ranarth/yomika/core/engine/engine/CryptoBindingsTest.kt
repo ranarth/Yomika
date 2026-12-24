@@ -608,6 +608,96 @@ class CryptoBindingsTest {
         assertEquals(LuaData.LuaStr("nil"), r.data)
     }
 
+    @Test
+    fun `inflate deflate raw fixture returns original string`() {
+        // Raw DEFLATE (RFC 1951): the zlib fixture without its 2-byte
+        // header and 4-byte Adler-32 trailer.
+        val rawFox = "0bc94855282ccd4cce56482aca2fcf5348cbaf50c82acd2d2856c82f4b2d5228014ae72456552aa4e4a70300"
+        for (mode in listOf("deflate", "raw")) {
+            val r = eval(
+                """
+                function main()
+                  local bytes = ${luaChar(rawFox.hexToBytes())}
+                  return inflate(bytes, "$mode")
+                end
+                """.trimIndent()
+            )
+            check(r.error == null) { r.error!!.toString() }
+            assertEquals("The quick brown fox jumps over the lazy dog", (r.data as LuaData.LuaStr).value)
+        }
+    }
+
+    @Test
+    fun `inflate gzip fixture still returns original string`() {
+        val gzipFox = "1f8b08000000000002030bc94855282ccd4cce56482aca2fcf5348cbaf50c82acd2d2856c82f4b2d5228014ae72456552aa4e4a7030039a34f412b000000"
+        val r = eval(
+            """
+            function main()
+              local bytes = ${luaChar(gzipFox.hexToBytes())}
+              return inflate(bytes, "gzip")
+            end
+            """.trimIndent()
+        )
+        check(r.error == null) { r.error!!.toString() }
+        assertEquals("The quick brown fox jumps over the lazy dog", (r.data as LuaData.LuaStr).value)
+    }
+
+    @Test
+    fun `inflate empty input returns nil for every mode`() {
+        val r = eval(
+            """
+            function main()
+              if inflate("") ~= nil then return "zlib" end
+              if inflate("", "gzip") ~= nil then return "gzip" end
+              if inflate("", "deflate") ~= nil then return "deflate" end
+              return "ok"
+            end
+            """.trimIndent()
+        )
+        assertLuaOk(r)
+    }
+
+    @Test
+    fun `inflate deflate invalid and truncated data returns nil`() {
+        val rawFox = "0bc94855282ccd4cce56482aca2fcf5348cbaf50c82acd2d2856c82f4b2d5228014ae72456552aa4e4a70300"
+        val truncated = rawFox.hexToBytes().copyOf(10)
+        val r = eval(
+            """
+            function main()
+              if inflate(string.char(255, 255, 255, 255), "deflate") ~= nil then return "garbage" end
+              if inflate(${luaChar(truncated)}, "deflate") ~= nil then return "truncated" end
+              -- A zlib stream is not raw DEFLATE and vice versa.
+              if inflate(${luaChar(rawFox.hexToBytes())}) ~= nil then return "raw-as-zlib" end
+              return "ok"
+            end
+            """.trimIndent()
+        )
+        assertLuaOk(r)
+    }
+
+    @Test
+    fun `inflate deflate large payload round trips`() {
+        val original = "yomika-deflate-".repeat(15_000).toByteArray(Charsets.UTF_8)
+        val deflater = java.util.zip.Deflater(java.util.zip.Deflater.DEFAULT_COMPRESSION, true)
+        deflater.setInput(original)
+        deflater.finish()
+        val compressed = ByteArray(original.size)
+        val n = deflater.deflate(compressed)
+        deflater.end()
+        val crc = java.util.zip.CRC32().apply { update(original) }.value
+        val r = eval(
+            """
+            function main()
+              local out = inflate(${luaChar(compressed.copyOf(n))}, "deflate")
+              if out == nil then return "nil" end
+              return #out .. ":" .. string.format("%.0f", crc32(out))
+            end
+            """.trimIndent()
+        )
+        check(r.error == null) { r.error!!.toString() }
+        assertEquals("${original.size}:$crc", (r.data as LuaData.LuaStr).value)
+    }
+
     // ── pbkdf2 ───────────────────────────────────────────────────────────────
 
     @Test
