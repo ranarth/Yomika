@@ -2824,7 +2824,7 @@ private fun AnnounceCard(
                             "${book.source} · $pluginLabel"
                         },
                         onClick = if (book.bookUrl.startsWith("miru-book:") || book.bookUrl.startsWith("local")) null else if (catalogEntry) onOpenCatalog else onOpenSource,
-                        contentAlignment = Alignment.TopStart,
+                        contentAlignment = Alignment.CenterStart,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     var menuExpanded by remember { mutableStateOf(false) }
