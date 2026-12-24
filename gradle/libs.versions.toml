@@ -49,6 +49,9 @@ ksp = "2.3.12"
 # needs the same media3.
 media3 = "1.11.1"
 okhttp = "5.5.1"
+# kotatsu-parsers (GPL-3.0) via JitPack; pinned to a built master commit.
+kotatsu-parsers = "4d1e521aef"
+desugar-jdk-libs = "2.1.5"
 
 [libraries]
 # App (Compose UI).
@@ -77,7 +80,7 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "android
 androidx-test-core-ktx = { module = "androidx.test:core-ktx", version.ref = "androidxTest" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestExtJunit" }
 
-# Library modules (yomika-lib / translator).
+# Library modules (mirutime-core / translator).
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
@@ -103,6 +106,8 @@ media3-exoplayer-dash = { module = "androidx.media3:media3-exoplayer-dash", vers
 media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 media3-datasource-okhttp = { module = "androidx.media3:media3-datasource-okhttp", version.ref = "media3" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+kotatsu-parsers = { module = "com.github.KotatsuApp:kotatsu-parsers", version.ref = "kotatsu-parsers" }
+desugar-jdk-libs-nio = { module = "com.android.tools:desugar_jdk_libs_nio", version.ref = "desugar-jdk-libs" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
