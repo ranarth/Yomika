@@ -30,7 +30,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 // === Ready-made backgrounds (GitHub) ===
-// The stock pictures live in the app's repository, folder `testBackgrounds`.
+// The stock pictures live in the app's repository, folder `backgrounds`.
 // They are NOT bundled in the APK: the settings picker shows the cached
 // listing immediately, fetches only when the user taps Refresh, and downloads
 // a picture only when its tile is tapped. Presets are applied IN PLACE from
@@ -47,9 +47,9 @@ import org.json.JSONObject
 // preset folder mirrors the listing and loses pictures that left it, so a
 // renamed or replaced file never lingers.
 object PresetBackgroundSource {
-    const val Repo = "HnDK0/MiruTime"
+    const val Repo = "ranarth/Yomika"
     const val Branch = "main"
-    const val Folder = "testBackgrounds"
+    const val Folder = "backgrounds"
     const val ApiList = "https://api.github.com/repos/$Repo/contents/$Folder?ref=$Branch"
     const val RawBase = "https://raw.githubusercontent.com/$Repo/$Branch/$Folder"
     const val TreePage = "https://github.com/$Repo/tree/$Branch/$Folder"
