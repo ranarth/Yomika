@@ -1,0 +1,19 @@
+name: Rename package
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: testing-new-features
+      - run: |
+          grep -rl 'dev\.mirutime' --include='*.kt' --include='*.kts' --include='*.xml' --include='*.properties' --include='*.aidl' --include='*.md' . | xargs sed -i 's/dev\.mirutime/ranarth.yomika/g'
+          find . -type d -path '*/dev/mirutime*' | sort -r | while read d; do nd=$(echo "$d" | sed 's|/dev/mirutime|/ranarth/yomika|'); mkdir -p "$(dirname "$nd")"; git mv "$d" "$nd" 2>/dev/null || mv "$d" "$nd"; done
+          git config user.name Ranarth
+          git config user.email ruliansyah321@gmail.com
+          git add -A
+          git commit -m "refactor: rename package dev.mirutime to ranarth.yomika"
+          git push
