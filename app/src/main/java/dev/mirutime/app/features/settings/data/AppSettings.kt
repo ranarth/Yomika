@@ -170,7 +170,7 @@ object AppSettings {
     // --- Translation ---
     // TRANSLATION_GLOBAL_MODE, GLOBAL_TRANSLATION_PREFERRED_SOURCE / _TARGET
     var translationGlobalMode by mutableStateOf(false)
-    var globalSource by mutableStateOf("en")
+    var globalSource by mutableStateOf("")
     var globalTarget by mutableStateOf("")
     // TRANSLATION_PROVIDER: one of the ProviderId entries (GOOGLE_PA,
     // GOOGLE_FREE, GEMINI, OPENAI, OPENAI_COMPATIBLE, ANTHROPIC, DEEPL,

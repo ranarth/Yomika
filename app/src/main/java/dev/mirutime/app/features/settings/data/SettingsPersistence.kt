@@ -59,7 +59,7 @@ data class PersistedSettings(
     val updateWifiOnly: Boolean = false,
     val updateWhileCharging: Boolean = true,
     val translationGlobalMode: Boolean = false,
-    val globalSource: String = "en",
+    val globalSource: String = "",
     val globalTarget: String = "",
     val provider: String = "GOOGLE_PA",
     val mangaTranslationMode: String = "chapter",
