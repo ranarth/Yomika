@@ -1,0 +1,1110 @@
+package ranarth.yomika.feature.reader.ui
+
+import android.graphics.Typeface
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.contextmenu.builder.item
+import androidx.compose.foundation.text.contextmenu.modifier.appendTextContextMenuComponents
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.selection.SelectionState
+import androidx.compose.foundation.text.selection.rememberSelectionState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ranarth.yomika.feature.reader.R
+import ranarth.yomika.app.features.reader.document.BlockId
+import ranarth.yomika.app.features.reader.document.BlockKind
+import ranarth.yomika.app.features.reader.document.DisplayGroup
+import ranarth.yomika.app.features.reader.document.ReaderBlock
+import ranarth.yomika.app.features.reader.document.ReaderDisplay
+import ranarth.yomika.app.features.reader.document.ReaderSplit
+import ranarth.yomika.app.features.reader.document.SentenceSpan
+import ranarth.yomika.app.features.reader.document.SentenceSplitter
+import ranarth.yomika.feature.reader.ReaderStyle
+import ranarth.yomika.feature.reader.paged.parallelPairs
+import ranarth.yomika.feature.tts.api.TtsHighlight
+import ranarth.yomika.uikit.MiruRadius
+import coil3.compose.AsyncImage
+import java.io.File
+import kotlin.math.min
+
+@Composable
+fun ReaderBlockView(
+    block: ReaderBlock,
+    style: ReaderStyle,
+    translated: String? = null,
+    parallel: Boolean = false,
+    translationFirst: Boolean = true,
+    ttsHighlight: TtsHighlight? = null,
+    selectionActions: SelectionActions? = null,
+    bleed: Dp = 0.dp,
+) {
+    val searchable = SelectionSearch.isSearchable(block.kind)
+    val selectionState = rememberSelectionState()
+    val selectionLabels = rememberSelectionMenuLabels()
+    val body: @Composable () -> Unit = {
+        when {
+            translated != null && searchable && parallel ->
+                ParallelTranslation(block, translated, style, translationFirst, ttsHighlight, bleed)
+            translated != null && searchable ->
+                TranslatedText(block.kind, translated, style, block, ttsHighlight, bleed)
+            else -> OriginalText(block, style, ttsHighlight, bleed)
+        }
+    }
+    // Long press selects everywhere; short taps are handled at the Initial
+    // pass, so they never reach selection as taps or double taps.
+    val content: @Composable () -> Unit = {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 2.dp),
+        ) { body() }
+    }
+    if (style.selectableText) {
+        val menuModifier = if (searchable && selectionActions != null) {
+            Modifier.selectionActionsMenu(selectionState, selectionLabels, selectionActions)
+        } else {
+            Modifier
+        }
+        SelectionContainer(state = selectionState, modifier = menuModifier) { content() }
+    } else {
+        content()
+    }
+}
+
+/** Reader actions appended to the system text selection menu. */
+@Immutable
+data class SelectionActions(
+    val onSearch: (String) -> Unit,
+    val onShare: (String) -> Unit,
+    /** Null when the screen has no term-replacement destination. */
+    val onReplace: ((String) -> Unit)? = null,
+    /** Null when no installed app handles PROCESS_TEXT. */
+    val onDictionary: ((String) -> Unit)? = null,
+)
+
+/** Menu labels are resolved in composition; the menu builder is not composable. */
+internal data class SelectionMenuLabels(
+    val search: String,
+    val replace: String,
+    val share: String,
+    val dictionary: String,
+)
+
+@Composable
+internal fun rememberSelectionMenuLabels(): SelectionMenuLabels {
+    val search = stringResource(R.string.rd_selection_search)
+    val replace = stringResource(R.string.rd_selection_replace)
+    val share = stringResource(R.string.rd_selection_share)
+    val dictionary = stringResource(R.string.rd_selection_dictionary)
+    return remember(search, replace, share, dictionary) {
+        SelectionMenuLabels(search, replace, share, dictionary)
+    }
+}
+
+private object SelectionSearchMenuKey
+private object SelectionReplaceMenuKey
+private object SelectionShareMenuKey
+private object SelectionDictionaryMenuKey
+
+/**
+ * Adds the reader's actions next to the system Copy/Select all items. An empty
+ * selection builds no custom item at all.
+ */
+internal fun Modifier.selectionActionsMenu(
+    state: SelectionState,
+    labels: SelectionMenuLabels,
+    actions: SelectionActions,
+): Modifier = appendTextContextMenuComponents {
+    if (SelectionSearch.normalize(state.selectedTexts).isEmpty()) {
+        return@appendTextContextMenuComponents
+    }
+    fun actionItem(key: Any, label: String, onPick: (String) -> Unit) {
+        item(key = key, label = label) {
+            val text = SelectionSearch.normalize(state.selectedTexts)
+            close()
+            state.clear()
+            if (text.isNotEmpty()) onPick(text)
+        }
+    }
+    actionItem(SelectionSearchMenuKey, labels.search, actions.onSearch)
+    actions.onReplace?.let { actionItem(SelectionReplaceMenuKey, labels.replace, it) }
+    actionItem(SelectionShareMenuKey, labels.share, actions.onShare)
+    actions.onDictionary?.let { actionItem(SelectionDictionaryMenuKey, labels.dictionary, it) }
+}
+
+@Composable
+private fun OriginalText(
+    block: ReaderBlock,
+    style: ReaderStyle,
+    highlight: TtsHighlight?,
+    bleed: Dp,
+) {
+    when (block.kind) {
+        BlockKind.Heading -> TtsHighlightedText(
+            raw = block.original,
+            block = block,
+            style = style,
+            highlight = highlight,
+            applyFirstLetterBold = false,
+            paragraphTint = cursorParagraphRange(highlight, block.id, block.original, isTranslated = false),
+            bleed = bleed,
+            textStyle = style.headingTextStyle(),
+        )
+        BlockKind.Divider -> Text("· · ·", style = style.toTextStyle())
+        BlockKind.Image -> {
+            val ref = block.imageRef
+            if (ref.isNullOrBlank()) {
+                Text(block.original.ifBlank { "Image" }, style = style.toTextStyle())
+            } else {
+                AsyncImage(
+                    model = ref,
+                    contentDescription = block.original.ifBlank { null },
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 120.dp, max = 520.dp)
+                        .clip(RoundedCornerShape(MiruRadius.Chip)),
+                )
+            }
+        }
+        BlockKind.Paragraph -> {
+            val spans = remember(block.sentences, block.original) { ReaderSplit.originalSpans(block) }
+            val cursorParagraph = cursorParagraphRange(
+                highlight,
+                block.id,
+                block.original,
+                isTranslated = false,
+            )
+            if (ReaderSplit.shouldSplit(block, style.splitSentences) && spans.isNotEmpty()) {
+                // Spans stay sentence-level; display groups keep quoted
+                // paragraphs and punctuation-only fragments together. A one-span
+                // group keeps the old per-sentence Text, so narration is unchanged.
+                val groups = remember(block.sentences, block.original, style.splitSentences) {
+                    ReaderDisplay.groupsForBlock(block, splitEnabled = true)
+                }
+                val activeGroup = activeGroupRange(groups, highlight, block.id, isTranslated = false)
+                Column(verticalArrangement = Arrangement.spacedBy(style.paragraphSpacingDp.dp)) {
+                    groups.forEach { group ->
+                        if (group.spans.size <= 1) {
+                            val span = group.spans.firstOrNull() ?: SentenceSpan(group.start, group.end)
+                            val rawStart = span.start.coerceIn(0, block.original.length)
+                            val rawEnd = span.end.coerceIn(rawStart, block.original.length)
+                            val sentence = block.original.substring(rawStart, rawEnd)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .then(
+                                        paragraphTintModifier(
+                                            paragraph = activeGroup,
+                                            start = rawStart,
+                                            end = rawEnd,
+                                            paragraphColorArgb = highlight?.paragraphColorArgb ?: 0L,
+                                            bleed = bleed,
+                                        ),
+                                    ),
+                            ) {
+                                TtsHighlightedText(
+                                    raw = sentence,
+                                    block = block,
+                                    style = style,
+                                    highlight = highlight,
+                                    applyFirstLetterBold = false,
+                                    baseOffset = rawStart,
+                                    textStyle = style.toTextStyle(),
+                                )
+                            }
+                        } else {
+                            val rawStart = group.start.coerceIn(0, block.original.length)
+                            val rawEnd = group.end.coerceIn(rawStart, block.original.length)
+                            GroupTtsText(
+                                raw = block.original.substring(rawStart, rawEnd),
+                                groupStart = rawStart,
+                                groupSpans = group.spans,
+                                block = block,
+                                style = style,
+                                highlight = highlight,
+                                isTranslated = false,
+                                bleed = bleed,
+                                textStyle = style.toTextStyle(),
+                            )
+                        }
+                    }
+                }
+            } else if (highlight != null) {
+                TtsHighlightedText(
+                    raw = block.original,
+                    block = block,
+                    style = style,
+                    highlight = highlight,
+                    paragraphTint = cursorParagraph,
+                    bleed = bleed,
+                    textStyle = style.toTextStyle(),
+                )
+            } else {
+                Text(
+                    text = style.paragraphText(block.original),
+                    style = style.toTextStyle(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TranslatedText(
+    kind: BlockKind,
+    text: String,
+    style: ReaderStyle,
+    block: ReaderBlock? = null,
+    highlight: TtsHighlight? = null,
+    bleed: Dp = 0.dp,
+) {
+    val textStyle = if (kind == BlockKind.Heading) style.headingTextStyle() else style.toTextStyle()
+    val cursorParagraph = block?.let { cursorParagraphRange(highlight, it.id, text, isTranslated = true) }
+    // Split paragraphs tint each sentence box; the tint spans the paragraph and
+    // the box top bleed closes the gap to the previous sentence.
+    if (block != null && ReaderSplit.shouldSplit(block, style.splitSentences)) {
+        val spans = remember(text) { SentenceSplitter.spans(text) }
+        val groups = remember(text, style.splitSentences) {
+            ReaderDisplay.groupsForText(text, spans, splitEnabled = true)
+        }
+        val activeGroup = activeGroupRange(groups, highlight, block.id, isTranslated = true)
+        Column(verticalArrangement = Arrangement.spacedBy(style.paragraphSpacingDp.dp)) {
+            groups.forEach { group ->
+                if (group.spans.size <= 1) {
+                    val span = group.spans.firstOrNull() ?: SentenceSpan(group.start, group.end)
+                    val sentence = text.substring(span.start, span.end)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                paragraphTintModifier(
+                                    paragraph = activeGroup,
+                                    start = span.start,
+                                    end = span.end,
+                                    paragraphColorArgb = highlight?.paragraphColorArgb ?: 0L,
+                                    bleed = bleed,
+                                ),
+                            ),
+                    ) {
+                        TtsHighlightedText(
+                            raw = sentence,
+                            block = block,
+                            style = style,
+                            highlight = highlight,
+                            applyFirstLetterBold = false,
+                            isTranslated = true,
+                            baseOffset = span.start,
+                            textStyle = textStyle,
+                        )
+                    }
+                } else {
+                    GroupTtsText(
+                        raw = text.substring(group.start, group.end),
+                        groupStart = group.start,
+                        groupSpans = group.spans,
+                        block = block,
+                        style = style,
+                        highlight = highlight,
+                        isTranslated = true,
+                        bleed = bleed,
+                        textStyle = textStyle,
+                    )
+                }
+            }
+        }
+    } else if (block != null) {
+        TtsHighlightedText(
+            raw = text,
+            block = block,
+            style = style,
+            highlight = highlight,
+            applyFirstLetterBold = false,
+            isTranslated = true,
+            paragraphTint = cursorParagraph,
+            bleed = bleed,
+            textStyle = textStyle,
+        )
+    } else {
+        Text(
+            text = style.paragraphText(text, applyFirstLetterBold = false),
+            style = textStyle,
+        )
+    }
+}
+
+/** One painted copy of a Feed parallel pair; start offsets point into the full strings. */
+internal data class FeedPairCopy(
+    val translated: String,
+    val translatedStart: Int,
+    val original: String,
+    val originalStart: Int,
+)
+
+/**
+ * Feed parallel plan. Split paragraphs use the very same sentence pairing as
+ * paged mode, so original and translated keep joint boundaries; every other
+ * block stays one whole-block pair. Both-blank pairs are dropped and blank
+ * sides are skipped when painting, matching paged mode.
+ */
+internal fun feedPairPlan(
+    block: ReaderBlock,
+    translated: String,
+    splitSentences: Boolean,
+): List<FeedPairCopy> =
+    ReaderDisplay.mergePunctuationPairs(block.original, parallelPairs(block, translated, splitSentences))
+        .mapNotNull { pair ->
+        val primary = translated.sliceSpan(pair.translated.start, pair.translated.end)
+        val secondary = block.original.sliceSpan(pair.original.start, pair.original.end)
+        if (primary.isBlank() && secondary.isBlank()) {
+            null
+        } else {
+            FeedPairCopy(primary, pair.translated.start, secondary, pair.original.start)
+        }
+    }
+
+private fun String.sliceSpan(start: Int, end: Int): String {
+    val from = start.coerceIn(0, length)
+    val to = end.coerceIn(from, length)
+    return substring(from, to)
+}
+
+/**
+ * Translation and original stacked vertically. The first language is the
+ * primary/large copy; the other is small/dimmed. Split paragraphs pair each
+ * translated sentence with its original sentence; every other block keeps the
+ * whole-block stack.
+ */
+@Composable
+private fun ParallelTranslation(
+    block: ReaderBlock,
+    translated: String,
+    style: ReaderStyle,
+    translationFirst: Boolean,
+    highlight: TtsHighlight? = null,
+    bleed: Dp = 0.dp,
+) {
+    val primaryStyle = if (block.kind == BlockKind.Heading) {
+        style.headingTextStyle()
+    } else {
+        style.toTextStyle()
+    }
+    val secondaryStyle = style.pagedSecondaryTextStyle(block.kind)
+    val translatedStyle = if (translationFirst) primaryStyle else secondaryStyle
+    val originalStyle = if (translationFirst) secondaryStyle else primaryStyle
+    // shortcut: mirrors paged PagedAltGap; share a token if it ever changes.
+    val copyGap = 6.dp
+    val pairMode = ReaderSplit.shouldSplit(block, style.splitSentences)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(0.dp),
+    ) {
+        if (pairMode) {
+            val pairPlan = remember(block.sentences, translated, style.splitSentences) {
+                feedPairPlan(block, translated, style.splitSentences)
+            }
+            // Pairs inside one display group flow together; only a group start
+            // gets the paragraph gap. Pair identity/highlight is unchanged.
+            val groupStarts = remember(block.sentences, block.original, style.splitSentences) {
+                ReaderDisplay.groupStarts(ReaderDisplay.groupsForBlock(block, splitEnabled = true))
+            }
+            // Tint only the display group that is being spoken, not the whole
+            // blank-line paragraph: a split group is its own visual paragraph.
+            val spokenTranslated = highlight?.translated == true
+            val spokenGroups = remember(
+                block.sentences,
+                block.original,
+                translated,
+                style.splitSentences,
+                spokenTranslated,
+            ) {
+                if (spokenTranslated) {
+                    ReaderDisplay.groupsForText(translated, SentenceSplitter.spans(translated), splitEnabled = true)
+                } else {
+                    ReaderDisplay.groupsForBlock(block, splitEnabled = true)
+                }
+            }
+            val pairParagraph = activeGroupRange(spokenGroups, highlight, block.id, spokenTranslated)
+            pairPlan.forEachIndexed { index, copy ->
+                val startsGroup = index == 0 || copy.originalStart in groupStarts
+                if (index > 0 && startsGroup) {
+                    Spacer(Modifier.height(style.paragraphSpacingDp.dp))
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(
+                            parallelPairHighlightModifier(
+                                copy,
+                                highlight,
+                                pairParagraph,
+                                bleed,
+                            ),
+                        ),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(copyGap)) {
+                        ParallelPairCopy(
+                            copy = copy,
+                            block = block,
+                            style = style,
+                            translatedStyle = translatedStyle,
+                            originalStyle = originalStyle,
+                            translationFirst = translationFirst,
+                            highlight = highlight,
+                            startsGroup = startsGroup,
+                        )
+                    }
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(copyGap)) {
+                val translatedBlock: @Composable () -> Unit = {
+                    SplitTtsText(
+                        text = translated,
+                        block = block,
+                        style = style,
+                        textStyle = translatedStyle,
+                        highlight = highlight,
+                        isTranslated = true,
+                        bleed = bleed,
+                    )
+                }
+                val originalBlock: @Composable () -> Unit = {
+                    SplitTtsText(
+                        text = block.original,
+                        block = block,
+                        style = style,
+                        textStyle = originalStyle,
+                        highlight = highlight,
+                        isTranslated = false,
+                        bleed = bleed,
+                    )
+                }
+                if (translationFirst) {
+                    translatedBlock()
+                    originalBlock()
+                } else {
+                    originalBlock()
+                    translatedBlock()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ParallelPairCopy(
+    copy: FeedPairCopy,
+    block: ReaderBlock,
+    style: ReaderStyle,
+    translatedStyle: TextStyle,
+    originalStyle: TextStyle,
+    translationFirst: Boolean,
+    highlight: TtsHighlight?,
+    startsGroup: Boolean = true,
+) {
+    // A pair inside a merged group flows on from the previous one: only the
+    // group start gets the first-line indent, so a quoted paragraph does not
+    // look like several paragraphs again.
+    val translatedTextStyle = if (startsGroup) translatedStyle else translatedStyle.copy(textIndent = null)
+    val originalTextStyle = if (startsGroup) originalStyle else originalStyle.copy(textIndent = null)
+    val translatedCopy: @Composable () -> Unit = {
+        if (copy.translated.isNotBlank()) {
+            TtsHighlightedText(
+                raw = copy.translated,
+                block = block,
+                style = style,
+                highlight = highlight,
+                applyFirstLetterBold = false,
+                isTranslated = true,
+                baseOffset = copy.translatedStart,
+                textStyle = translatedTextStyle,
+            )
+        }
+    }
+    val originalCopy: @Composable () -> Unit = {
+        if (copy.original.isNotBlank()) {
+            TtsHighlightedText(
+                raw = copy.original,
+                block = block,
+                style = style,
+                highlight = highlight,
+                applyFirstLetterBold = false,
+                isTranslated = false,
+                baseOffset = copy.originalStart,
+                textStyle = originalTextStyle,
+            )
+        }
+    }
+    if (translationFirst) {
+        translatedCopy()
+        originalCopy()
+    } else {
+        originalCopy()
+        translatedCopy()
+    }
+}
+
+/**
+ * Metrics of the chapter header shared by every reader mode.
+ *
+ * The paged mode reserves the header height before it paints anything, so the
+ * numbers that decide the look live here and nowhere else: the paginator
+ * measures the very same title with the very same style and width, then the
+ * composable is drawn inside the space that was measured.
+ */
+object ChapterHeaderMetrics {
+    val topPadding = 28.dp
+    val ornamentSize = 26.dp
+    val ornamentGap = 12.dp
+    val badgeGap = 10.dp
+    val badgeHeight = 18.dp
+    val badgeHorizontalPadding = 7.dp
+    val badgeVerticalPadding = 1.dp
+    val badgeIconSize = 12.dp
+    val badgeIconGap = 4.dp
+    const val badgeFontSizeSp = 10
+    const val badgeLineHeightSp = 12
+    val bottomPadding = 12.dp
+    const val titleFontSizeSp = 22
+    const val titleLineHeightSp = 30
+    const val ornamentAlpha = 0.55f
+    const val badgeAlpha = 0.07f
+}
+
+/** Chapter title: reader font and colour, but a fixed display size. */
+fun ReaderStyle.chapterTitleStyle(): TextStyle = toTextStyle().copy(
+    fontSize = ChapterHeaderMetrics.titleFontSizeSp.sp,
+    lineHeight = ChapterHeaderMetrics.titleLineHeightSp.sp,
+    fontWeight = FontWeight.Bold,
+    textAlign = TextAlign.Start,
+    textIndent = null,
+)
+
+/**
+ * The one chapter header of the reader: ornament, title and, when translation
+ * is on, the active-mode badge. Feed, button and paged mode all draw it, so
+ * the chapter title is never repeated. The chapter position is not repeated
+ * here either - the chrome already shows "Chapter X / Y".
+ */
+@Composable
+fun ReaderChapterHeader(
+    title: String,
+    style: ReaderStyle,
+    translationLabel: String?,
+    showDivider: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    val tint = Color(style.effectiveTextColor())
+    val dividerModifier = if (showDivider) {
+        Modifier.drawBehind {
+            val lineWidth = min(72.dp.toPx(), size.width * 0.25f)
+            val startX = (size.width - lineWidth) / 2f
+            val y = 10.dp.toPx()
+            drawLine(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        tint.copy(alpha = 0.2f),
+                        Color.Transparent,
+                    ),
+                    startX = startX,
+                    endX = startX + lineWidth,
+                ),
+                start = Offset(startX, y),
+                end = Offset(startX + lineWidth, y),
+                strokeWidth = 1.dp.toPx(),
+            )
+        }
+    } else {
+        Modifier
+    }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(dividerModifier)
+            .padding(
+                top = ChapterHeaderMetrics.topPadding,
+                bottom = ChapterHeaderMetrics.bottomPadding,
+            ),
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            Icon(
+                painter = painterResource(R.drawable.ic_reader_title_book),
+                contentDescription = null,
+                tint = tint.copy(alpha = ChapterHeaderMetrics.ornamentAlpha),
+                modifier = Modifier
+                    .size(ChapterHeaderMetrics.ornamentSize)
+                    .offset(y = 3.dp),
+            )
+            Spacer(Modifier.width(ChapterHeaderMetrics.ornamentGap))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = style.chapterTitleStyle(),
+                )
+                if (translationLabel != null) {
+                    Spacer(Modifier.height(ChapterHeaderMetrics.badgeGap))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TranslationBadge(
+                            label = translationLabel,
+                            style = style,
+                            description = stringResource(R.string.rd_translation_badge_desc),
+                            resetKey = title,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Small pill under the title that states the active translation mode and the
+ * chapter's translation status.
+ */
+@Composable
+private fun TranslationBadge(
+    label: String,
+    style: ReaderStyle,
+    description: String,
+    // A new chapter restarts the elapsed counter even if both are loading.
+    resetKey: Any?,
+) {
+    val textColor = Color(style.effectiveTextColor())
+    val loadingSuffix = stringResource(R.string.rd_translation_loading)
+    val isLoading = label.contains(loadingSuffix)
+    var elapsedSec by remember(resetKey, isLoading) { mutableIntStateOf(0) }
+    LaunchedEffect(resetKey, isLoading) {
+        elapsedSec = 0
+        if (!isLoading) return@LaunchedEffect
+        while (true) {
+            delay(1_000)
+            elapsedSec++
+        }
+    }
+    val displayLabel = if (isLoading && elapsedSec > 0) {
+        val elapsedText = stringResource(R.string.rd_translation_loading_seconds, elapsedSec)
+        label.replaceFirst(loadingSuffix, "$loadingSuffix $elapsedText")
+    } else {
+        label
+    }
+    Row(
+        modifier = Modifier
+            // Grow with the (scaled) label instead of clipping at 200% font.
+            .heightIn(min = ChapterHeaderMetrics.badgeHeight)
+            .clip(RoundedCornerShape(percent = 50))
+            .background(textColor.copy(alpha = ChapterHeaderMetrics.badgeAlpha))
+            .padding(
+                horizontal = ChapterHeaderMetrics.badgeHorizontalPadding,
+                vertical = ChapterHeaderMetrics.badgeVerticalPadding,
+            )
+            .semantics(mergeDescendants = true) {
+                contentDescription = "$description: $displayLabel"
+            },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Translate,
+            contentDescription = null,
+            tint = textColor.copy(alpha = 0.7f),
+            modifier = Modifier.size(ChapterHeaderMetrics.badgeIconSize),
+        )
+        Spacer(Modifier.width(ChapterHeaderMetrics.badgeIconGap))
+        Text(
+            text = displayLabel,
+            color = textColor.copy(alpha = 0.8f),
+            fontSize = ChapterHeaderMetrics.badgeFontSizeSp.sp,
+            lineHeight = ChapterHeaderMetrics.badgeLineHeightSp.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
+        )
+    }
+}
+
+fun ReaderStyle.toTextStyle(): TextStyle = TextStyle(
+    color = Color(effectiveTextColor()),
+    fontFamily = resolvedFontFamily(),
+    fontSize = fontSizeSp.sp,
+    lineHeight = (fontSizeSp * lineHeight).sp,
+    letterSpacing = letterSpacingSp().sp,
+    textAlign = if (justify) TextAlign.Justify else TextAlign.Start,
+    textDecoration = if (underline) TextDecoration.Underline else null,
+    fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+    fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
+    textIndent = if (paragraphIndent) TextIndent(firstLine = (fontSizeSp * 2).sp) else null,
+    shadow = textShadow(),
+)
+
+fun ReaderStyle.headingTextStyle(): TextStyle = toTextStyle().copy(
+    fontSize = 25.sp,
+    lineHeight = 32.sp,
+    fontWeight = FontWeight.SemiBold,
+)
+
+private fun ReaderStyle.textShadow(): Shadow? =
+    if (shadow) {
+        Shadow(
+            color = Color(effectiveTextColor()).copy(alpha = 0.5f),
+            offset = Offset(1.5f, 1.5f),
+            blurRadius = 3f,
+        )
+    } else {
+        null
+    }
+
+@Composable
+private fun SplitTtsText(
+    text: String,
+    block: ReaderBlock,
+    style: ReaderStyle,
+    textStyle: androidx.compose.ui.text.TextStyle,
+    highlight: TtsHighlight?,
+    isTranslated: Boolean,
+    bleed: Dp = 0.dp,
+) {
+    // Reached only when the block is not split (its callers already decided),
+    // so one paragraph tint covers the whole copy.
+    TtsHighlightedText(
+        raw = text,
+        block = block,
+        style = style,
+        highlight = highlight,
+        applyFirstLetterBold = false,
+        isTranslated = isTranslated,
+        paragraphTint = cursorParagraphRange(highlight, block.id, text, isTranslated),
+        bleed = bleed,
+        textStyle = textStyle,
+    )
+}
+
+/**
+ * Range of the spoken words inside one raw text slice, or null when the
+ * highlight does not belong to this copy/sentence.
+ */
+internal fun ttsHighlightRange(
+    textLength: Int,
+    blockId: BlockId,
+    highlight: TtsHighlight?,
+    isTranslated: Boolean,
+    baseOffset: Int = 0,
+): IntRange? {
+    if (highlight == null ||
+        highlight.blockId != blockId ||
+        !highlight.rangeEnabled ||
+        highlight.translated != isTranslated ||
+        highlight.start >= highlight.end
+    ) return null
+    val start = (highlight.start - baseOffset).coerceIn(0, textLength)
+    val end = (highlight.end - baseOffset).coerceIn(start, textLength)
+    return if (start < end) start until end else null
+}
+
+/**
+ * Renders one text slice and draws the spoken range as rounded per-line pills.
+ * A wrapped sentence gets one pill per visual line instead of one hard
+ * rectangle around the whole block.
+ */
+@Composable
+private fun TtsHighlightedText(
+    raw: String,
+    block: ReaderBlock,
+    style: ReaderStyle,
+    highlight: TtsHighlight?,
+    textStyle: TextStyle,
+    applyFirstLetterBold: Boolean = style.firstLetterBold,
+    isTranslated: Boolean = false,
+    baseOffset: Int = 0,
+    paragraphTint: IntRange? = null,
+    bleed: Dp = 0.dp,
+    modifier: Modifier = Modifier,
+) {
+    val text = style.paragraphText(raw, applyFirstLetterBold)
+    val range = ttsHighlightRange(raw.length, block.id, highlight, isTranslated, baseOffset)
+    val color = highlight?.let { Color(it.colorArgb).copy(alpha = WordTintAlpha) }
+    val paragraphColor = highlight?.let { Color(it.paragraphColorArgb).copy(alpha = SentenceTintAlpha) }
+    var layout by remember(text, range, paragraphTint) { mutableStateOf<TextLayoutResult?>(null) }
+    val highlightModifier = if ((range != null && color != null) || (paragraphTint != null && paragraphColor != null)) {
+        Modifier.drawBehind {
+            val result = layout ?: return@drawBehind
+            if (paragraphTint != null && paragraphColor != null) {
+                drawFullWidthRangeHighlight(
+                    layout = result,
+                    start = paragraphTint.first,
+                    endExclusive = paragraphTint.last + 1,
+                    color = paragraphColor,
+                    bleedPx = bleed.toPx(),
+                )
+            }
+            if (range != null && color != null) {
+                drawRoundedRangeHighlight(result, range, color)
+            }
+        }
+    } else {
+        Modifier
+    }
+    Text(
+        text = text,
+        style = textStyle,
+        modifier = modifier.fillMaxWidth().then(highlightModifier),
+        onTextLayout = { result -> if (layout != result) layout = result },
+    )
+}
+
+internal fun DrawScope.drawRoundedRangeHighlight(
+    layout: TextLayoutResult,
+    range: IntRange,
+    color: Color,
+) {
+    val length = layout.layoutInput.text.length
+    val start = range.first.coerceIn(0, length)
+    // `ttsHighlightRange` is a half-open range: include the last character.
+    val endExclusive = (range.last + 1).coerceIn(start, length)
+    if (start >= endExclusive) return
+    val firstLine = layout.getLineForOffset(start)
+    val lastLine = layout.getLineForOffset(endExclusive - 1)
+    val padH = 1.dp.toPx()
+    val corner = 4.dp.toPx()
+    for (line in firstLine..lastLine) {
+        val lineStart = layout.getLineStart(line)
+        val lineEnd = layout.getLineEnd(line, visibleEnd = true)
+        val from = maxOf(start, lineStart)
+        val to = minOf(endExclusive, lineEnd)
+        if (to <= from) continue
+        // Union the glyph boxes of every character on this line. Line boxes
+        // include leading and would paint the gaps between lines.
+        var left = Float.POSITIVE_INFINITY
+        var right = Float.NEGATIVE_INFINITY
+        var top = Float.POSITIVE_INFINITY
+        var bottom = Float.NEGATIVE_INFINITY
+        for (offset in from until to) {
+            val box = layout.getBoundingBox(offset)
+            left = minOf(left, box.left)
+            right = maxOf(right, box.right)
+            top = minOf(top, box.top)
+            bottom = maxOf(bottom, box.bottom)
+        }
+        if (!left.isFinite() || !top.isFinite()) continue
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(left - padH, top),
+            size = Size(
+                (right - left + padH * 2f).coerceAtLeast(1f),
+                (bottom - top).coerceAtLeast(1f),
+            ),
+            cornerRadius = CornerRadius(corner),
+        )
+    }
+}
+
+/**
+ * True when the spoken cursor [cursor] falls inside a text span [start, end).
+ * Guards against empty spans so the last sentence still matches its end.
+ */
+internal fun containsCursor(start: Int, end: Int, cursor: Int): Boolean =
+    cursor >= start && cursor < end.coerceAtLeast(start + 1)
+
+/**
+ * Range of the blank-line paragraph in [text] that holds the spoken cursor, or
+ * null when the highlight is not for this copy/block. Tinting this range keeps
+ * one block that holds several paragraphs from flooding as a single band.
+ */
+internal fun cursorParagraphRange(
+    highlight: TtsHighlight?,
+    blockId: BlockId,
+    text: String,
+    isTranslated: Boolean,
+): IntRange? {
+    if (highlight == null || highlight.blockId != blockId || highlight.translated != isTranslated) {
+        return null
+    }
+    return SentenceSplitter.paragraphRange(text, highlight.start)
+}
+
+/**
+ * Range of the display group (one visual paragraph) that holds the spoken
+ * cursor, or null. In split mode every group is painted as its own paragraph,
+ * so the tint follows the group instead of the whole blank-line paragraph.
+ */
+internal fun activeGroupRange(
+    groups: List<DisplayGroup>,
+    highlight: TtsHighlight?,
+    blockId: BlockId,
+    isTranslated: Boolean,
+): IntRange? {
+    if (highlight == null || highlight.blockId != blockId || highlight.translated != isTranslated) return null
+    val group = groups.firstOrNull { containsCursor(it.start, it.end, highlight.start) } ?: return null
+    return group.start until group.end
+}
+
+/**
+ * True when the half-open span [start, end) overlaps [paragraph]. A merged
+ * pair may start before or end after the paragraph and still be spoken.
+ */
+internal fun overlapsParagraph(paragraph: IntRange?, start: Int, end: Int): Boolean =
+    paragraph != null && start <= paragraph.last && end > paragraph.first
+
+/**
+ * Full-width tint for a span [start, end) that overlaps the cursor paragraph.
+ * A pair merged from several sentences is still one visual row, so it tints
+ * when it overlaps; a row from another paragraph stays untinted.
+ */
+private fun paragraphTintModifier(
+    paragraph: IntRange?,
+    start: Int,
+    end: Int,
+    paragraphColorArgb: Long,
+    bleed: Dp,
+): Modifier {
+    if (!overlapsParagraph(paragraph, start, end)) return Modifier
+    return Modifier.fullWidthTint(
+        Color(paragraphColorArgb).copy(alpha = SentenceTintAlpha),
+        bleed,
+    )
+}
+
+/**
+ * The sentence/paragraph tint of the reader. It bleeds sideways into the
+ * paragraph padding so the highlight reaches the same edges in the feed, a
+ * split paragraph and a parallel pair, and never covers the blank line above
+ * the text. A clipping ancestor would hide the bleed.
+ */
+private fun Modifier.fullWidthTint(color: Color, bleed: Dp): Modifier = drawBehind {
+    val bleedPx = bleed.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(-bleedPx, 0f),
+        size = Size(size.width + bleedPx * 2f, size.height),
+        cornerRadius = CornerRadius(SentenceTintCorner.toPx()),
+    )
+}
+
+/** Tints one parallel pair when the cursor is inside either of its copies. */
+private fun parallelPairHighlightModifier(
+    copy: FeedPairCopy,
+    highlight: TtsHighlight?,
+    paragraph: IntRange?,
+    bleed: Dp,
+): Modifier {
+    if (highlight == null || paragraph == null) return Modifier
+    val start = if (highlight.translated) copy.translatedStart else copy.originalStart
+    val length = if (highlight.translated) copy.translated.length else copy.original.length
+    return paragraphTintModifier(
+        paragraph,
+        start,
+        start + length,
+        highlight.paragraphColorArgb,
+        bleed,
+    )
+}
+
+fun ReaderStyle.paragraphText(
+    raw: String,
+    applyFirstLetterBold: Boolean = firstLetterBold,
+): AnnotatedString =
+    if (!applyFirstLetterBold || raw.isEmpty()) {
+        AnnotatedString(raw)
+    } else {
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(raw.first()) }
+            append(raw.substring(1))
+        }
+    }
+
+private fun ReaderStyle.resolvedFontFamily(): FontFamily =
+    customFontPath?.let(::loadCustomFontFamily) ?: fontFamily.toFontFamily()
+
+private fun String.toFontFamily(): FontFamily = when (this) {
+    "sans", "sans-serif" -> FontFamily.SansSerif
+    "mono", "monospace" -> FontFamily.Monospace
+    "serif" -> FontFamily.Serif
+    else -> ReaderFontCatalog.systemName(this)?.let(::systemFontFamily) ?: FontFamily.Serif
+}
+
+// Typeface.create() silently returns the default face for an unknown family,
+// so a saved key that is not a system key falls back to Serif instead.
+private val systemFontCache = mutableMapOf<String, FontFamily>()
+
+private fun systemFontFamily(name: String): FontFamily = synchronized(systemFontCache) {
+    if (systemFontCache.size >= 8) systemFontCache.clear()
+    systemFontCache.getOrPut(name) {
+        FontFamily(Typeface.create(name, Typeface.NORMAL))
+    }
+}
+
+// Cache the loaded file font by path plus file stats: replacing the picked
+// font invalidates the entry, and an unreadable file falls back to the chosen
+// built-in family instead of crashing the reader.
+private val customFontCache = mutableMapOf<String, FontFamily?>()
+
+private fun loadCustomFontFamily(path: String): FontFamily? {
+    return synchronized(customFontCache) {
+        val file = File(path)
+        if (!file.isFile) return@synchronized null
+        val key = "${file.absolutePath}:${file.lastModified()}:${file.length()}"
+        if (customFontCache.containsKey(key)) return@synchronized customFontCache[key]
+        val family = runCatching { FontFamily(Typeface.createFromFile(file)) }.getOrNull()
+        if (customFontCache.size >= 8) customFontCache.clear()
+        customFontCache[key] = family
+        family
+    }
+}

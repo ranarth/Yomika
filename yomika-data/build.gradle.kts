@@ -7,12 +7,12 @@ plugins {
     alias(libs.plugins.androidx.room3)
 }
 
-group = providers.gradleProperty("group").getOrElse("dev.mirutime.data")
+group = providers.gradleProperty("group").getOrElse("ranarth.yomika.data")
 version = providers.gradleProperty("version").getOrElse("0.1.0")
 
 kotlin {
     android {
-        namespace = "dev.mirutime.data"
+        namespace = "ranarth.yomika.data"
         compileSdk = 37
         minSdk = 26
 

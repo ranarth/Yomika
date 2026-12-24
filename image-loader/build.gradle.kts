@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.mirutime.imageloader"
+    namespace = "ranarth.yomika.imageloader"
     compileSdk = 37
 
     defaultConfig {

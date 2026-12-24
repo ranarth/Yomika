@@ -34,7 +34,7 @@ val appVersionCode = appVersionName.substringBefore('-').split('.').let { parts 
 
 android {
     // Mirrored from MiruTime-Core android block (namespace differs: app).
-    namespace = "dev.mirutime.app"
+    namespace = "ranarth.yomika.app"
     compileSdk = 37
 
     defaultConfig {
