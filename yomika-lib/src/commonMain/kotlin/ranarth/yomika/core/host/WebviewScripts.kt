@@ -128,7 +128,7 @@ object WebviewScripts {
         return """
             (function(){
               var store = window.__yomikaEval || (window.__yomikaEval = {});
-              store["$token"] = {done:false};
+              store[\"$token\"] = {done:false};
               (async function(){
                 try {
                   var value = await (async function(){
@@ -136,11 +136,11 @@ object WebviewScripts {
                   })();
                   var json;
                   try { json = JSON.stringify(value === undefined ? null : value); }
-                  catch (e) { store["$token"] = {done:true, ok:false, error:"not-serializable: " + String(e && e.message || e)}; return; }
+                  catch (e) { store[\"$token\"] = {done:true, ok:false, error:"not-serializable: " + String(e && e.message || e)}; return; }
                   if (json === undefined) json = "null";
-                  store["$token"] = {done:true, ok:true, value:json};
+                  store[\"$token\"] = {done:true, ok:true, value:json};
                 } catch (e) {
-                  store["$token"] = {done:true, ok:false, error:"js-error: " + String(e && e.name ? e.name + ": " + (e.message || "") : e)};
+                  store[\"$token\"] = {done:true, ok:false, error:"js-error: " + String(e && e.name ? e.name + ": " + (e.message || "") : e)};
                 }
               })();
               return "started";
@@ -151,13 +151,13 @@ object WebviewScripts {
     /** Poll one eval token: JSON string, or "null" while still running. */
     fun evalPoll(token: String): String {
         require(token.isNotEmpty() && token.all { it.isLetterOrDigit() }) { "bad eval token" }
-        return "JSON.stringify((window.__yomikaEval||{})["$token"]||null)"
+        return "JSON.stringify((window.__yomikaEval||{})[\"$token\"]||null)"
     }
 
     /** Drop a finished eval result so a long-lived page does not retain it. */
     fun evalCleanup(token: String): String {
         require(token.isNotEmpty() && token.all { it.isLetterOrDigit() }) { "bad eval token" }
-        return "(function(){try{delete (window.__yomikaEval||{})["$token"];}catch(e){}return true;})()"
+        return "(function(){try{delete (window.__yomikaEval||{})[\"$token\"];}catch(e){}return true;})()"
     }
 
     private fun quote(value: String): String = JsonPrimitive(value).toString()
