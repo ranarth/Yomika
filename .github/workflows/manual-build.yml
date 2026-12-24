@@ -91,7 +91,7 @@ jobs:
             :app:assemblePlainRelease \
             :yomika-lib:publishToMavenLocal \
             -PabiSplits=true \
-            -Pgroup=com.github.HnDK0.MiruTime \
+            -Pgroup=com.github.ranarth.Yomika \
             -Pversion="$CORE_VERSION" \
             -PlocalPropertiesFilePath="$GITHUB_WORKSPACE/custom.properties"
 
@@ -99,7 +99,7 @@ jobs:
           # one universal file (the flag is variant-global and would split it too).
           ./gradlew --no-daemon --build-cache --parallel \
             :app:assembleMangaRelease \
-            -Pgroup=com.github.HnDK0.MiruTime \
+            -Pgroup=com.github.ranarth.Yomika \
             -Pversion="$CORE_VERSION" \
             -PlocalPropertiesFilePath="$GITHUB_WORKSPACE/custom.properties"
 
@@ -129,7 +129,7 @@ jobs:
 
           # Publishable core for the plugin tester: raw JAR/AAR plus a Maven
           # repository layout so POMs and transitive dependencies are kept.
-          core_repo="$HOME/.m2/repository/com/github/HnDK0/MiruTime"
+          core_repo="$HOME/.m2/repository/com/github/ranarth/Yomika"
           core_jvm="$core_repo/yomika-lib-jvm/$CORE_VERSION/yomika-lib-jvm-$CORE_VERSION.jar"
           core_android="$core_repo/yomika-lib-android/$CORE_VERSION/yomika-lib-android-$CORE_VERSION.aar"
           test -f "$core_jvm"
@@ -138,7 +138,7 @@ jobs:
           cp "$core_android" "release-artifacts/yomika-lib-android-${CORE_VERSION}.aar"
           (cd "$HOME/.m2/repository" && \
             zip -qr "$GITHUB_WORKSPACE/release-artifacts/yomika-lib-maven-${CORE_VERSION}.zip" \
-              "com/github/HnDK0/MiruTime")
+              "com/github/ranarth/Yomika")
           ls -lah release-artifacts
 
       - name: Verify APKs
