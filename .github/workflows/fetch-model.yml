@@ -1,0 +1,18 @@
+name: Fetch model
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: testing-new-features
+      - run: |
+          curl -sL -o MangaModels/manga_rec.onnx 'https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/chinese/rec.onnx'
+          git config user.name Ranarth
+          git config user.email ruliansyah321@gmail.com
+          git add MangaModels/manga_rec.onnx
+          git commit -m "test: paddleocr chinese/japanese recognition model"
+          git push
