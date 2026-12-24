@@ -1,6 +1,7 @@
 package dev.mirutime.uikit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -110,15 +111,17 @@ fun MiruToolTile(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else extra.muted,
-                maxLines = if (isLargeText()) 2 else 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
             )
             Text(
                 text = subtitle,
                 style = MiruCardType.Meta,
                 color = extra.muted,
-                maxLines = if (isLargeText()) 2 else 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
             )
         }
     }
