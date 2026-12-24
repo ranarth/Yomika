@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Plugin and source issues
-    url: https://github.com/HnDK0/external-sources/issues
+    url: https://github.com/ranarth/external-sources/issues
     about: Bugs and requests for Lua sources belong to the external-sources repository.
   - name: Security report
     url: https://github.com/ranarth/Yomika/security/advisories/new

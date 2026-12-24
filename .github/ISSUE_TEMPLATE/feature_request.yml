@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Ideas that change product behavior (screens, defaults, options, texts) are discussed before implementation. Plugin and source requests belong to [`HnDK0/external-sources`](https://github.com/HnDK0/external-sources).
+        Ideas that change product behavior (screens, defaults, options, texts) are discussed before implementation. Plugin and source requests belong to [`ranarth/external-sources`](https://github.com/ranarth/external-sources).
 
   - type: textarea
     id: problem
