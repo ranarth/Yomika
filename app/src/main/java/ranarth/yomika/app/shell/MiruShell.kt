@@ -640,17 +640,20 @@ fun MiruShell(
             // Every destination (not only bottom sheets) lifts above the IME, so
             // full-screen text forms never have their fields/actions covered.
             modifier = Modifier.imePadding(),
-            // Clean, non-distracting crossfade transitions without scale glitches
-            // when returning from sub-screens.
-            enterTransition = { fadeIn(animationSpec = tween(200)) },
-            exitTransition = { fadeOut(animationSpec = tween(150)) },
-            popEnterTransition = { fadeIn(animationSpec = tween(200)) },
-            popExitTransition = { fadeOut(animationSpec = tween(150)) },
+            // Fade-through, never a simultaneous crossfade: destinations are
+            // transparent over the theme/photo background, so fading both at
+            // once ghosts the outgoing screen through the incoming one
+            // (worst entering Finder from any main tab). The incoming screen
+            // only starts once the outgoing one is gone.
+            enterTransition = { fadeIn(animationSpec = tween(110, delayMillis = 90)) },
+            exitTransition = { fadeOut(animationSpec = tween(90)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(110, delayMillis = 90)) },
+            popExitTransition = { fadeOut(animationSpec = tween(90)) },
             // Navigation 2.10 defaults the predictive pop to scaleOut(0.7f), so a
             // back press shrinks the outgoing screen into a card. Keep the pop
-            // crossfade for the predictive path too.
-            predictivePopEnterTransition = { fadeIn(animationSpec = tween(200)) },
-            predictivePopExitTransition = { fadeOut(animationSpec = tween(150)) },
+            // fade-through for the predictive path too.
+            predictivePopEnterTransition = { fadeIn(animationSpec = tween(110, delayMillis = 90)) },
+            predictivePopExitTransition = { fadeOut(animationSpec = tween(90)) },
         ) {
             composable(MiruDestination.Dashboard.route) {
                 DashboardScreen(

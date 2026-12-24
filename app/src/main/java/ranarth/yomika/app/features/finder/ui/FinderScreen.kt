@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,8 +22,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -50,6 +56,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -70,7 +80,6 @@ import ranarth.yomika.uikit.MiruSize
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.MiruFilterChip
 import ranarth.yomika.uikit.MiruRowDivider
-import ranarth.yomika.uikit.MiruSectionCard
 import ranarth.yomika.uikit.SkeletonBar
 import ranarth.yomika.uikit.AppBottomSheet
 import ranarth.yomika.uikit.miruCardBorder
@@ -183,9 +192,12 @@ fun FinderScreen(
             .sorted()
     }
 
+    // Explicit saveable state: tab switches save/restore this list's scroll
+    // position through the NavHost saveState/restoreState pair.
+    val listState = rememberLazyListState()
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(MiruSize.Gap),
         contentPadding = PaddingValues(
             start = MiruSize.ScreenPad,
             end = MiruSize.ScreenPad,
@@ -196,6 +208,7 @@ fun FinderScreen(
         item(key = "global-search") {
             GlobalSearchEntry(onClick = onSearchOpen)
         }
+        item(key = "gap-search") { Spacer(Modifier.height(MiruSize.Gap)) }
         item(key = "quick-actions") {
             val addUrlLabel = stringResource(R.string.finder_big_add_url)
             val importLabel = stringResource(R.string.finder_big_import)
@@ -255,120 +268,163 @@ fun FinderScreen(
                 }
             }
         }
-        item(key = "browse") {
-            MiruSectionCard(
-                title = stringResource(R.string.finder_sources_catalogues),
-                description = stringResource(R.string.finder_sources_desc),
-                trailing = {
-                    val label = stringResource(R.string.finder_manage_extensions)
-                    // The header gives trailing half the row, and this label is
-                    // the longest one in the app: at large text it would be cut
-                    // mid-word, so the action drops to its icon and keeps the
-                    // label as the accessibility name.
-                    if (isLargeText()) {
-                        MiruIconButton(
-                            icon = Icons.Filled.Extension,
-                            contentDescription = label,
-                            onClick = onManageExtensions,
-                            // Plate backing: a bare glyph in a header reads as
-                            // decoration, not as the card's one action.
-                            style = MiruIconButtonStyle.Plate,
-                        )
-                    } else {
-                        TextButton(onClick = onManageExtensions) {
-                            Icon(
-                                imageVector = Icons.Filled.Extension,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
+        item(key = "gap-browse") { Spacer(Modifier.height(MiruSize.Gap)) }
+        // Browse header + filters are the top segment of the sources card;
+        // each source row below is its own LazyColumn item. Rendering every
+        // row inside one card item composed the whole catalogue up front,
+        // which stalled the tab transition entering Finder.
+        item(key = "browse-header") {
+            Column {
+                BoxWithConstraints(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = MiruSpace.Xs),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
                             Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelLarge,
+                                text = stringResource(R.string.finder_sources_catalogues),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(start = MiruSpace.Xs),
+                            )
+                            Spacer(Modifier.height(MiruSpace.Xxs))
+                            Text(
+                                text = stringResource(R.string.finder_sources_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = LocalMiruExtraColors.current.muted,
+                            )
+                        }
+                        Box(
+                            modifier = Modifier.widthIn(max = maxWidth / 2),
+                            contentAlignment = Alignment.CenterEnd,
+                        ) {
+                            val label = stringResource(R.string.finder_manage_extensions)
+                            // The header gives trailing half the row, and this label is
+                            // the longest one in the app: at large text it would be cut
+                            // mid-word, so the action drops to its icon and keeps the
+                            // label as the accessibility name.
+                            if (isLargeText()) {
+                                MiruIconButton(
+                                    icon = Icons.Filled.Extension,
+                                    contentDescription = label,
+                                    onClick = onManageExtensions,
+                                    // Plate backing: a bare glyph in a header reads as
+                                    // decoration, not as the card's one action.
+                                    style = MiruIconButtonStyle.Plate,
+                                )
+                            } else {
+                                TextButton(onClick = onManageExtensions) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Extension,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(start = MiruSpace.Xs),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(MiruSpace.S))
+                Column(Modifier.browseCardSegment(top = true)) {
+                    // Four filter buttons, each a bottom sheet. Highlighted when
+                    // the filter is not at its default.
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
+                        contentPadding = PaddingValues(
+                            horizontal = MiruSpace.L,
+                            vertical = MiruSpace.S,
+                        ),
+                    ) {
+                        item {
+                            MiruFilterChip(
+                                selected = filters.types.isNotEmpty(),
+                                onClick = { sheet = BrowseSheetKind.Type },
+                                label = stringResource(R.string.finder_btn_type),
+                                leadingIcon = Icons.Filled.Category,
+                            )
+                        }
+                        item {
+                            MiruFilterChip(
+                                selected = filters.languages.isNotEmpty(),
+                                onClick = { sheet = BrowseSheetKind.Language },
+                                label = stringResource(R.string.finder_btn_language),
+                                leadingIcon = Icons.Filled.Language,
+                            )
+                        }
+                        item {
+                            MiruFilterChip(
+                                selected = filters.sortChanged,
+                                onClick = { sheet = BrowseSheetKind.Sort },
+                                label = stringResource(R.string.finder_btn_sort),
+                                leadingIcon = Icons.AutoMirrored.Filled.Sort,
+                            )
+                        }
+                        item {
+                            MiruFilterChip(
+                                selected = false,
+                                onClick = { sheet = BrowseSheetKind.Pins },
+                                label = stringResource(R.string.finder_btn_pins),
+                                leadingIcon = Icons.Filled.PushPin,
                             )
                         }
                     }
-                },
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                // Four filter buttons, each a bottom sheet. Highlighted when
-                // the filter is not at its default.
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
-                    contentPadding = PaddingValues(
-                        horizontal = MiruSpace.L,
-                        vertical = MiruSpace.S,
-                    ),
-                ) {
-                    item {
-                        MiruFilterChip(
-                            selected = filters.types.isNotEmpty(),
-                            onClick = { sheet = BrowseSheetKind.Type },
-                            label = stringResource(R.string.finder_btn_type),
-                            leadingIcon = Icons.Filled.Category,
-                        )
-                    }
-                    item {
-                        MiruFilterChip(
-                            selected = filters.languages.isNotEmpty(),
-                            onClick = { sheet = BrowseSheetKind.Language },
-                            label = stringResource(R.string.finder_btn_language),
-                            leadingIcon = Icons.Filled.Language,
-                        )
-                    }
-                    item {
-                        MiruFilterChip(
-                            selected = filters.sortChanged,
-                            onClick = { sheet = BrowseSheetKind.Sort },
-                            label = stringResource(R.string.finder_btn_sort),
-                            leadingIcon = Icons.AutoMirrored.Filled.Sort,
-                        )
-                    }
-                    item {
-                        MiruFilterChip(
-                            selected = false,
-                            onClick = { sheet = BrowseSheetKind.Pins },
-                            label = stringResource(R.string.finder_btn_pins),
-                            leadingIcon = Icons.Filled.PushPin,
-                        )
-                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                when {
-                    all == null -> Column(
-                        modifier = Modifier.padding(MiruSpace.L),
-                        verticalArrangement = Arrangement.spacedBy(MiruSpace.M),
-                    ) {
-                        repeat(3) { SkeletonBar(modifier = Modifier.fillMaxWidth(), height = 40.dp) }
-                    }
-                    visible.isEmpty() -> Text(
-                        text = stringResource(R.string.finder_sources_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = LocalMiruExtraColors.current.muted,
-                        modifier = Modifier.padding(MiruSpace.L),
-                    )
-                    else -> visible.forEachIndexed { index, source ->
-                        if (index > 0) MiruRowDivider()
-                        SourceRow(
-                            source = source,
-                            onOpen = {
-                                if (source.local) {
-                                    onLocalOpen(LocalSources.kindOf(source.id))
-                                } else {
-                                    onSourceOpen(source.id)
-                                }
-                            },
-                            // An OPDS row is a saved catalog: long-press forgets it.
-                            onLongClick = if (OpdsSources.catalogIdOf(source.id) != null) {
-                                { pendingDelete = source }
+            }
+        }
+        when {
+            all == null -> item(key = "browse-loading") {
+                Column(
+                    modifier = Modifier
+                        .browseCardSegment(bottom = true)
+                        .padding(MiruSpace.L),
+                    verticalArrangement = Arrangement.spacedBy(MiruSpace.M),
+                ) {
+                    repeat(3) { SkeletonBar(modifier = Modifier.fillMaxWidth(), height = 40.dp) }
+                }
+            }
+            visible.isEmpty() -> item(key = "browse-empty") {
+                Text(
+                    text = stringResource(R.string.finder_sources_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalMiruExtraColors.current.muted,
+                    modifier = Modifier
+                        .browseCardSegment(bottom = true)
+                        .padding(MiruSpace.L),
+                )
+            }
+            else -> itemsIndexed(
+                items = visible,
+                key = { _, source -> "source-" + source.id },
+            ) { index, source ->
+                Column(Modifier.browseCardSegment(bottom = index == visible.lastIndex)) {
+                    if (index > 0) MiruRowDivider()
+                    SourceRow(
+                        source = source,
+                        onOpen = {
+                            if (source.local) {
+                                onLocalOpen(LocalSources.kindOf(source.id))
                             } else {
-                                null
-                            },
-                            onTranslation = { translationFor = source },
-                        )
-                    }
+                                onSourceOpen(source.id)
+                            }
+                        },
+                        // An OPDS row is a saved catalog: long-press forgets it.
+                        onLongClick = if (OpdsSources.catalogIdOf(source.id) != null) {
+                            { pendingDelete = source }
+                        } else {
+                            null
+                        },
+                        onTranslation = { translationFor = source },
+                    )
                 }
             }
         }
@@ -492,6 +548,77 @@ fun FinderScreen(
             },
         )
     }
+}
+
+
+// One segment of the browse card (header, a source row, or the loading /
+// empty state): same surface, border and corner radius as MiruSectionCard,
+// but each segment is a separate LazyColumn item so only on-screen rows
+// compose. Only the outer corners round; side borders run straight through.
+@Composable
+private fun Modifier.browseCardSegment(top: Boolean = false, bottom: Boolean = false): Modifier {
+    val shape = RoundedCornerShape(
+        topStart = if (top) MiruRadius.Xl else CornerSize(0),
+        topEnd = if (top) MiruRadius.Xl else CornerSize(0),
+        bottomStart = if (bottom) MiruRadius.Xl else CornerSize(0),
+        bottomEnd = if (bottom) MiruRadius.Xl else CornerSize(0),
+    )
+    val surface = miruCardSurface()
+    val border = miruCardBorder()
+    return this
+        .fillMaxWidth()
+        .clip(shape)
+        .background(surface)
+        .drawBehind {
+            val strokeWidth = border.width.toPx()
+            val inset = strokeWidth / 2f
+            val radius = MiruRadius.Xl.toPx()
+            val arcSize = Size((radius - inset) * 2f, (radius - inset) * 2f)
+            drawLine(
+                brush = border.brush,
+                start = Offset(inset, if (top) radius else 0f),
+                end = Offset(inset, size.height - if (bottom) radius else 0f),
+                strokeWidth = strokeWidth,
+            )
+            drawLine(
+                brush = border.brush,
+                start = Offset(size.width - inset, if (top) radius else 0f),
+                end = Offset(size.width - inset, size.height - if (bottom) radius else 0f),
+                strokeWidth = strokeWidth,
+            )
+            if (top) {
+                drawLine(
+                    brush = border.brush,
+                    start = Offset(radius, inset),
+                    end = Offset(size.width - radius, inset),
+                    strokeWidth = strokeWidth,
+                )
+                drawArc(border.brush, 180f, 90f, false, Offset(inset, inset), arcSize, style = Stroke(strokeWidth))
+                drawArc(
+                    border.brush, 270f, 90f, false,
+                    Offset(size.width - radius * 2f + inset, inset), arcSize,
+                    style = Stroke(strokeWidth),
+                )
+            }
+            if (bottom) {
+                drawLine(
+                    brush = border.brush,
+                    start = Offset(radius, size.height - inset),
+                    end = Offset(size.width - radius, size.height - inset),
+                    strokeWidth = strokeWidth,
+                )
+                drawArc(
+                    border.brush, 90f, 90f, false,
+                    Offset(inset, size.height - radius * 2f + inset), arcSize,
+                    style = Stroke(strokeWidth),
+                )
+                drawArc(
+                    border.brush, 0f, 90f, false,
+                    Offset(size.width - radius * 2f + inset, size.height - radius * 2f + inset),
+                    arcSize, style = Stroke(strokeWidth),
+                )
+            }
+        }
 }
 
 private suspend fun importAll(
