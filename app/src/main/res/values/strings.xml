@@ -1925,4 +1925,13 @@
     <string name="st_glossary_empty">No terms yet. Add a title or name to keep it untranslated.</string>
     <string name="st_glossary_count_fmt">%1$d terms</string>
     <string name="st_glossary_keep">Keep as is</string>
+    <string name="st_glossary_by_book">View Glossary by Book</string>
+    <string name="st_glossary_by_book_desc">Manage each book glossary. Per-book terms win over the global glossary.</string>
+    <string name="st_glossary_search_books">Search books</string>
+    <string name="st_glossary_filter_all">All</string>
+    <string name="st_glossary_source_local">Local</string>
+    <string name="st_glossary_source_extra">Extra Sources</string>
+    <string name="st_glossary_loading_books">Loading books…</string>
+    <string name="st_glossary_no_books">No books yet. Add a book to manage its glossary.</string>
+    <string name="st_glossary_no_matching_books">No books match your search or filter.</string>
 </resources>

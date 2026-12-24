@@ -1919,4 +1919,13 @@
     <string name="st_glossary_empty">Noch keine Begriffe. Füge einen Titel oder Namen hinzu, damit er unübersetzt bleibt.</string>
     <string name="st_glossary_count_fmt">%1$d Begriffe</string>
     <string name="st_glossary_keep">Unverändert lassen</string>
+    <string name="st_glossary_by_book">Glossar nach Buch anzeigen</string>
+    <string name="st_glossary_by_book_desc">Glossar jedes Buchs verwalten. Buchbegriffe haben Vorrang vor dem globalen Glossar.</string>
+    <string name="st_glossary_search_books">Bücher suchen</string>
+    <string name="st_glossary_filter_all">Alle</string>
+    <string name="st_glossary_source_local">Lokal</string>
+    <string name="st_glossary_source_extra">Extra-Quellen</string>
+    <string name="st_glossary_loading_books">Bücher werden geladen…</string>
+    <string name="st_glossary_no_books">Noch keine Bücher. Füge ein Buch hinzu, um sein Glossar zu verwalten.</string>
+    <string name="st_glossary_no_matching_books">Keine Bücher entsprechen Suche oder Filter.</string>
 </resources>

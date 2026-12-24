@@ -1944,4 +1944,13 @@
     <string name="st_glossary_empty">Терминов пока нет. Добавьте название или имя, чтобы оно не переводилось.</string>
     <string name="st_glossary_count_fmt">%1$d терминов</string>
     <string name="st_glossary_keep">Оставить как есть</string>
+    <string name="st_glossary_by_book">Глоссарий по книгам</string>
+    <string name="st_glossary_by_book_desc">Управление глоссарием каждой книги. Термины книги важнее глобального глоссария.</string>
+    <string name="st_glossary_search_books">Поиск книг</string>
+    <string name="st_glossary_filter_all">Все</string>
+    <string name="st_glossary_source_local">Локальные</string>
+    <string name="st_glossary_source_extra">Доп. источники</string>
+    <string name="st_glossary_loading_books">Загрузка книг…</string>
+    <string name="st_glossary_no_books">Книг пока нет. Добавьте книгу, чтобы управлять её глоссарием.</string>
+    <string name="st_glossary_no_matching_books">Нет книг по поиску или фильтру.</string>
 </resources>

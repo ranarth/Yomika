@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import ranarth.yomika.app.MiruApp
 import ranarth.yomika.app.features.manga.MangaFeature
+import ranarth.yomika.app.features.library.data.LibraryDataProvider
 import ranarth.yomika.app.features.settings.data.AppSettings
 import ranarth.yomika.app.features.translation.data.PartialTranslationCache
 import ranarth.yomika.app.features.translation.data.TranslationLogStore
@@ -93,6 +94,7 @@ private enum class GlobalTranslationTab { Provider, Manga, Prompts, Logs }
 fun TranslationSettingsScreen(
     contentPadding: PaddingValues,
     onOpen: (route: String) -> Unit,
+    libraryProvider: LibraryDataProvider? = null,
 ) {
     val s = AppSettings
     var promptTarget by remember { mutableStateOf<PromptSheetTarget?>(null) }
@@ -101,6 +103,7 @@ fun TranslationSettingsScreen(
     var confirmClearPartial by remember { mutableStateOf(false) }
     var providerSheet by remember { mutableStateOf(false) }
     var glossaryOpen by remember { mutableStateOf(false) }
+    var glossaryByBookOpen by remember { mutableStateOf(false) }
     var partialCleared by remember { mutableStateOf(false) }
     val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
     val settingsScope = rememberCoroutineScope()
@@ -536,6 +539,17 @@ fun TranslationSettingsScreen(
                     value = stringResource(R.string.st_glossary_count_fmt, s.glossary.size),
                     onClick = { glossaryOpen = true },
                 )
+                if (libraryProvider != null) {
+                    MiruRowDivider()
+                    SettingsValueRow(
+                        title = stringResource(R.string.st_glossary_by_book),
+                        value = stringResource(
+                            R.string.st_glossary_count_fmt,
+                            s.bookGlossary.values.sumOf { it.size },
+                        ),
+                        onClick = { glossaryByBookOpen = true },
+                    )
+                }
             }
         }
         if (tab == GlobalTranslationTab.Prompts) item(key = "advanced") {
@@ -774,6 +788,12 @@ fun TranslationSettingsScreen(
     }
     if (glossaryOpen) {
         GlossarySheet(bookUrl = null, onClose = { glossaryOpen = false })
+    }
+    if (glossaryByBookOpen && libraryProvider != null) {
+        BookGlossaryManagerSheet(
+            provider = libraryProvider,
+            onClose = { glossaryByBookOpen = false },
+        )
     }
 }
 

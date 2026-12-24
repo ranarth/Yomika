@@ -1905,4 +1905,13 @@
     <string name="st_glossary_empty">Belum ada istilah. Tambahkan judul atau nama agar tidak diterjemahkan.</string>
     <string name="st_glossary_count_fmt">%1$d istilah</string>
     <string name="st_glossary_keep">Biarkan apa adanya</string>
+    <string name="st_glossary_by_book">Lihat Glosarium per Buku</string>
+    <string name="st_glossary_by_book_desc">Kelola glosarium tiap buku. Istilah per buku menang atas glosarium global.</string>
+    <string name="st_glossary_search_books">Cari buku</string>
+    <string name="st_glossary_filter_all">Semua</string>
+    <string name="st_glossary_source_local">Lokal</string>
+    <string name="st_glossary_source_extra">Sumber Ekstra</string>
+    <string name="st_glossary_loading_books">Memuat buku…</string>
+    <string name="st_glossary_no_books">Belum ada buku. Tambahkan buku untuk mengelola glosariumnya.</string>
+    <string name="st_glossary_no_matching_books">Tidak ada buku yang cocok dengan pencarian atau filter.</string>
 </resources>

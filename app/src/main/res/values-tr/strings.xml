@@ -1919,4 +1919,13 @@
     <string name="st_glossary_empty">Henüz terim yok. Çevrilmemesi için bir başlık veya isim ekle.</string>
     <string name="st_glossary_count_fmt">%1$d terim</string>
     <string name="st_glossary_keep">Olduğu gibi bırak</string>
+    <string name="st_glossary_by_book">Kitaba göre sözlüğü görüntüle</string>
+    <string name="st_glossary_by_book_desc">Her kitabın sözlüğünü yönetin. Kitap terimleri genel sözlüğe göre önceliklidir.</string>
+    <string name="st_glossary_search_books">Kitap ara</string>
+    <string name="st_glossary_filter_all">Tümü</string>
+    <string name="st_glossary_source_local">Yerel</string>
+    <string name="st_glossary_source_extra">Ek Kaynaklar</string>
+    <string name="st_glossary_loading_books">Kitaplar yükleniyor…</string>
+    <string name="st_glossary_no_books">Henüz kitap yok. Sözlüğünü yönetmek için kitap ekleyin.</string>
+    <string name="st_glossary_no_matching_books">Arama veya filtreyle eşleşen kitap yok.</string>
 </resources>

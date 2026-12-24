@@ -767,6 +767,7 @@ fun MiruShell(
                 TranslationSettingsScreen(
                     contentPadding = padding,
                     onOpen = { route -> navController.navigate(route) },
+                    libraryProvider = libraryProvider,
                 )
             }
             composable(SettingsRoutes.NovelPrompts) { NovelPromptsScreen(contentPadding = padding) }

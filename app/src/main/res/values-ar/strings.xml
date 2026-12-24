@@ -1974,4 +1974,13 @@
     <string name="st_glossary_empty">لا توجد مصطلحات بعد. أضف عنوانًا أو اسمًا ليبقى دون ترجمة.</string>
     <string name="st_glossary_count_fmt">%1$d مصطلح</string>
     <string name="st_glossary_keep">إبقاؤه كما هو</string>
+    <string name="st_glossary_by_book">عرض المسرد حسب الكتاب</string>
+    <string name="st_glossary_by_book_desc">إدارة مسرد كل كتاب. مصطلحات الكتاب تتغلب على المسرد العام.</string>
+    <string name="st_glossary_search_books">بحث الكتب</string>
+    <string name="st_glossary_filter_all">الكل</string>
+    <string name="st_glossary_source_local">محلي</string>
+    <string name="st_glossary_source_extra">مصادر إضافية</string>
+    <string name="st_glossary_loading_books">جارٍ تحميل الكتب…</string>
+    <string name="st_glossary_no_books">لا كتب بعد. أضف كتابًا لإدارة مسرده.</string>
+    <string name="st_glossary_no_matching_books">لا كتب تطابق البحث أو عامل التصفية.</string>
 </resources>

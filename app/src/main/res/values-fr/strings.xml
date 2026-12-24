@@ -1933,4 +1933,13 @@
     <string name="st_glossary_empty">Aucun terme pour le moment. Ajoutez un titre ou un nom pour le garder non traduit.</string>
     <string name="st_glossary_count_fmt">%1$d termes</string>
     <string name="st_glossary_keep">Garder tel quel</string>
+    <string name="st_glossary_by_book">Voir le glossaire par livre</string>
+    <string name="st_glossary_by_book_desc">Gérer le glossaire de chaque livre. Les termes du livre priment sur le glossaire global.</string>
+    <string name="st_glossary_search_books">Rechercher des livres</string>
+    <string name="st_glossary_filter_all">Tous</string>
+    <string name="st_glossary_source_local">Local</string>
+    <string name="st_glossary_source_extra">Sources extra</string>
+    <string name="st_glossary_loading_books">Chargement des livres…</string>
+    <string name="st_glossary_no_books">Aucun livre pour le moment. Ajoutez un livre pour gérer son glossaire.</string>
+    <string name="st_glossary_no_matching_books">Aucun livre ne correspond à la recherche ou au filtre.</string>
 </resources>

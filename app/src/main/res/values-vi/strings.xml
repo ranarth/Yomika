@@ -1905,4 +1905,13 @@
     <string name="st_glossary_empty">Chưa có thuật ngữ. Thêm tiêu đề hoặc tên để không bị dịch.</string>
     <string name="st_glossary_count_fmt">%1$d thuật ngữ</string>
     <string name="st_glossary_keep">Giữ nguyên</string>
+    <string name="st_glossary_by_book">Xem bảng thuật ngữ theo sách</string>
+    <string name="st_glossary_by_book_desc">Quản lý thuật ngữ của từng sách. Thuật ngữ theo sách ưu tiên hơn toàn cục.</string>
+    <string name="st_glossary_search_books">Tìm sách</string>
+    <string name="st_glossary_filter_all">Tất cả</string>
+    <string name="st_glossary_source_local">Cục bộ</string>
+    <string name="st_glossary_source_extra">Nguồn bổ sung</string>
+    <string name="st_glossary_loading_books">Đang tải sách…</string>
+    <string name="st_glossary_no_books">Chưa có sách. Thêm sách để quản lý thuật ngữ.</string>
+    <string name="st_glossary_no_matching_books">Không có sách khớp tìm kiếm hoặc bộ lọc.</string>
 </resources>
