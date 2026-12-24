@@ -3,7 +3,9 @@ package ranarth.yomika.app.features.settings.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,8 +23,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.OpenInFull
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -35,6 +44,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,45 +103,88 @@ private fun pairLabel(term: GlossaryTerm): String {
     return "${src.ifBlank { "Auto" }.uppercase()} → ${dst.ifBlank { "?" }.uppercase()}"
 }
 
+
+/** Scaffold padding is vertical only; glossary pages own the 16dp side inset
+ *  (same as SettingsPage) so cards align with the shell header. */
+private fun glossaryPagePadding(padding: PaddingValues) = PaddingValues(
+    start = MiruSpace.L,
+    end = MiruSpace.L,
+    top = padding.calculateTopPadding() + MiruSpace.Xs,
+    bottom = padding.calculateBottomPadding() + MiruSpace.Xl,
+)
+
+@Composable
+private fun GlossaryBadge(text: String, filled: Boolean = false) {
+    val extra = LocalMiruExtraColors.current
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(percent = 50))
+            .background(
+                if (filled) extra.accent
+                else MaterialTheme.colorScheme.surfaceVariant,
+            )
+            .padding(horizontal = MiruSpace.S, vertical = MiruSpace.Xxs),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (filled) extra.onAccent else extra.muted,
+            maxLines = 1,
+        )
+    }
+}
+
+private fun langName(code: String): String =
+    if (code.isBlank()) "Auto" else uiLanguageName(code)
+
+private fun pairNames(): String =
+    langName(AppSettings.globalSource) + " → " +
+        if (AppSettings.globalTarget.isBlank()) "—"
+        else langName(AppSettings.globalTarget)
+
 @Composable
 private fun TermCard(
     term: GlossaryTerm,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    MiruCard(modifier = Modifier.fillMaxWidth()) {
+    MiruCard(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(MiruSpace.L),
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            Text(
+                text = term.source + "  →  " + term.target.ifBlank { term.source },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            pairLabel(term).takeIf { it.isNotEmpty() }?.let { GlossaryBadge(it) }
+        }
+        if (term.note.isNotBlank()) {
+            Spacer(Modifier.height(MiruSpace.Xs))
+            Text(
+                text = term.note,
+                style = MaterialTheme.typography.bodyMedium,
+                color = LocalMiruExtraColors.current.muted,
+            )
+        }
+        Spacer(Modifier.height(MiruSpace.M))
+        MiruRowDivider()
+        Spacer(Modifier.height(MiruSpace.S))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = term.source + " → " + term.target.ifBlank { term.source },
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (term.note.isNotBlank()) {
-                    Text(
-                        text = term.note,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = LocalMiruExtraColors.current.muted,
-                    )
-                }
-                val badges = buildList {
-                    add(
-                        stringResource(
-                            if (term.preserveAsIs) R.string.st_glossary_keep
-                            else R.string.st_glossary_custom,
-                        ),
-                    )
-                    if (term.caseSensitive) add(stringResource(R.string.st_glossary_case))
-                    pairLabel(term).takeIf { it.isNotEmpty() }?.let(::add)
-                }
-                Text(
-                    text = badges.joinToString(" · "),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = LocalMiruExtraColors.current.accent,
-                )
+            GlossaryBadge(
+                stringResource(
+                    if (term.preserveAsIs) R.string.st_glossary_keep
+                    else R.string.st_glossary_custom,
+                ),
+                filled = term.preserveAsIs,
+            )
+            if (term.caseSensitive) {
+                Spacer(Modifier.width(MiruSpace.S))
+                GlossaryBadge("Aa  " + stringResource(R.string.st_glossary_case))
             }
+            Spacer(Modifier.weight(1f))
             MiruIconButton(
                 icon = Icons.Outlined.Edit,
                 contentDescription = stringResource(R.string.st_glossary_edit),
@@ -455,18 +509,28 @@ private fun BookRow(
                 text = stringResource(
                     if (book.isLocalGlossaryBook()) R.string.st_glossary_source_local
                     else R.string.st_glossary_source_extra,
-                ) + " · " + book.sourceLabel + " · " +
-                    stringResource(R.string.st_glossary_count_fmt, count),
+                ) + " · " + book.sourceLabel,
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalMiruExtraColors.current.muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            Spacer(Modifier.height(MiruSpace.Xs))
+            Row(horizontalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
+                GlossaryBadge(
+                    stringResource(R.string.st_glossary_count_fmt, count),
+                    filled = count > 0,
+                )
+                GlossaryBadge(pairLabel(GlossaryTerm("", "")).ifBlank {
+                    AppSettings.globalSource.ifBlank { "Auto" }.uppercase() +
+                        " → " + AppSettings.globalTarget.ifBlank { "—" }.uppercase()
+                })
+            }
         }
         if (expanded != null) {
             MiruIconButton(
                 icon = if (expanded) Icons.Outlined.ExpandLess
-                else Icons.Outlined.ExpandMore,
+                else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                 contentDescription = stringResource(R.string.st_glossary_by_book),
                 onClick = onClick,
             )
@@ -561,6 +625,7 @@ fun BookGlossaryManagerSheet(
 /**
  * Global Glossary Manager full page: active pair, search across books and
  * terms, Semua/Global/Per Buku tabs, global terms, expandable book cards.
+ * Structure follows the Stitch reference; all colors/type are Yomika theme.
  */
 @Composable
 fun GlobalGlossaryManagerScreen(
@@ -573,11 +638,14 @@ fun GlobalGlossaryManagerScreen(
     var tab by remember { mutableStateOf(0) } // 0 all, 1 global, 2 per book
     var expandedUrl by remember { mutableStateOf<String?>(null) }
     var addingGlobal by remember { mutableStateOf(false) }
+    var showAllGlobal by remember { mutableStateOf(false) }
     LaunchedEffect(provider) {
         books = runCatching { provider.books() }.getOrDefault(emptyList())
     }
     val q = query.trim()
     val globalTerms = termsFor(null).filter { it.matches(q) }
+    val visibleGlobal = if (showAllGlobal || q.isNotEmpty()) globalTerms
+        else globalTerms.take(3)
     val visibleBooks = books.orEmpty().filter { book ->
         q.isEmpty() || book.title.contains(q, true) ||
             termsFor(book.bookUrl).any { it.matches(q) }
@@ -585,24 +653,46 @@ fun GlobalGlossaryManagerScreen(
         compareByDescending<LibraryBook> { termsFor(it.bookUrl).size }
             .thenBy { it.title.lowercase() },
     )
+    val perBookTotal = visibleBooks.sumOf { termsFor(it.bookUrl).size }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = contentPadding,
+        contentPadding = glossaryPagePadding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
         item {
-            MiruCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.st_glossary_active_pair),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = LocalMiruExtraColors.current.muted,
-                )
-                Text(
-                    text = (AppSettings.globalSource.ifBlank { "Auto" }) + " → " +
-                        AppSettings.globalTarget.ifBlank { "—" },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+            MiruCard(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(MiruSpace.L),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.st_glossary_active_pair)
+                                .uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = LocalMiruExtraColors.current.muted,
+                        )
+                        Spacer(Modifier.height(MiruSpace.Xs))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Outlined.Translate,
+                                contentDescription = null,
+                                tint = LocalMiruExtraColors.current.accent,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(Modifier.width(MiruSpace.S))
+                            Text(
+                                text = pairNames(),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                    GlossaryBadge(
+                        stringResource(R.string.st_glossary_active),
+                        filled = true,
+                    )
+                }
             }
         }
         item {
@@ -630,16 +720,37 @@ fun GlobalGlossaryManagerScreen(
         }
         if (tab != 2) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(R.string.st_glossary_global_tab),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    MiruButton(onClick = { addingGlobal = true },
-                        style = MiruButtonStyle.Primary) {
-                        Text(stringResource(R.string.st_glossary_add_global))
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Outlined.Public,
+                            contentDescription = null,
+                            tint = LocalMiruExtraColors.current.accent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(MiruSpace.S))
+                        Text(
+                            text = stringResource(R.string.st_glossary_global_section),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        MiruButton(onClick = { addingGlobal = true },
+                            style = MiruButtonStyle.Primary) {
+                            Icon(
+                                Icons.Outlined.Add,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(MiruSpace.Xs))
+                            Text(stringResource(R.string.st_glossary_add_global))
+                        }
                     }
+                    Spacer(Modifier.height(MiruSpace.Xs))
+                    Text(
+                        text = stringResource(R.string.st_glossary_global_section_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalMiruExtraColors.current.muted,
+                    )
                 }
             }
             if (globalTerms.isEmpty()) {
@@ -651,19 +762,62 @@ fun GlobalGlossaryManagerScreen(
                     )
                 }
             }
-            items(globalTerms, key = { "g:" + it.source + it.caseSensitive }) { term ->
+            items(visibleGlobal, key = { "g:" + it.source + it.caseSensitive }) { term ->
                 var editing by remember(term) { mutableStateOf(false) }
                 TermCard(term, onEdit = { editing = true },
                     onDelete = { saveTerms(null, termsFor(null) - term) })
                 if (editing) GlossaryTermEditorSheet(null, term) { editing = false }
             }
+            if (!showAllGlobal && q.isEmpty() && globalTerms.size > 3) {
+                item {
+                    MiruCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { showAllGlobal = true },
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.st_glossary_view_all_fmt, globalTerms.size,
+                            ) + "  ›",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LocalMiruExtraColors.current.accent,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
         }
         if (tab != 1) {
             item {
-                Text(
-                    text = stringResource(R.string.st_glossary_per_book_tab),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Outlined.MenuBook,
+                            contentDescription = null,
+                            tint = LocalMiruExtraColors.current.accent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(MiruSpace.S))
+                        Text(
+                            text = stringResource(R.string.st_glossary_per_book_section) +
+                                " (${visibleBooks.size})",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.st_glossary_total_fmt, perBookTotal,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = LocalMiruExtraColors.current.muted,
+                        )
+                    }
+                    Spacer(Modifier.height(MiruSpace.Xs))
+                    Text(
+                        text = stringResource(R.string.st_glossary_per_book_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalMiruExtraColors.current.muted,
+                    )
+                }
             }
             if (books == null) {
                 item { Text(stringResource(R.string.st_glossary_loading_books)) }
@@ -678,30 +832,60 @@ fun GlobalGlossaryManagerScreen(
             }
             items(visibleBooks, key = { it.bookUrl }) { book ->
                 val expanded = expandedUrl == book.bookUrl
-                MiruCard(modifier = Modifier.fillMaxWidth()) {
+                val bookTerms = termsFor(book.bookUrl).filter { it.matches(q) }
+                MiruCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(MiruSpace.L),
+                ) {
                     BookRow(book, termsFor(book.bookUrl).size, expanded) {
                         expandedUrl = if (expanded) null else book.bookUrl
                     }
                     if (expanded) {
-                        termsFor(book.bookUrl).filter { it.matches(q) }.forEach { term ->
+                        Spacer(Modifier.height(MiruSpace.S))
+                        MiruRowDivider()
+                        Spacer(Modifier.height(MiruSpace.S))
+                        if (bookTerms.isEmpty()) {
                             Text(
-                                text = term.source + " → " +
-                                    term.target.ifBlank { term.source } + " · " +
-                                    stringResource(
+                                stringResource(R.string.st_glossary_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = LocalMiruExtraColors.current.muted,
+                            )
+                        }
+                        bookTerms.take(5).forEach { term ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = term.source + " → " +
+                                        term.target.ifBlank { term.source },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = stringResource(
                                         if (term.preserveAsIs) R.string.st_glossary_keep
                                         else R.string.st_glossary_custom,
                                     ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = LocalMiruExtraColors.current.muted,
+                                )
+                            }
+                            Spacer(Modifier.height(MiruSpace.Xs))
                         }
                         Spacer(Modifier.height(MiruSpace.S))
-                        MiruButton(
-                            onClick = { onOpenBook(book) },
-                            style = MiruButtonStyle.Primary,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(R.string.st_glossary_manage_book))
+                        Row {
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                text = stringResource(
+                                    R.string.st_glossary_manage_count_fmt,
+                                    termsFor(book.bookUrl).size,
+                                ) + "  ›",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = LocalMiruExtraColors.current.accent,
+                                modifier = Modifier.clickable { onOpenBook(book) }
+                                    .padding(vertical = MiruSpace.Xs),
+                            )
                         }
                     }
                 }
@@ -710,6 +894,45 @@ fun GlobalGlossaryManagerScreen(
     }
     if (addingGlobal) {
         GlossaryTermEditorSheet(null, null, onClose = { addingGlobal = false })
+    }
+}
+
+/** Edit the active global pair (codes) from the book glossary page. */
+@Composable
+private fun PairEditorSheet(onClose: () -> Unit) {
+    var source by remember { mutableStateOf(AppSettings.globalSource) }
+    var target by remember { mutableStateOf(AppSettings.globalTarget) }
+    AppBottomSheet(
+        title = stringResource(R.string.st_glossary_change_pair),
+        description = stringResource(R.string.st_glossary_active_pair),
+        onClose = onClose,
+    ) {
+        Column {
+            Row(horizontalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
+                MiruTextField(
+                    value = source,
+                    onValueChange = { source = it.trim().lowercase() },
+                    label = stringResource(R.string.st_glossary_source_lang),
+                    modifier = Modifier.weight(1f),
+                )
+                MiruTextField(
+                    value = target,
+                    onValueChange = { target = it.trim().lowercase() },
+                    label = stringResource(R.string.st_glossary_target_lang),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(MiruSpace.M))
+            MiruButton(
+                onClick = {
+                    AppSettings.globalSource = source
+                    AppSettings.globalTarget = target
+                    onClose()
+                },
+                style = MiruButtonStyle.Primary,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.st_glossary_save)) }
+        }
     }
 }
 
@@ -724,29 +947,58 @@ fun BookGlossaryScreen(
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(TermFilter.All) }
     var adding by remember { mutableStateOf(false) }
+    var pairEditing by remember { mutableStateOf(false) }
     val scopeUrl = if (tabBook) bookUrl else null
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = contentPadding,
+        contentPadding = glossaryPagePadding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
         item {
-            Column {
-                Text(
-                    text = stringResource(R.string.st_glossary),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = bookTitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = LocalMiruExtraColors.current.muted,
-                )
-                Spacer(Modifier.height(MiruSpace.S))
-                MiruCard(modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.st_glossary),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = bookTitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalMiruExtraColors.current.muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                MiruButton(onClick = { adding = true },
+                    style = MiruButtonStyle.Primary) {
+                    Icon(
+                        Icons.Outlined.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(MiruSpace.Xs))
+                    Text(stringResource(R.string.st_glossary_add_short))
+                }
+            }
+        }
+        item {
+            MiruCard(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(MiruSpace.L),
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon(
+                        Icons.Outlined.Shield,
+                        contentDescription = null,
+                        tint = LocalMiruExtraColors.current.accent,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(MiruSpace.M))
                     Text(
                         text = stringResource(R.string.st_glossary_priority),
                         style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             }
@@ -764,13 +1016,39 @@ fun BookGlossaryScreen(
             )
         }
         item {
-            Text(
-                text = stringResource(R.string.st_glossary_active_pair) + ": " +
-                    AppSettings.globalSource.ifBlank { "Auto" } + " → " +
-                    AppSettings.globalTarget.ifBlank { "—" },
-                style = MaterialTheme.typography.bodyMedium,
-                color = LocalMiruExtraColors.current.muted,
-            )
+            MiruCard(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(MiruSpace.L),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlossaryBadge(
+                        langName(AppSettings.globalSource) +
+                            if (AppSettings.globalSource.isBlank()) ""
+                            else " (${AppSettings.globalSource.uppercase()})",
+                    )
+                    Spacer(Modifier.width(MiruSpace.S))
+                    Icon(
+                        Icons.Outlined.Language,
+                        contentDescription = null,
+                        tint = LocalMiruExtraColors.current.muted,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(MiruSpace.S))
+                    GlossaryBadge(
+                        if (AppSettings.globalTarget.isBlank()) "—"
+                        else langName(AppSettings.globalTarget) +
+                            " (${AppSettings.globalTarget.uppercase()})",
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = stringResource(R.string.st_glossary_change_pair),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalMiruExtraColors.current.accent,
+                        modifier = Modifier.clickable { pairEditing = true }
+                            .padding(vertical = MiruSpace.Xs),
+                    )
+                }
+            }
         }
         item {
             MiruSearchField(
@@ -794,15 +1072,10 @@ fun BookGlossaryScreen(
         }
         item {
             TermList(scopeUrl, query, filter)
-            Spacer(Modifier.height(MiruSpace.S))
-            MiruButton(
-                onClick = { adding = true },
-                style = MiruButtonStyle.Primary,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.st_glossary_add)) }
         }
     }
     if (adding) {
         GlossaryTermEditorSheet(scopeUrl, null, onClose = { adding = false })
     }
+    if (pairEditing) PairEditorSheet { pairEditing = false }
 }
