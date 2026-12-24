@@ -218,6 +218,7 @@ fun ManageExtensionsScreen(
 
     val all = plugins.orEmpty()
     val installed = remember(all) { all.filter { it.installed } }
+    val repository = remember(all) { all.filter { !it.installed } }
     val updates = remember(installed) { installed.count { it.updateAvailable } }
     val languages = remember(all) { all.map { it.language }.distinct().sorted() }
     val installedShown = remember(all, filters) {
@@ -306,10 +307,24 @@ fun ManageExtensionsScreen(
         }
     }
 
-    // Two phases: paint what is already local/on disk, then refresh the
-    // repository in the background while the old rows stay visible.
-    LaunchedEffect(provider) {
+    // On every entry, two phases: paint what is already local/on disk, then
+    // refresh the repository in the background while the old rows stay
+    // visible. Filters persist across visits, so a stale type/language/status
+    // filter from an earlier visit can hide every installed source and read
+    // as "Installed (0)" even though Finder lists them; when the loaded rows
+    // prove that is happening, drop the stale filter instead of showing an
+    // empty installed list.
+    LaunchedEffect(Unit) {
         reload()
+        val loaded = plugins.orEmpty()
+        if (filters != ExtensionFilters() &&
+            loaded.any { it.installed } &&
+            loaded.filter { it.installed }
+                .applyFilters(filters, installedTab = true)
+                .isEmpty()
+        ) {
+            filters = ExtensionFilters()
+        }
         refreshRepository()
     }
 
@@ -480,7 +495,7 @@ fun ManageExtensionsScreen(
                         MiruSectionCard(
                             title = stringResource(
                                 R.string.finder_tab_installed_fmt,
-                                installedShown.size,
+                                installed.size,
                             ),
                             trailing = if (updates >= 1) {
                                 {
@@ -596,7 +611,7 @@ fun ManageExtensionsScreen(
                         MiruSectionCard(
                             title = stringResource(
                                 R.string.finder_tab_catalogue_fmt,
-                                repositoryShown.size,
+                                repository.size,
                             ),
                             contentPadding = PaddingValues(0.dp),
                         ) {

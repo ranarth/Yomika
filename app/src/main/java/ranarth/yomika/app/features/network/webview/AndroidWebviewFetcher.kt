@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Looper
 import android.os.Message
 import android.os.SystemClock
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import androidx.webkit.WebViewCompat
@@ -220,7 +221,12 @@ internal class AndroidWebviewFetcher(
         }.take(WebviewCaptureOptions.MAX_CLICKS)
         val waitFor = options.waitForSelector?.let { WebviewClickSelector.extract(it) }
         if (options.waitForSelector != null && waitFor == null) return null
-        if (!tryAcquire(startedAt)) {
+        // Queue for a slot instead of an instant nil: reading a manga is a
+        // chain of captures (chapter list, pages, next chapter) and a nil
+        // here reads to the user as an empty chapter. The wait is bounded
+        // so the plugin call budget (90 s) still holds: queue + page budget
+        // (30 s max) stays inside it.
+        if (!acquireSlot(CAPTURE_QUEUE_WAIT_MS)) {
             MiruCoreLogger.d(TAG, "event=webview-capture host=$host result=rate-limited")
             return null
         }
@@ -290,6 +296,7 @@ internal class AndroidWebviewFetcher(
                 TAG,
                 "event=webview-capture host=$host media=${result?.media?.size ?: 0} " +
                     "requests=${result?.requests?.size ?: 0} " +
+                    "html=${result?.html?.length ?: -1} " +
                     "seen=${hosts ?: "-"} " +
                     "elapsed=${SystemClock.uptimeMillis() - startedAt}ms",
             )
@@ -312,6 +319,28 @@ internal class AndroidWebviewFetcher(
         inFlight++
         fetchStarts.addLast(nowMs)
         true
+    }
+
+    // Bounded queue for a launch slot (capture lane): polls the same policy
+    // tryAcquire enforces, sleeping outside the lock until a slot frees or
+    // the wait budget runs out. Cancellation while waiting takes no slot.
+    private suspend fun acquireSlot(waitMs: Long): Boolean {
+        val waitDeadline = SystemClock.uptimeMillis() + waitMs
+        while (true) {
+            val now = SystemClock.uptimeMillis()
+            if (tryAcquire(now)) return true
+            if (now >= waitDeadline) return false
+            // Sleep until the oldest launch leaves the window (or a short
+            // poll when only the in-flight slot is busy).
+            val untilWindowFree = synchronized(rateLock) {
+                fetchStarts.firstOrNull()?.let { it + WebviewFetchLimit.WINDOW_MS - now }
+            }
+            val sleep = minOf(
+                waitDeadline - now,
+                untilWindowFree?.coerceIn(50L, 1_000L) ?: 250L,
+            )
+            if (sleep > 0) delay(sleep)
+        }
     }
 
     private fun release() {
@@ -481,6 +510,7 @@ internal class AndroidWebviewFetcher(
                 val popup = WebView(context)
                 cookieManager.setAcceptThirdPartyCookies(popup, true)
                 applySettings(popup)
+                sizeViewport(popup)
                 popup.webViewClient = client
                 popup.webChromeClient = this
                 popups += popup
@@ -528,12 +558,30 @@ internal class AndroidWebviewFetcher(
             }
         }
 
+        // A WebView that is never attached or measured has a 0x0 viewport:
+        // window.innerHeight is 0, IntersectionObserver never fires and
+        // viewport-gated readers (Comix mounts page imgs only for the
+        // visible window) render placeholders forever, so the capture
+        // returns a shell with no pages. Give every hidden page the real
+        // display size before it loads.
+        private fun sizeViewport(target: WebView) {
+            val metrics = context.resources.displayMetrics
+            val width = metrics.widthPixels.takeIf { it > 0 } ?: FALLBACK_VIEWPORT_WIDTH
+            val height = metrics.heightPixels.takeIf { it > 0 } ?: FALLBACK_VIEWPORT_HEIGHT
+            target.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+            )
+            target.layout(0, 0, width, height)
+        }
+
         private fun start() {
             // Third-party cookies come from the same shared store; the setter
             // needs this WebView, so it is the one cookie call that stays on
             // Main (it does not touch disk).
             cookieManager.setAcceptThirdPartyCookies(web, true)
             applySettings(web)
+            sizeViewport(web)
             // Probe before the page's own scripts, when the platform supports
             // it; onPageStarted/commitVisible below stay as the fallback.
             if (captureOptions?.probe == true &&
@@ -583,7 +631,14 @@ internal class AndroidWebviewFetcher(
 
         suspend fun run(timeoutMs: Long): String? {
             val deadline = SystemClock.uptimeMillis() + timeoutMs
-            awaitDocument(deadline)
+            // Same reserve as runCapture: a document that never finishes
+            // must not eat the DOM read below.
+            val documentDeadline = if (timeoutMs > DOM_READ_RESERVE_MS + MIN_DOCUMENT_WAIT_MS) {
+                deadline - DOM_READ_RESERVE_MS
+            } else {
+                deadline
+            }
+            awaitDocument(documentDeadline)
             if (blocked || challenged) return null
 
             clickSelector?.let { selector ->
@@ -595,7 +650,7 @@ internal class AndroidWebviewFetcher(
                 if (blocked || challenged) return null
             }
 
-            while (SystemClock.uptimeMillis() < deadline) {
+            while (true) {
                 if (blocked || challenged) return null
                 val html = evaluate(WebviewScripts.HTML)
                 if (html != null) {
@@ -609,6 +664,7 @@ internal class AndroidWebviewFetcher(
                     // contains it can satisfy the call.
                     if (expect.isNullOrBlank() || html.contains(expect)) return html
                 }
+                if (SystemClock.uptimeMillis() >= deadline) break
                 delay(POLL_MS)
             }
             // Non-blank expect never matched: null, never the pre-click/last
@@ -621,13 +677,32 @@ internal class AndroidWebviewFetcher(
         // never blocks the result; the HTML is whatever the player shows.
         suspend fun runCapture(timeoutMs: Long): WebviewCaptureResult? {
             val options = captureOptions ?: return null
-            val deadline = SystemClock.uptimeMillis() + timeoutMs
-            awaitDocument(deadline)
+            val startedAt = SystemClock.uptimeMillis()
+            val deadline = startedAt + timeoutMs
+            // onPageFinished may never fire on a page with long-lived
+            // subresources; waiting for it must not eat the settle + DOM
+            // read, or the capture returns html=null (a shell the plugin
+            // discards as "pages are empty") even though the DOM was
+            // readable the whole time. Reserve settle + read time.
+            val reserveMs = options.settleMs + DOM_READ_RESERVE_MS
+            val documentDeadline = if (timeoutMs > reserveMs + MIN_DOCUMENT_WAIT_MS) {
+                deadline - reserveMs
+            } else {
+                deadline
+            }
+            awaitDocument(documentDeadline)
             if (blocked || challenged) return null
 
             // A selector wait/click that never resolves must not eat the whole
-            // budget: the intercepted requests are already the answer.
-            options.waitForSelector?.let { awaitSelector(it, boundedDeadline(deadline, SELECTOR_WAIT_MS)) }
+            // budget: the intercepted requests are already the answer. The
+            // wait also stops early enough to leave the settle its time.
+            options.waitForSelector?.let {
+                val waitDeadline = minOf(
+                    boundedDeadline(deadline, SELECTOR_WAIT_MS),
+                    maxOf(SystemClock.uptimeMillis(), deadline - options.settleMs),
+                )
+                awaitSelector(it, waitDeadline)
+            }
 
             val steps = ArrayList<CaptureStep>()
             if (options.clickSelectors.isNotEmpty()) {
@@ -658,7 +733,9 @@ internal class AndroidWebviewFetcher(
 
             var html: String? = null
             val expectMarker = options.expect
-            while (SystemClock.uptimeMillis() < deadline) {
+            // At least one DOM read even when the earlier waits consumed the
+            // budget: a readable DOM past the deadline beats html=null.
+            while (true) {
                 if (blocked || challenged) return null
                 html = evaluate(WebviewScripts.HTML)
                 if (html != null) {
@@ -675,8 +752,10 @@ internal class AndroidWebviewFetcher(
                         break
                     }
                 }
+                if (SystemClock.uptimeMillis() >= deadline) break
                 delay(POLL_MS)
             }
+            if (html == null) html = lastHtml
             // A null HTML here means only the DOM read timed out; the capture is
             // still the requests/media the page actually loaded.
             val requests = recorder?.snapshot().orEmpty()
@@ -756,6 +835,15 @@ internal class AndroidWebviewFetcher(
         const val POLL_MS = 500L
         const val MAX_FETCH_MS = 20_000L
         const val MAX_CAPTURE_MS = 30_000L
+        // Capture queue wait: with the 30 s page budget this stays inside
+        // the plugin's 90 s call ceiling.
+        const val CAPTURE_QUEUE_WAIT_MS = 40_000L
+        // Time kept back from the document wait for the final DOM read, and
+        // the shortest document wait worth reserving against.
+        const val DOM_READ_RESERVE_MS = 3_000L
+        const val MIN_DOCUMENT_WAIT_MS = 5_000L
+        const val FALLBACK_VIEWPORT_WIDTH = 1080
+        const val FALLBACK_VIEWPORT_HEIGHT = 1920
         // A missing waitFor/click target still leaves time to settle and report
         // the requests the page already made.
         const val SELECTOR_WAIT_MS = 10_000L
