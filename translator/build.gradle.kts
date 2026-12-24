@@ -29,13 +29,13 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // Root monorepo has :mirutime-core as a project. A standalone
+            // Root monorepo has :yomika-lib as a project. A standalone
             // translator build resolves the sibling included build by module
             // coordinates, so no version is hard-coded anywhere.
-            val coreDependency: Any = if (project.findProject(":mirutime-core") != null) {
-                project(":mirutime-core")
+            val coreDependency: Any = if (project.findProject(":yomika-lib") != null) {
+                project(":yomika-lib")
             } else {
-                "dev.mirutime:mirutime-core"
+                "dev.mirutime:yomika-lib"
             }
             api(coreDependency)
             api(libs.kotlinx.coroutines.core)

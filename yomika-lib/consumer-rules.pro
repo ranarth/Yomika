@@ -1,4 +1,4 @@
-# Consumer R8/ProGuard rules packaged into mirutime-core-android.aar
+# Consumer R8/ProGuard rules packaged into yomika-lib-android.aar
 # (becomes proguard.txt inside the AAR; a consuming app's R8 picks them up
 # automatically — nothing to wire in the app).
 #
@@ -43,7 +43,7 @@
 -keep class org.yaml.snakeyaml.** { *; }
 
 # --- kotlinx-serialization: nothing added, on purpose ----------------------
-# Checked: mirutime-core defines no reflective/polymorphic serializers of its
+# Checked: yomika-lib defines no reflective/polymorphic serializers of its
 # own — no SerializersModule, no @Polymorphic, no hand-written KSerializer;
 # every serializer is @Serializable-generated and reached statically through
 # reified serializer<T>(). The runtime already ships its consumer rules in

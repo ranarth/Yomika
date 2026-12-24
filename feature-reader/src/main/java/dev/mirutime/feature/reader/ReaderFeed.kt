@@ -9,7 +9,7 @@ import dev.mirutime.app.features.reader.document.mangaPages
 data class ReaderError(val message: String)
 
 // Content failure translated at the app boundary: feature-reader cannot import
-// :mirutime-core, so the typed PluginError becomes plain strings here. The
+// :yomika-lib, so the typed PluginError becomes plain strings here. The
 // message is the redacted detail (source, operation, host+path), never a URL.
 class ReaderLoadFailure(
     val title: String,

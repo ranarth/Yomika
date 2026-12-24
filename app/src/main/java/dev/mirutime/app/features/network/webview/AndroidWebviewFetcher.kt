@@ -775,7 +775,7 @@ internal class AndroidWebviewFetcher(
 
         // Same key PluginHttpClient uses for Cooldown/host locks (core
         // normalizeHost: lowercase, no www, no port). Duplicated because that
-        // helper is internal to :mirutime-core.
+        // helper is internal to :yomika-lib.
         fun normalizeHostKey(raw: String?): String =
             raw.orEmpty().trim('[', ']').lowercase().removePrefix("www.")
 

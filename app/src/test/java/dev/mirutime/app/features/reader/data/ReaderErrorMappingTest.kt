@@ -16,7 +16,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 // The reader's content source turns the download-shaped typed failure into a
-// plain-string ReaderLoadFailure: feature-reader cannot import :mirutime-core.
+// plain-string ReaderLoadFailure: feature-reader cannot import :yomika-lib.
 class ReaderErrorMappingTest {
 
     private val login = PluginError.UserMessage(

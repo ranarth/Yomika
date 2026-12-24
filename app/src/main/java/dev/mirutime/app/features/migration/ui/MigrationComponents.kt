@@ -1170,7 +1170,7 @@ private fun MigrationStatusPill(row: BookMigrationEntity) {
 
 @Composable
 fun migrationStatusLabel(row: BookMigrationEntity): String = stringResource(
-    // Stored status values; the core constants are internal to :mirutime-data.
+    // Stored status values; the core constants are internal to :yomika-data.
     when (row.status) {
         "running" -> R.string.migration_status_running
         "completed" -> R.string.migration_status_completed
