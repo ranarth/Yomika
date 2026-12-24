@@ -1817,6 +1817,11 @@
     <string name="opds_reason_unsupported">biçim desteklenmiyor</string>
     <string name="shelf_all">Tümü</string>
     <string name="book_menu_more">Diğer seçenekler</string>
+    <string name="book_action_edit_title">Başlığı düzenle</string>
+    <string name="book_edit_title_desc">Kitaplığında özgün başlık yerine gösterilir.</string>
+    <string name="book_edit_title_hint">Kitap başlığı</string>
+    <string name="book_title_updated">Başlık güncellendi</string>
+    <string name="book_title_update_failed">Başlık güncellenemedi</string>
     <string name="book_action_change_cover">Kapağı değiştir</string>
     <string name="book_action_reset_cover">Kapağı sıfırla</string>
     <string name="book_action_reload_chapters">Bölümleri tam yeniden ayrıştır</string>

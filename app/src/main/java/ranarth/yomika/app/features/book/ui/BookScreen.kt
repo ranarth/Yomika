@@ -148,6 +148,7 @@ import ranarth.yomika.uikit.MiruSize
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.compactTouchTarget
 import ranarth.yomika.uikit.AppBottomSheet
+import ranarth.yomika.uikit.MiruTextField
 import ranarth.yomika.app.design.components.BookCover
 import ranarth.yomika.uikit.CardProgressBar
 import ranarth.yomika.uikit.MiruCard
@@ -445,6 +446,7 @@ internal fun BookScreen(
     var toolsExpanded by rememberSaveable { mutableStateOf(false) }
     var translatorSheetOpen by rememberSaveable { mutableStateOf(false) }
     var glossarySheetOpen by rememberSaveable { mutableStateOf(false) }
+    var editTitleSheetOpen by rememberSaveable { mutableStateOf(false) }
     var migrationSheetOpen by rememberSaveable { mutableStateOf(false) }
     var epubSheetOpen by rememberSaveable { mutableStateOf(false) }
     var selectSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -1751,6 +1753,7 @@ internal fun BookScreen(
                     catalogEntry = catalogEntry,
                     onOpenCatalog = { current.originCatalogUrl?.let(onOpenCatalog) },
                     hasCustomCover = hasCustomCover,
+                    onEditTitle = { editTitleSheetOpen = true },
                     onChangeCover = {
                         coverPickerLauncher.launch(arrayOf("image/*"))
                     },
@@ -2422,6 +2425,38 @@ internal fun BookScreen(
                 onClose = { glossarySheetOpen = false },
             )
         }
+        if (editTitleSheetOpen) {
+            EditTitleSheet(
+                initial = current.title,
+                onClose = { editTitleSheetOpen = false },
+                onConfirm = { newTitle ->
+                    editTitleSheetOpen = false
+                    ioScope.launch {
+                        when (val res = provider.setBookTitle(bookUrl, newTitle)) {
+                            is Outcome.Ok -> {
+                                val saved = res.value
+                                if (saved != null) {
+                                    book = book?.copy(title = saved)
+                                    bookToast(
+                                        context,
+                                        resources.getString(R.string.book_title_updated),
+                                    )
+                                } else {
+                                    bookToast(
+                                        context,
+                                        resources.getString(R.string.book_title_update_failed),
+                                    )
+                                }
+                            }
+                            is Outcome.Err -> bookToast(
+                                context,
+                                resources.getString(R.string.book_title_update_failed),
+                            )
+                        }
+                    }
+                },
+            )
+        }
         if (translatorSheetOpen) {
             TranslatorSheet(
                 bookUrl = current.bookUrl,
@@ -2757,6 +2792,34 @@ private fun ChaptersSkeleton() {
     }
 }
 
+// Rename sheet on the bottom-sheet standard (like ShelfEditSheet): the
+// stored title prefilled, Save only for a non-blank changed name.
+@Composable
+private fun EditTitleSheet(
+    initial: String,
+    onClose: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var name by remember(initial) { mutableStateOf(initial) }
+    val trimmed = name.trim()
+    AppBottomSheet(
+        title = stringResource(R.string.book_action_edit_title),
+        description = stringResource(R.string.book_edit_title_desc),
+        onClose = onClose,
+        doneLabel = stringResource(R.string.st_save),
+        doneEnabled = trimmed.isNotEmpty() && trimmed != initial.trim(),
+        onDone = { onConfirm(trimmed) },
+    ) {
+        MiruTextField(
+            value = name,
+            onValueChange = { name = it },
+            placeholder = stringResource(R.string.book_edit_title_hint),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
 // Book header card: cover left, texts right, the shelf chip pinned to the
 // bottom of the text column, then a hairline and the genre/tag pool — one
 // plate instead of three loose blocks (card + shelf row + chip strip). The
@@ -2782,6 +2845,7 @@ private fun AnnounceCard(
     catalogEntry: Boolean = false,
     onOpenCatalog: () -> Unit = {},
     hasCustomCover: Boolean = false,
+    onEditTitle: () -> Unit = {},
     onChangeCover: () -> Unit = {},
     onResetCover: () -> Unit = {},
     onReloadChapters: () -> Unit = {},
@@ -2854,6 +2918,13 @@ private fun AnnounceCard(
                             // A catalogue entry is not a library row yet: setting a
                             // cover would add it silently and hit the network.
                             if (!catalogEntry) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.book_action_edit_title)) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onEditTitle()
+                                    },
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.book_action_change_cover)) },
                                     onClick = {

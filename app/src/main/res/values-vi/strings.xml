@@ -1803,6 +1803,11 @@
     <string name="opds_reason_unsupported">định dạng không được hỗ trợ</string>
     <string name="shelf_all">Tất cả</string>
     <string name="book_menu_more">Tùy chọn khác</string>
+    <string name="book_action_edit_title">Sửa tiêu đề</string>
+    <string name="book_edit_title_desc">Hiển thị trong thư viện thay cho tiêu đề gốc.</string>
+    <string name="book_edit_title_hint">Tiêu đề sách</string>
+    <string name="book_title_updated">Đã cập nhật tiêu đề</string>
+    <string name="book_title_update_failed">Không thể cập nhật tiêu đề</string>
     <string name="book_action_change_cover">Đổi bìa</string>
     <string name="book_action_reset_cover">Đặt lại bìa</string>
     <string name="book_action_reload_chapters">Phân tích lại toàn bộ chương</string>

@@ -124,6 +124,12 @@ interface BookDataProvider {
     suspend fun hasUserCover(bookUrl: String): Boolean = false
 
     /**
+     * Renames the stored book (user-edited title). Returns the saved title,
+     * or null when there is no stored row to rename.
+     */
+    suspend fun setBookTitle(bookUrl: String, title: String): Outcome<String?> = Outcome.Ok(null)
+
+    /**
      * Explicit metadata refresh (FR-011/FR-012/FR-013): re-fetches title,
      * author, description, rating and cover from the source and writes the
      * changed fields, preserving membership, shelf, progress and read flags.

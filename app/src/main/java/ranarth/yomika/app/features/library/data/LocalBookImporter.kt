@@ -100,31 +100,6 @@ internal enum class LocalImportFormat(
 }
 
 
-// Metadata titles like "Chapter 1" name a chapter, not the book: manga EPUBs
-// exported per chapter often carry only that. Such titles (and blanks) fall
-// back to the cleaned file name the user picked.
-private val GenericLocalTitle = Regex(
-    """^(chapter|chap|bab|episode|ep|part|volume|vol|book|page|halaman|unknown title|untitled|title|cover|title ?page|toc|contents?|index)[\s\-_:#.]*\d*[\s\-_:#.]*$""",
-    RegexOption.IGNORE_CASE,
-)
-
-internal fun isGenericLocalTitle(title: String?): Boolean {
-    val clean = title?.trim().orEmpty()
-    return clean.isEmpty() || clean.all { it.isDigit() } || GenericLocalTitle.matches(clean)
-}
-
-/** "Recruitment_for.the-Royal Guard.epub" -> "Recruitment for the-Royal Guard". */
-internal fun cleanLocalFileTitle(displayName: String): String =
-    displayName.substringBeforeLast('.')
-        .replace('_', ' ')
-        .replace('.', ' ')
-        .replace(Regex("""\s+"""), " ")
-        .trim(' ', '-', '_')
-        .ifBlank { "Untitled" }
-
-internal fun localBookTitle(metadataTitle: String?, fallbackTitle: String): String =
-    metadataTitle?.trim()?.takeUnless(::isGenericLocalTitle) ?: fallbackTitle
-
 /**
  * Image-heavy EPUB = manga/comic: fixed-layout (pre-paginated) books, or many
  * images with only caption-length text between them. Illustrated novels carry
@@ -564,7 +539,7 @@ class LocalBookImporter(
 
             val timestamp = now()
             val bookUrl = "local://${newId()}"
-            val fallbackTitle = cleanLocalFileTitle(displayName)
+            val fallbackTitle = displayName.substringBeforeLast('.').ifBlank { "Untitled" }
             val persisted = persistBook(
                 format = format,
                 file = file,
@@ -701,7 +676,8 @@ class LocalBookImporter(
         }
 
         LocalImportFormat.CBZ -> CbzFileReader(file).use { reader ->
-            val title = localBookTitle(reader.title, fallbackTitle)
+            val title = reader.title.trim().takeIf { it.isNotBlank() && it != "Unknown Title" }
+                ?: fallbackTitle
             val bookId = saveBook(
                 format = format,
                 bookUrl = bookUrl,
@@ -776,7 +752,8 @@ class LocalBookImporter(
             textChars += chapter.body.count { !it.isWhitespace() }
         }
         val manga = epubLooksLikeManga(imageCount, textChars, reader.isFixedLayout)
-        val title = localBookTitle(reader.title, fallbackTitle)
+        val title = reader.title.trim().takeIf { it.isNotBlank() && it != "Unknown Title" }
+                ?: fallbackTitle
         val bookId = saveBook(
             format = format,
             bookUrl = bookUrl,

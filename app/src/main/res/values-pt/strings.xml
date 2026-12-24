@@ -1830,6 +1830,11 @@
     <string name="opds_reason_unsupported">formato não suportado</string>
     <string name="shelf_all">Tudo</string>
     <string name="book_menu_more">Mais opções</string>
+    <string name="book_action_edit_title">Editar título</string>
+    <string name="book_edit_title_desc">Mostrado na sua biblioteca em vez do título original.</string>
+    <string name="book_edit_title_hint">Título do livro</string>
+    <string name="book_title_updated">Título atualizado</string>
+    <string name="book_title_update_failed">Não foi possível atualizar o título</string>
     <string name="book_action_change_cover">Alterar capa</string>
     <string name="book_action_reset_cover">Redefinir capa</string>
     <string name="book_action_reload_chapters">Reanálise completa de capítulos</string>

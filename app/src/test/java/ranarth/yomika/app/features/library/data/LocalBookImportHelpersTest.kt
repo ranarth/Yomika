@@ -265,19 +265,6 @@ class LocalBookImportHelpersTest {
     }
 
     @Test
-    fun `chapter-like metadata title falls back to cleaned file name`() {
-        val fallback = cleanLocalFileTitle("Recruitment_for.the-Royal Guard.epub")
-        assertEquals("Recruitment for the-Royal Guard", fallback)
-        assertEquals(fallback, localBookTitle("Chapter 1", fallback))
-        assertEquals(fallback, localBookTitle("Bab 12", fallback))
-        assertEquals(fallback, localBookTitle("Unknown Title", fallback))
-        assertEquals(fallback, localBookTitle("", fallback))
-        assertEquals(fallback, localBookTitle(null, fallback))
-        assertEquals("Real Title", localBookTitle(" Real Title ", fallback))
-        assertEquals("Chapter 1: The Guard", localBookTitle("Chapter 1: The Guard", fallback))
-    }
-
-    @Test
     fun `image-heavy epub is manga, illustrated novel is not`() {
         assertTrue(epubLooksLikeManga(imageCount = 30, textChars = 200, fixedLayout = false))
         assertTrue(epubLooksLikeManga(imageCount = 30, textChars = 50_000, fixedLayout = true))

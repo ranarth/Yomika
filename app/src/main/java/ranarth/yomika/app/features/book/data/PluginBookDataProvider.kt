@@ -483,6 +483,23 @@ class PluginBookDataProvider(
         return store.isUserOverridden(row.bookId)
     }
 
+    override suspend fun setBookTitle(bookUrl: String, title: String): Outcome<String?> {
+        val clean = title.trim()
+        if (clean.isEmpty()) return Outcome.Ok(null)
+        val repo = library ?: return Outcome.Ok(null)
+        var row = runCatching { repo.book(bookUrl) }.getOrNull()
+        if (row == null) {
+            loadBook(bookUrl, persist = true)
+            row = runCatching { repo.book(bookUrl) }.getOrNull()
+        }
+        val targetRow = row ?: return Outcome.Ok(null)
+        // saveBook reindexes FTS, so library search follows the new title.
+        repo.saveBook(targetRow.copy(title = clean, updatedAt = now()))
+        details.remove(bookUrl)
+        PluginBookIndex.putTitle(bookUrl, clean)
+        return Outcome.Ok(clean)
+    }
+
     // Explicit metadata refresh: the same fields loadBook writes, but always
     // re-fetched and written back. A blank field keeps its stored value so a
     // source hiccup (or a genuinely absent field) never wipes data (FR-012);

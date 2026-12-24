@@ -1872,6 +1872,11 @@
     <string name="opds_reason_unsupported">الصيغة غير مدعومة</string>
     <string name="shelf_all">الكل</string>
     <string name="book_menu_more">المزيد من الخيارات</string>
+    <string name="book_action_edit_title">تعديل العنوان</string>
+    <string name="book_edit_title_desc">يظهر في مكتبتك بدلاً من العنوان الأصلي.</string>
+    <string name="book_edit_title_hint">عنوان الكتاب</string>
+    <string name="book_title_updated">تم تحديث العنوان</string>
+    <string name="book_title_update_failed">تعذّر تحديث العنوان</string>
     <string name="book_action_change_cover">تغيير الغلاف</string>
     <string name="book_action_reset_cover">إعادة تعيين الغلاف</string>
     <string name="book_action_reload_chapters">إعادة تجميع الفصول كاملة</string>

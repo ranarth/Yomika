@@ -159,6 +159,11 @@
     <string name="book_chapters_refreshing">Refreshing chapters…</string>
     <string name="book_chapters_refresh_cd">Refresh chapters</string>
     <string name="book_menu_more">More options</string>
+    <string name="book_action_edit_title">Edit title</string>
+    <string name="book_edit_title_desc">Shown in your library instead of the original title.</string>
+    <string name="book_edit_title_hint">Book title</string>
+    <string name="book_title_updated">Title updated</string>
+    <string name="book_title_update_failed">Couldn\'t update the title</string>
     <string name="book_action_change_cover">Change cover</string>
     <string name="book_action_reset_cover">Reset cover</string>
     <string name="book_action_reload_chapters">Full chapter reparse</string>

@@ -181,6 +181,11 @@
     <string name="book_chapters_refreshing">Обновление глав…</string>
     <string name="book_chapters_refresh_cd">Обновить главы</string>
     <string name="book_menu_more">Дополнительно</string>
+    <string name="book_action_edit_title">Изменить название</string>
+    <string name="book_edit_title_desc">Показывается в библиотеке вместо исходного названия.</string>
+    <string name="book_edit_title_hint">Название книги</string>
+    <string name="book_title_updated">Название обновлено</string>
+    <string name="book_title_update_failed">Не удалось обновить название</string>
     <string name="book_action_change_cover">Сменить обложку</string>
     <string name="book_action_reset_cover">Сбросить обложку</string>
     <string name="book_action_reload_chapters">Полная пересборка глав</string>

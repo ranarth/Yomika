@@ -1817,6 +1817,11 @@
     <string name="opds_reason_unsupported">Format nicht unterstützt</string>
     <string name="shelf_all">Alle</string>
     <string name="book_menu_more">Weitere Optionen</string>
+    <string name="book_action_edit_title">Titel bearbeiten</string>
+    <string name="book_edit_title_desc">Wird in deiner Bibliothek statt des Originaltitels angezeigt.</string>
+    <string name="book_edit_title_hint">Buchtitel</string>
+    <string name="book_title_updated">Titel aktualisiert</string>
+    <string name="book_title_update_failed">Titel konnte nicht aktualisiert werden</string>
     <string name="book_action_change_cover">Cover ändern</string>
     <string name="book_action_reset_cover">Cover zurücksetzen</string>
     <string name="book_action_reload_chapters">Vollständige Kapitel-Neuerfassung</string>

@@ -1831,6 +1831,11 @@
     <string name="opds_reason_unsupported">format non pris en charge</string>
     <string name="shelf_all">Tout</string>
     <string name="book_menu_more">Plus d\'options</string>
+    <string name="book_action_edit_title">Modifier le titre</string>
+    <string name="book_edit_title_desc">Affiché dans votre bibliothèque à la place du titre d\'origine.</string>
+    <string name="book_edit_title_hint">Titre du livre</string>
+    <string name="book_title_updated">Titre mis à jour</string>
+    <string name="book_title_update_failed">Impossible de mettre à jour le titre</string>
     <string name="book_action_change_cover">Changer la couverture</string>
     <string name="book_action_reset_cover">Réinitialiser la couverture</string>
     <string name="book_action_reload_chapters">Réanalyse complète des chapitres</string>
