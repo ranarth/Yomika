@@ -27,7 +27,7 @@ fun MiruPairButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(MiruRadius.Control)
+    val shape = RoundedCornerShape(MiruRadius.Xl)
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = MiruSize.Row)
@@ -35,7 +35,7 @@ fun MiruPairButton(
             .background(miruCardSurface())
             .border(MiruSize.Stroke, MaterialTheme.colorScheme.outline, shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = MiruSpace.M, vertical = MiruSpace.S),
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
         verticalArrangement = Arrangement.Center,
     ) {
         Text(

@@ -78,6 +78,7 @@ data class PersistedSettings(
     val deeplKeys: String = "",
     val yandexCloudKeys: String = "",
     val yandexCloudFolderId: String = "",
+    val openAiCompatibleResponsePath: String = "",
     val activePrompt: String = "",
     val mangaPrompt: String = "",
     val promptPresets: List<Pair<String, String>> = defaultPromptPresets,
@@ -86,6 +87,7 @@ data class PersistedSettings(
     val timeoutSeconds: Int = 180,
     val maxAttempts: Int = 6,
     val maxCharsPerRequest: Int = 0,
+    val partialCacheTtlMinutes: Int = 1_440,
     val chunkConcurrency: Int = 8,
     val useJsonSchema: Boolean = false,
     val parallelEnabled: Boolean = false,
@@ -314,6 +316,9 @@ class SettingsStore(private val values: KeyValueStore) {
                 ?: defaults.yandexCloudKeys,
             yandexCloudFolderId = values.getString(KEY_YANDEX_CLOUD_FOLDER_ID)
                 ?: defaults.yandexCloudFolderId,
+            openAiCompatibleResponsePath =
+                values.getString(KEY_OPENAI_COMPATIBLE_RESPONSE_PATH)
+                    ?: defaults.openAiCompatibleResponsePath,
             activePrompt = values.getString(KEY_ACTIVE_PROMPT) ?: defaults.activePrompt,
             mangaPrompt = values.getString(KEY_MANGA_PROMPT) ?: defaults.mangaPrompt,
             promptPresets = values.getString(KEY_PROMPT_PRESETS)
@@ -327,6 +332,8 @@ class SettingsStore(private val values: KeyValueStore) {
             maxAttempts = values.getInt(KEY_MAX_ATTEMPTS) ?: defaults.maxAttempts,
             maxCharsPerRequest = values.getInt(KEY_MAX_CHARS_PER_REQUEST)
                 ?: defaults.maxCharsPerRequest,
+            partialCacheTtlMinutes = (values.getInt(KEY_PARTIAL_CACHE_TTL_MINUTES)
+                ?: defaults.partialCacheTtlMinutes).coerceIn(20, 4_320),
             chunkConcurrency = values.getInt(KEY_CHUNK_CONCURRENCY)
                 ?: defaults.chunkConcurrency,
             useJsonSchema = values.getBoolean(KEY_USE_JSON_SCHEMA) ?: defaults.useJsonSchema,
@@ -447,6 +454,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_DEEPL_KEYS to settings.deeplKeys,
                 KEY_YANDEX_CLOUD_KEYS to settings.yandexCloudKeys,
                 KEY_YANDEX_CLOUD_FOLDER_ID to settings.yandexCloudFolderId,
+                KEY_OPENAI_COMPATIBLE_RESPONSE_PATH to
+                    settings.openAiCompatibleResponsePath,
                 KEY_ACTIVE_PROMPT to settings.activePrompt,
                 KEY_MANGA_PROMPT to settings.mangaPrompt,
                 KEY_PROMPT_PRESETS to encodePresets(settings.promptPresets),
@@ -455,6 +464,7 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_TIMEOUT_SECONDS to settings.timeoutSeconds,
                 KEY_MAX_ATTEMPTS to settings.maxAttempts,
                 KEY_MAX_CHARS_PER_REQUEST to settings.maxCharsPerRequest,
+                KEY_PARTIAL_CACHE_TTL_MINUTES to settings.partialCacheTtlMinutes.coerceIn(20, 4_320),
                 KEY_CHUNK_CONCURRENCY to settings.chunkConcurrency,
                 KEY_USE_JSON_SCHEMA to settings.useJsonSchema,
                 KEY_PARALLEL_ENABLED to settings.parallelEnabled,
@@ -544,6 +554,8 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_DEEPL_KEYS = "TRANSLATION_DEEPL_KEYS"
         private const val KEY_YANDEX_CLOUD_KEYS = "TRANSLATION_YANDEX_CLOUD_KEYS"
         private const val KEY_YANDEX_CLOUD_FOLDER_ID = "TRANSLATION_YANDEX_CLOUD_FOLDER_ID"
+        private const val KEY_OPENAI_COMPATIBLE_RESPONSE_PATH =
+            "TRANSLATION_OPENAI_COMPATIBLE_RESPONSE_PATH"
         private const val KEY_ACTIVE_PROMPT = "TRANSLATION_ACTIVE_SYSTEM_PROMPT"
         private const val KEY_MANGA_PROMPT = "TRANSLATION_MANGA_SYSTEM_PROMPT"
         private const val KEY_PROMPT_PRESETS = "TRANSLATION_PROMPT_PRESETS"
@@ -552,6 +564,7 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_TIMEOUT_SECONDS = "TRANSLATION_TIMEOUT_SECONDS"
         private const val KEY_MAX_ATTEMPTS = "TRANSLATION_MAX_ATTEMPTS"
         private const val KEY_MAX_CHARS_PER_REQUEST = "TRANSLATION_MAX_CHARS_PER_REQUEST"
+        private const val KEY_PARTIAL_CACHE_TTL_MINUTES = "TRANSLATION_PARTIAL_CACHE_TTL_MINUTES"
         private const val KEY_CHUNK_CONCURRENCY = "TRANSLATION_CHUNK_CONCURRENCY"
         private const val KEY_USE_JSON_SCHEMA = "TRANSLATION_USE_JSON_SCHEMA"
         private const val KEY_PARALLEL_ENABLED = "TRANSLATION_PARALLEL_ENABLED"

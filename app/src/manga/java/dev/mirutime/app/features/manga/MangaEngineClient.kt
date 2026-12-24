@@ -197,6 +197,10 @@ internal class MangaEngineClient(
         // system was already rebinding, which surfaced as Unavailable and pushed the page into
         // the in-process fallback — a second 1.5 GB pipeline next to the recovering service.
         remote = null
+        // Only a death mid-page is worth a toast. An idle engine killed in
+        // the background is normal Android memory management; the system
+        // recreates it on the next page, so stay silent then.
+        val wasBusy = pendingPage != null
         pendingPage?.resumeOnce(null)
         pendingPage = null
         val pid = servicePid
@@ -204,7 +208,8 @@ internal class MangaEngineClient(
         val stage = line?.substringAfter(" engine ")?.take(120)?.ifBlank { null }
             ?: context.getString(R.string.st_manga_engine_stage_unknown)
         _status.value = MangaEngineStatus.Died(stage)
-        MiruLog.event(TAG, "engine-died", "reason" to reason, "stage" to stage)
+        MiruLog.event(TAG, "engine-died", "reason" to reason, "stage" to stage, "busy" to wasBusy)
+        if (!wasBusy) return
         Handler(Looper.getMainLooper()).post {
             Toast.makeText(
                 context,

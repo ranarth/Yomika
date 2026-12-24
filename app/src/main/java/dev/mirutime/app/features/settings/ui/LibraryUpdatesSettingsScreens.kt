@@ -34,7 +34,6 @@ import dev.mirutime.uikit.AppBottomSheet
 import dev.mirutime.uikit.ChoiceOption
 import dev.mirutime.uikit.ChoiceSheet
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.SettingsHint
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.uikit.SettingsSliderRow
@@ -61,7 +60,7 @@ fun LibrarySettingsScreen(contentPadding: PaddingValues) {
 
     SettingsPage(contentPadding) {
         item(key = "grid") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_library_grid),
                 description = stringResource(R.string.st_library_grid_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -93,7 +92,7 @@ fun LibrarySettingsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "chapters") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_library_chapters),
                 description = stringResource(R.string.st_library_chapters_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -179,7 +178,7 @@ fun UpdatesSettingsScreen(contentPadding: PaddingValues) {
 
     SettingsPage(contentPadding) {
         item(key = "app") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_updates_app),
                 description = stringResource(R.string.st_updates_app_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -199,7 +198,7 @@ fun UpdatesSettingsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "library") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_updates_library),
                 description = stringResource(R.string.st_updates_library_desc),
                 contentPadding = PaddingValues(0.dp),

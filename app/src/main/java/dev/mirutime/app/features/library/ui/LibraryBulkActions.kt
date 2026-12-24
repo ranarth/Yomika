@@ -72,7 +72,7 @@ fun LibrarySelectionBar(
                     selectedCount,
                     selectedCount,
                 ),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -90,13 +90,13 @@ fun LibrarySelectionBar(
                 onClick = onSelectAll,
                 enabled = !busy && !allSelected && visibleCount > 0,
             ) {
-                Text(text = stringResource(R.string.lib_select_all))
+                Text(text = stringResource(R.string.lib_select_all), color = extra.accent)
             }
             TextButton(
                 onClick = onClear,
                 enabled = !busy && selectedCount > 0,
             ) {
-                Text(text = stringResource(R.string.lib_clear_selection))
+                Text(text = stringResource(R.string.lib_clear_selection), color = extra.accent)
             }
         },
         actions = {

@@ -46,14 +46,14 @@ fun MiruActionRow(
     val extra = LocalMiruExtraColors.current
     val mainTone = if (destructive) MaterialTheme.colorScheme.error else extra.accent
     val badgeBg = if (enabled) mainTone.copy(alpha = 0.14f) else extra.muted.copy(alpha = 0.10f)
-    val badgeShape = RoundedCornerShape(MiruRadius.Control)
+    val badgeShape = RoundedCornerShape(MiruRadius.BadgeLarge)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
+            .defaultMinSize(minHeight = MiruSize.Row),
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
         Box(
@@ -107,11 +107,5 @@ fun MiruActionRow(
 
 @Composable
 fun MiruRowDivider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MiruPad.CardH)
-            .height(MiruSize.Stroke)
-            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-    )
+    Box(modifier = Modifier.fillMaxWidth().height(MiruSpace.Xs))
 }

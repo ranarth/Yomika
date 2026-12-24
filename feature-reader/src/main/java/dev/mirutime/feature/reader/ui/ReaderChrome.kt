@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import dev.mirutime.uikit.LocalMiruExtraColors
 import dev.mirutime.uikit.MiruDockAction
 import dev.mirutime.uikit.MiruIconButton
 import dev.mirutime.uikit.MiruPlateHeader
@@ -167,7 +168,7 @@ internal fun ReaderChrome(
                             else -> stringResource(R.string.rd_autoscroll)
                         },
                         tint = if (autoScrollEnabled) {
-                            MaterialTheme.colorScheme.primary
+                            LocalMiruExtraColors.current.accent
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
@@ -205,7 +206,7 @@ internal fun ReaderChrome(
                             Modifier
                                 .fillMaxWidth((chapterPercent / 100f).coerceIn(0f, 1f))
                                 .height(2.dp)
-                                .background(MaterialTheme.colorScheme.primary),
+                                .background(LocalMiruExtraColors.current.accent),
                         )
                     }
                 },

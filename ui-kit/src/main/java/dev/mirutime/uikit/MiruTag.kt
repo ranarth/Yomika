@@ -28,7 +28,7 @@ fun MiruTag(
     onClick: (() -> Unit)? = null,
 ) {
     val extra = LocalMiruExtraColors.current
-    val shape = RoundedCornerShape(MiruRadius.Control)
+    val shape = RoundedCornerShape(50)
     val ink = if (emphasized) extra.accent else MaterialTheme.colorScheme.onSurface
     Box(
         modifier = modifier

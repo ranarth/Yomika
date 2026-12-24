@@ -1,6 +1,7 @@
 package dev.mirutime.uikit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,7 @@ fun MiruToolTile(
     enabled: Boolean = true,
 ) {
     val extra = LocalMiruExtraColors.current
-    val shape = RoundedCornerShape(MiruRadius.Control)
+    val shape = RoundedCornerShape(MiruRadius.Xl)
     Column(
         verticalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
@@ -66,7 +67,7 @@ fun MiruToolTile(
             Box(
                 modifier = Modifier
                     .size(22.dp)
-                    .clip(RoundedCornerShape(MiruRadius.Split))
+                    .clip(RoundedCornerShape(50))
                     .background(extra.accent.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center,
             ) {
@@ -93,7 +94,7 @@ fun MiruToolTile(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .padding(start = MiruSpace.Xs)
-                        .clip(RoundedCornerShape(MiruRadius.Split))
+                        .clip(RoundedCornerShape(50))
                         .background(
                             if (badgeHighlighted) {
                                 extra.accent.copy(alpha = 0.18f)
@@ -110,15 +111,17 @@ fun MiruToolTile(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else extra.muted,
-                maxLines = if (isLargeText()) 2 else 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
             )
             Text(
                 text = subtitle,
                 style = MiruCardType.Meta,
                 color = extra.muted,
-                maxLines = if (isLargeText()) 2 else 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
             )
         }
     }

@@ -58,7 +58,7 @@ fun ShelfTabsRow(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(MiruRadius.Plate),
+        shape = RoundedCornerShape(50),
         color = miruCardSurface(),
         shadowElevation = miruCardElevation(),
         border = miruPlateBorder(),

@@ -7,6 +7,8 @@ import dev.mirutime.translator.TranslationProviderConfig
 import dev.mirutime.translator.TranslationUnit
 import dev.mirutime.translator.internal.KeyRotator
 import dev.mirutime.translator.internal.KeyedHttpExecutor
+import dev.mirutime.translator.internal.TranslationLogContext
+import dev.mirutime.translator.internal.hostOf
 import dev.mirutime.translator.internal.ProviderRequest
 import dev.mirutime.translator.internal.ProviderResult
 import dev.mirutime.translator.internal.TranslationProvider
@@ -52,6 +54,7 @@ internal class YandexPageProvider(
         maxAttempts = config.maxAttempts,
         keyCooldown = false,
         mapFailure = { status, body -> yandexTrStatusError(id, status, body, REQUEST_LIMIT) },
+        eventListener = config.eventListener, logHost = hostOf(endpoint), keyless = true,
     )
 
     private val sessionId = newSessionId()
@@ -99,6 +102,7 @@ internal class YandexPageProvider(
                     )
                 }
             },
+            logContext = TranslationLogContext(group.size, group.sumOf { it.text.length }),
             parse = { response ->
                 parseYandexTrTexts(id, response.bodyAsText(), group.size, REQUEST_LIMIT)
             },

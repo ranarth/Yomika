@@ -1,6 +1,8 @@
 package dev.mirutime.app.shell
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,13 +57,10 @@ fun AppHeader(
             }
         } else {
             Image(
-                painter = painterResource(R.drawable.miru_logo),
+                painter = painterResource(R.mipmap.ic_launcher_foreground),
                 contentDescription = stringResource(R.string.header_app_icon),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .padding(start = 12.dp)
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(MiruRadius.Badge)),
+                modifier = Modifier.padding(start = 8.dp).size(48.dp),
             )
         }
     }
@@ -72,14 +71,14 @@ fun AppHeader(
                 Icon(
                     imageVector = Icons.Filled.Palette,
                     contentDescription = stringResource(R.string.header_theme),
-                    tint = ink,
+                    tint = dev.mirutime.uikit.LocalMiruExtraColors.current.accent,
                 )
             }
             IconButton(onClick = onExtras) {
                 Icon(
                     imageVector = Icons.Filled.MoreHoriz,
                     contentDescription = stringResource(R.string.header_more),
-                    tint = ink,
+                    tint = dev.mirutime.uikit.LocalMiruExtraColors.current.accent,
                 )
             }
         }

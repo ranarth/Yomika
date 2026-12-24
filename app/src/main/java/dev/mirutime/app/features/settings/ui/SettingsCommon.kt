@@ -1,7 +1,12 @@
 package dev.mirutime.app.features.settings.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import dev.mirutime.uikit.MiruPad
+import dev.mirutime.uikit.MiruSectionCard
 import androidx.compose.ui.res.stringResource
 import dev.mirutime.app.R
 import dev.mirutime.uikit.ChoiceOption
@@ -25,6 +30,7 @@ object SettingsRoutes {
     const val NovelPrompts = "settings/translation/novels"
     const val NovelTranslation = "settings/translation/books"
     const val PluginTranslation = "settings/translation/plugins"
+    const val TranslationLogs = "settings/translation/logs"
     const val Regex = "settings/regex"
     const val RegexPattern = "settings/regex?novel={novel}&find={find}"
     const val Network = "settings/section/network"
@@ -43,6 +49,7 @@ object SettingsRoutes {
         NovelPrompts -> "novel_prompts"
         NovelTranslation -> "novel_translation"
         PluginTranslation -> "plugin_translation"
+        TranslationLogs -> "translation_logs"
         RegexPattern -> "regex"
         Network -> "network"
         Data -> "data"
@@ -167,10 +174,42 @@ fun settingsHeaderRes(route: String?): Pair<Int, Int>? = when (SettingsRoutes.ti
     "novel_prompts" -> R.string.st_tr_novel_prompts to R.string.st_np_header_desc
     "novel_translation" -> R.string.st_tr_novels to R.string.st_tr_novels_header_desc
     "plugin_translation" -> R.string.st_tr_plugins to R.string.st_pt_header_desc
+    "translation_logs" -> R.string.st_tr_logs to R.string.st_tr_logs_header_desc
     "regex" -> R.string.st_regex to R.string.st_regex_header_desc
     "network" -> R.string.st_network to R.string.st_network_header_desc
     "data" -> R.string.st_data to R.string.st_data_header_desc
     "backup" -> R.string.st_backup to R.string.st_backup_header_desc
     "about" -> R.string.st_about to R.string.st_about_header_desc
     else -> null
+}
+
+// Every settings section card follows the Stitch layout: the title and its
+// description sit outside (above) the rounded-xl card.
+@Composable
+fun SettingsSectionCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(
+        horizontal = MiruPad.CardH,
+        vertical = MiruPad.CardV,
+    ),
+    compact: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    MiruSectionCard(
+        title = title,
+        modifier = modifier,
+        description = description,
+        actionLabel = actionLabel,
+        onAction = onAction,
+        trailing = trailing,
+        contentPadding = contentPadding,
+        compact = compact,
+        titleOutside = true,
+        content = content,
+    )
 }

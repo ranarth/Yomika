@@ -84,7 +84,7 @@ class AppUpdateCheckerTest {
 
         assertEquals(AppRelease.LatestReleaseApi, seenUrl)
         assertEquals("application/vnd.github+json", seenHeaders?.get("Accept"))
-        assertEquals("MiruTime/0.1.0", seenHeaders?.get("User-Agent"))
+        assertEquals("Yomika/0.1.0", seenHeaders?.get("User-Agent"))
         assertEquals(15_000L, seenTimeout)
     }
     @Test

@@ -80,7 +80,9 @@ import dev.mirutime.core.host.CfChallenge
 import dev.mirutime.core.log.MiruLog
 import kotlinx.coroutines.launch
 import dev.mirutime.uikit.LocalMiruExtraColors
+import dev.mirutime.uikit.MiruCard
 import dev.mirutime.uikit.MiruRadius
+import androidx.compose.foundation.layout.PaddingValues
 import dev.mirutime.uikit.MiruSize
 import dev.mirutime.uikit.MiruTabItem
 import dev.mirutime.uikit.ThemeMode
@@ -138,6 +140,7 @@ import dev.mirutime.app.features.settings.ui.ReaderSettingsScreen
 import dev.mirutime.app.features.settings.ui.RegexRulesScreen
 import dev.mirutime.app.features.settings.ui.SettingsRoutes
 import dev.mirutime.app.features.settings.ui.SettingsScreen
+import dev.mirutime.app.features.settings.ui.TranslationLogsScreen
 import dev.mirutime.app.features.settings.ui.TranslationSettingsScreen
 import dev.mirutime.app.features.settings.ui.UpdatesSettingsScreen
 import dev.mirutime.app.features.settings.ui.settingsHeaderRes
@@ -542,7 +545,7 @@ fun MiruShell(
                     description = if (onWebView) {
                         webViewHost.ifBlank { webViewDisplayUrl }
                     } else if (bookTitle != null) {
-                        bookUrl?.let { BookPageSnapshotStore.summaryFor(it) }.orEmpty()
+                        ""
                     } else if (settingsHeader != null) {
                         stringResource(settingsHeader.second)
                     } else if (sourceName != null) {
@@ -772,6 +775,9 @@ fun MiruShell(
             }
             composable(SettingsRoutes.PluginTranslation) {
                 PluginTranslationScreen(contentPadding = padding, provider = pluginProvider)
+            }
+            composable(SettingsRoutes.TranslationLogs) {
+                TranslationLogsScreen(contentPadding = padding)
             }
             composable(
                 route = SettingsRoutes.RegexPattern,
@@ -1221,6 +1227,12 @@ fun MiruShell(
             description = stringResource(R.string.header_more_desc),
             onClose = { extrasSheetOpen = false },
         ) {
+            // Stitch More screens: one rounded card holding every row.
+            MiruCard(
+                shape = RoundedCornerShape(MiruRadius.Xl),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+            Column {
             MiruActionRow(
                 icon = Icons.Filled.Download,
                 title = stringResource(R.string.st_downloads),
@@ -1260,6 +1272,8 @@ fun MiruShell(
                     navController.navigate("finder/extensions")
                 },
             )
+            }
+            }
         }
     }
 }
@@ -1273,28 +1287,24 @@ private fun MiruTabBar(
     currentRoute: String?,
     navigate: (String) -> Unit,
 ) {
-    Surface(
+    // Stitch chrome: a full-width bottom bar with a top hairline, not a
+    // floating plate.
+    Column(
         modifier = Modifier
-            // Floating plate: 8dp above the gesture bar, with the nav inset
-            // inside the surface. The root strip paints only the inset.
-            .padding(
-                start = MiruSize.ScreenPad,
-                end = MiruSize.ScreenPad,
-                top = TabBarPlateTopInset,
-                bottom = 6.dp,
-            )
+            .fillMaxWidth()
+            .background(miruCardSurface().let { if (it.alpha < 1f) it.copy(alpha = 0.97f) else it })
             .windowInsetsPadding(WindowInsets.navigationBars),
-        shape = RoundedCornerShape(MiruRadius.Plate),
-        // Match the header plate translucency on photo themes; opaque on classic themes.
-        color = miruCardSurface().let { if (it.alpha < 1f) it.copy(alpha = 0.94f) else it },
-        shadowElevation = miruCardElevation(),
-        border = miruPlateBorder(),
-        tonalElevation = 0.dp,
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant),
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {

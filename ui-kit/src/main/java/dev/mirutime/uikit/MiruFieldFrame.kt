@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,11 +25,14 @@ internal fun MiruFieldFrame(
     enabled: Boolean = true,
     isError: Boolean = false,
     plate: Boolean = true,
+    pill: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val extra = LocalMiruExtraColors.current
-    val shape = MaterialTheme.shapes.small
+    // Stitch input boxes: generously rounded on every side, not the old
+    // slim near-rectangle.
+    val shape = if (pill) RoundedCornerShape(50) else RoundedCornerShape(MiruRadius.Xl)
     val stroke = if (isError || focused) MiruSize.StrokeFocus else MiruSize.Stroke
     val borderColor = when {
         isError -> scheme.error

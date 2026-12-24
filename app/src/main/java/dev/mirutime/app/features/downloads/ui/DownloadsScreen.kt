@@ -267,6 +267,7 @@ fun DownloadsScreen(
         busyLabel?.let { label ->
             item(key = "busy") {
                 MiruCard(
+                    shape = RoundedCornerShape(MiruRadius.Xl),
                     contentPadding = PaddingValues(
                         horizontal = MiruSpace.L,
                         vertical = MiruSpace.S,
@@ -296,6 +297,7 @@ fun DownloadsScreen(
                 title = stringResource(R.string.dl_storage_title),
                 description = stringResource(R.string.dl_storage_used_fmt, storageValue),
                 contentPadding = PaddingValues(0.dp),
+                titleOutside = true,
             ) {
                 Column(modifier = Modifier.padding(MiruSpace.L)) {
                     if (!usageLoaded) {
@@ -339,7 +341,7 @@ fun DownloadsScreen(
             }
         }
         item(key = "downloads-list") {
-            MiruCard(contentPadding = PaddingValues(0.dp)) {
+            MiruCard(shape = RoundedCornerShape(MiruRadius.Xl), contentPadding = PaddingValues(0.dp)) {
                 ChipRail(
                     contentPadding = PaddingValues(
                         horizontal = MiruSpace.L,
@@ -590,8 +592,8 @@ private fun WorkRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .defaultMinSize(minHeight = 88.dp)
-            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S),
+            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S)
+            .defaultMinSize(minHeight = 88.dp),
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
         BookCover(
@@ -671,8 +673,8 @@ private fun QueueRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 88.dp)
-            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S),
+            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S)
+            .defaultMinSize(minHeight = 88.dp),
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
     ) {
         BookCover(
@@ -962,8 +964,8 @@ private fun DownloadsSkeleton() {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .defaultMinSize(minHeight = 88.dp)
-                    .padding(start = MiruSpace.L, end = MiruSpace.L, top = MiruSpace.S, bottom = MiruSpace.S),
+                    .padding(start = MiruSpace.L, end = MiruSpace.L, top = MiruSpace.S, bottom = MiruSpace.S)
+                    .defaultMinSize(minHeight = 88.dp),
                 horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
             ) {
                 SkeletonBar(modifier = Modifier.width(40.dp), height = 58.dp)

@@ -90,7 +90,7 @@ fun ShelfMoveSheet(
                     Text(
                         text = "\u2713",
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = LocalMiruExtraColors.current.accent,
                     )
                 }
             }

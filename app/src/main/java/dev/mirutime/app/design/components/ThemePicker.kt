@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -212,7 +213,16 @@ fun ThemePickerRails(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { refreshPresets() }, enabled = !refreshing) {
+            TextButton(
+                onClick = { refreshPresets() },
+                enabled = !refreshing,
+                shape = RoundedCornerShape(50),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    horizontal = MiruSpace.L,
+                    vertical = MiruSpace.Xs,
+                ),
+                modifier = Modifier.heightIn(min = 36.dp),
+            ) {
                 if (refreshing) {
                     CircularProgressIndicator(
                         strokeWidth = MiruSize.Stroke * 2,
@@ -236,7 +246,16 @@ fun ThemePickerRails(
                     color = LocalMiruExtraColors.current.muted,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { refreshPresets() }, enabled = !refreshing) {
+                TextButton(
+                onClick = { refreshPresets() },
+                enabled = !refreshing,
+                shape = RoundedCornerShape(50),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    horizontal = MiruSpace.L,
+                    vertical = MiruSpace.Xs,
+                ),
+                modifier = Modifier.heightIn(min = 36.dp),
+            ) {
                     Text(text = stringResource(UiKitR.string.theme_presets_retry))
                 }
             }
@@ -252,6 +271,11 @@ fun ThemePickerRails(
                         activeSavedPath = if (selected == ThemeMode.Custom) customBg else null,
                         busy = importingUrl == preset.url,
                         onClick = {
+                            if (selected == ThemeMode.Custom && index == activePresetIndex) {
+                                onCustomBg(null)
+                                onSelect(ClassicThemes.first())
+                                return@PresetTile
+                            }
                             if (importingUrl != null) return@PresetTile
                             importingUrl = preset.url
                             importFailed = false
@@ -324,8 +348,13 @@ fun ThemePickerRails(
                     label = stringResource(UiKitR.string.theme_custom_item_fmt, index + 1),
                     selected = selected == ThemeMode.Custom && source == customBg,
                     onClick = {
-                        onCustomBg(source)
-                        onSelect(ThemeMode.Custom)
+                        if (selected == ThemeMode.Custom && source == customBg) {
+                            onCustomBg(null)
+                            onSelect(ClassicThemes.first())
+                        } else {
+                            onCustomBg(source)
+                            onSelect(ThemeMode.Custom)
+                        }
                     },
                     onRemove = { pendingDelete = source },
                 )
@@ -370,7 +399,7 @@ private fun ThemeTile(
     Column(
         modifier = Modifier
             .width(132.dp)
-            .clip(RoundedCornerShape(MiruRadius.Control))
+            .clip(RoundedCornerShape(MiruRadius.Xl))
             .border(
                 width = if (selected) 2.dp else 1.dp,
                 color = if (selected) {
@@ -378,7 +407,7 @@ private fun ThemeTile(
                 } else {
                     MaterialTheme.colorScheme.outlineVariant
                 },
-                shape = RoundedCornerShape(MiruRadius.Control),
+                shape = RoundedCornerShape(MiruRadius.Xl),
             )
             .clickable(onClick = onClick)
             .padding(8.dp),
@@ -404,7 +433,7 @@ private fun ThemeTile(
 private fun MiniLibrary() {
     val extra = LocalMiruExtraColors.current
     Surface(
-        shape = RoundedCornerShape(MiruRadius.Chip),
+        shape = RoundedCornerShape(MiruRadius.BadgeLarge),
         color = MaterialTheme.colorScheme.surface,
     ) {
         Row(
@@ -469,41 +498,41 @@ private fun MiniLibrary() {
 // "+" tile that opens the add-background sheet.
 @Composable
 private fun AddBackgroundTile(onClick: () -> Unit) {
+    // Stitch: one dashed box, "+" over "Add" inside it.
+    val outline = MaterialTheme.colorScheme.outline
     Column(
         modifier = Modifier
             .width(132.dp)
-            .clip(RoundedCornerShape(MiruRadius.Control))
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(MiruRadius.Control),
-            )
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(8.dp),
+            .height(148.dp)
+            .clip(RoundedCornerShape(MiruRadius.Xl))
+            .background(LocalMiruExtraColors.current.accent.copy(alpha = 0.06f))
+            .drawBehind {
+                val stroke = 1.dp.toPx()
+                drawRoundRect(
+                    color = outline,
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(MiruRadius.Xl.toPx()),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = stroke,
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                            floatArrayOf(6.dp.toPx(), 4.dp.toPx()),
+                        ),
+                    ),
+                )
+            }
+            .clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .width(116.dp)
-                .height(104.dp)
-                .clip(RoundedCornerShape(MiruRadius.Chip))
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                    shape = RoundedCornerShape(MiruRadius.Chip),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = "+",
-                style = MaterialTheme.typography.displaySmall,
-                color = LocalMiruExtraColors.current.muted,
-            )
-        }
-        Spacer(modifier = Modifier.height(MiruSpace.S))
+        Text(
+            text = "+",
+            style = MaterialTheme.typography.displaySmall,
+            color = LocalMiruExtraColors.current.muted,
+        )
         Text(
             text = stringResource(UiKitR.string.theme_custom_add),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -528,11 +557,11 @@ private fun BackgroundTile(
     Column(
         modifier = Modifier
             .width(132.dp)
-            .clip(RoundedCornerShape(MiruRadius.Control))
+            .clip(RoundedCornerShape(MiruRadius.Xl))
             .border(
                 width = if (selected) 2.dp else 1.dp,
                 color = if (selected) ring else MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(MiruRadius.Control),
+                shape = RoundedCornerShape(MiruRadius.Xl),
             )
             .clickable(role = Role.Button, onClick = onClick)
             .padding(8.dp),
@@ -542,7 +571,7 @@ private fun BackgroundTile(
             modifier = Modifier
                 .width(116.dp)
                 .height(104.dp)
-                .clip(RoundedCornerShape(MiruRadius.Chip))
+                .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             if (bitmap != null) {
@@ -607,11 +636,11 @@ private fun PresetTile(
     Column(
         modifier = Modifier
             .width(132.dp)
-            .clip(RoundedCornerShape(MiruRadius.Control))
+            .clip(RoundedCornerShape(MiruRadius.Xl))
             .border(
                 width = if (selected) 2.dp else 1.dp,
                 color = if (selected) ring else MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(MiruRadius.Control),
+                shape = RoundedCornerShape(MiruRadius.Xl),
             )
             .clickable(role = Role.Button, onClick = onClick)
             .padding(MiruSpace.S),
@@ -621,7 +650,7 @@ private fun PresetTile(
             modifier = Modifier
                 .width(116.dp)
                 .height(104.dp)
-                .clip(RoundedCornerShape(MiruRadius.Chip))
+                .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
@@ -670,8 +699,8 @@ private fun PresetPlaceholderTile() {
     Column(
         modifier = Modifier
             .width(132.dp)
-            .clip(RoundedCornerShape(MiruRadius.Control))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(MiruRadius.Control))
+            .clip(RoundedCornerShape(MiruRadius.Xl))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(MiruRadius.Xl))
             .padding(MiruSpace.S),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -679,7 +708,7 @@ private fun PresetPlaceholderTile() {
             modifier = Modifier
                 .width(116.dp)
                 .height(104.dp)
-                .clip(RoundedCornerShape(MiruRadius.Chip))
+                .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
         Spacer(modifier = Modifier.height(MiruSpace.Xs))

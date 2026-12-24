@@ -1,18 +1,27 @@
 package dev.mirutime.app.features.settings.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +39,6 @@ import dev.mirutime.uikit.ChipRow
 import dev.mirutime.uikit.MiruChipFlow
 import dev.mirutime.uikit.MiruFilterChip
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.uikit.SettingsRadioRow
 import dev.mirutime.uikit.SettingsSliderRow
@@ -43,9 +51,23 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
+import dev.mirutime.app.MiruApp
 import dev.mirutime.app.features.manga.MangaFeature
 import dev.mirutime.app.features.settings.data.AppSettings
+import dev.mirutime.app.features.translation.data.PartialTranslationCache
+import dev.mirutime.app.features.translation.data.TranslationLogStore
+import dev.mirutime.core.api.Outcome
+import dev.mirutime.translator.BatchTranslationRequest
+import dev.mirutime.translator.LanguageCode
 import dev.mirutime.translator.ProviderId
+import dev.mirutime.translator.TranslationError
+import dev.mirutime.translator.TranslationUnit
+import dev.mirutime.uikit.MiruButton
+import dev.mirutime.uikit.MiruCard
+import dev.mirutime.uikit.MiruRadius
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.saveable.rememberSaveable
+import java.util.Locale
 import dev.mirutime.uikit.MiruTextField
 
 private val GeminiModels = listOf(
@@ -58,6 +80,8 @@ private val GeminiModels = listOf(
 private val OpenAiModels = listOf("gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "deepseek-chat", "mistral-small-latest")
 
 private enum class PromptSheetTarget { System, Manga }
+
+private enum class GlobalTranslationTab { Provider, Manga, Prompts, Logs }
 
 // Translation (ported from NoveLA's translation settings): the global pair and
 // switch, provider, provider keys/models, the LLM prompt, per-novel prompts,
@@ -72,6 +96,13 @@ fun TranslationSettingsScreen(
 ) {
     val s = AppSettings
     var promptTarget by remember { mutableStateOf<PromptSheetTarget?>(null) }
+    var tabName by rememberSaveable { mutableStateOf(GlobalTranslationTab.Provider.name) }
+    val tab = GlobalTranslationTab.entries.firstOrNull { it.name == tabName } ?: GlobalTranslationTab.Provider
+    var confirmClearPartial by remember { mutableStateOf(false) }
+    var providerSheet by remember { mutableStateOf(false) }
+    var partialCleared by remember { mutableStateOf(false) }
+    val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
+    val settingsScope = rememberCoroutineScope()
     val providerOption = TranslationProviderOption.from(s.provider)
     val isLlm = providerOption.isLlm
     // Both editable OpenAI base URLs carry the key and chapter text, so the
@@ -98,9 +129,8 @@ fun TranslationSettingsScreen(
 
     SettingsPage(contentPadding) {
         item(key = "mode") {
-            MiruSectionCard(
-                title = stringResource(R.string.st_tr_global_title),
-                description = stringResource(R.string.st_tr_global_desc),
+            MiruCard(
+                shape = RoundedCornerShape(MiruRadius.Xl),
                 contentPadding = PaddingValues(0.dp),
             ) {
                 SettingsSwitchRow(
@@ -112,7 +142,6 @@ fun TranslationSettingsScreen(
                     onChange = { s.translationGlobalMode = it },
                     enabled = hasGlobalPair,
                 )
-                MiruRowDivider()
                 // Same pair editor as the per-novel and per-plugin levels.
                 // At the global level a blank side is simply "not set", not
                 // an inherited value.
@@ -137,9 +166,23 @@ fun TranslationSettingsScreen(
                 }
             }
         }
-        if (mangaAvailable) {
+        item(key = "tabs") {
+            ChipRow(
+                options = buildList {
+                    add(ChipOption(GlobalTranslationTab.Provider.name, stringResource(R.string.st_tr_tab_provider)))
+                    if (mangaAvailable) add(ChipOption(GlobalTranslationTab.Manga.name, stringResource(R.string.st_tr_tab_manga)))
+                    add(ChipOption(GlobalTranslationTab.Prompts.name, stringResource(R.string.st_tr_tab_prompts)))
+                    add(ChipOption(GlobalTranslationTab.Logs.name, stringResource(R.string.st_tr_tab_logs)))
+                },
+                selectedIds = setOf(tab.name),
+                onToggle = { tabName = it },
+                pill = true,
+                contentPadding = PaddingValues(0.dp),
+            )
+        }
+        if (mangaAvailable && tab == GlobalTranslationTab.Manga) {
             item(key = "manga") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_manga_title),
                     description = stringResource(R.string.st_manga_desc),
                     contentPadding = PaddingValues(0.dp),
@@ -148,30 +191,58 @@ fun TranslationSettingsScreen(
                 }
             }
         }
-        item(key = "provider") {
-            MiruSectionCard(
+        if (tab == GlobalTranslationTab.Provider) item(key = "provider") {
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_provider),
                 description = stringResource(R.string.st_tr_provider_desc),
                 contentPadding = PaddingValues(0.dp),
             ) {
-                TranslationProviderOption.entries.forEachIndexed { index, option ->
-                    if (index > 0) MiruRowDivider()
-                    SettingsRadioRow(
-                        title = stringResource(option.label),
-                        subtitle = stringResource(option.description),
-                        selected = s.provider == option.key,
-                        onClick = {
-                            s.provider = option.key
-                            // Yandex PA caps concurrency lower than the rest.
-                            s.chunkConcurrency = s.chunkConcurrency.coerceAtMost(option.maxChunkConcurrency)
-                        },
+                // Stitch: one selected-provider field; the list opens on tap
+                // and only the chosen provider's fields follow below.
+                Column(
+                    Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
+                ) {
+                    Text(
+                        text = stringResource(R.string.st_tr_selected_provider),
+                        style = MaterialTheme.typography.bodyMedium
+                            .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
+                    Spacer(Modifier.height(MiruSpace.S))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(50))
+                            .background(dev.mirutime.uikit.miruCardSurface())
+                            .border(
+                                1.dp,
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                                RoundedCornerShape(50),
+                            )
+                            .clickable { providerSheet = true }
+                            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
+                    ) {
+                        Text(
+                            text = stringResource(providerOption.label),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            imageVector = Icons.Filled.ExpandMore,
+                            contentDescription = null,
+                            tint = LocalMiruExtraColors.current.muted,
+                        )
+                    }
                 }
             }
         }
-        when (providerOption) {
+        if (tab == GlobalTranslationTab.Provider) when (providerOption) {
             TranslationProviderOption.GooglePa -> item(key = "pa") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_tr_pa_keys),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -189,7 +260,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.Gemini -> item(key = "gemini") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_gemini),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -215,7 +286,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.OpenAi -> item(key = "openai") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_openai),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -251,6 +322,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                     MiruRowDivider()
                     SettingsTextField(
@@ -263,7 +335,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.OpenAiCompatible -> item(key = "openai_compatible") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_openai_compatible),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -299,6 +371,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                     MiruRowDivider()
                     SettingsTextField(
@@ -307,10 +380,20 @@ fun TranslationSettingsScreen(
                         onChange = { s.openAiCompatibleModel = it },
                         tip = stringResource(R.string.st_tr_openai_compatible_model_tip),
                     )
+                    MiruRowDivider()
+                    SettingsTextField(
+                        label = stringResource(R.string.st_tr_response_path),
+                        value = s.openAiCompatibleResponsePath,
+                        onChange = { s.openAiCompatibleResponsePath = it },
+                        placeholder = "choices[0].message.content",
+                        tip = stringResource(R.string.st_tr_response_path_tip),
+                    )
+                    MiruRowDivider()
+                    OpenAiCompatibleTestRow()
                 }
             }
             TranslationProviderOption.Anthropic -> item(key = "anthropic") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_anthropic),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -323,6 +406,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                     MiruRowDivider()
                     SettingsTextField(
@@ -334,7 +418,7 @@ fun TranslationSettingsScreen(
                 }
             }
             TranslationProviderOption.DeepL -> item(key = "deepl") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_deepl),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -347,11 +431,12 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                 }
             }
             TranslationProviderOption.YandexCloud -> item(key = "yandex_cloud") {
-                MiruSectionCard(
+                SettingsSectionCard(
                     title = stringResource(R.string.st_provider_yandex_cloud),
                     contentPadding = PaddingValues(0.dp),
                 ) {
@@ -364,6 +449,7 @@ fun TranslationSettingsScreen(
                         singleLine = false,
                         minLines = 2,
                         maxLines = 5,
+                        revealable = true,
                     )
                     MiruRowDivider()
                     SettingsTextField(
@@ -378,10 +464,70 @@ fun TranslationSettingsScreen(
             TranslationProviderOption.YandexFree,
             TranslationProviderOption.YandexPa -> Unit
         }
-        item(key = "advanced") {
+        if (isLlm && tab == GlobalTranslationTab.Prompts) {
+            item(key = "prompts") {
+                SettingsSectionCard(
+                    title = stringResource(R.string.st_tr_prompts),
+                    description = stringResource(R.string.st_tr_prompts_desc),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    SettingsValueRow(
+                        title = stringResource(R.string.st_tr_system_prompt),
+                        value = if (s.activePrompt.isBlank()) {
+                            stringResource(R.string.st_tr_prompt_default)
+                        } else {
+                            stringResource(R.string.st_tr_prompt_custom)
+                        },
+                        onClick = { promptTarget = PromptSheetTarget.System },
+                    )
+                    if (mangaAvailable) {
+                        MiruRowDivider()
+                        SettingsValueRow(
+                            title = stringResource(R.string.st_tr_manga_prompt),
+                            subtitle = stringResource(R.string.st_tr_manga_prompt_desc),
+                            value = if (s.mangaPrompt.isBlank()) {
+                                stringResource(R.string.st_tr_prompt_default)
+                            } else {
+                                stringResource(R.string.st_tr_prompt_custom)
+                            },
+                            onClick = { promptTarget = PromptSheetTarget.Manga },
+                        )
+                    }
+                    MiruRowDivider()
+                    SettingsValueRow(
+                        title = stringResource(R.string.st_tr_novel_prompts),
+                        subtitle = stringResource(R.string.st_tr_novel_prompts_desc),
+                        value = stringResource(R.string.st_tr_novel_prompts_count_fmt, s.novelPrompts.size),
+                        onClick = { onOpen(SettingsRoutes.NovelPrompts) },
+                    )
+                }
+            }
+            item(key = "limits") {
+                SettingsSectionCard(
+                    title = stringResource(R.string.st_tr_limits),
+                    description = stringResource(R.string.st_tr_limits_desc),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    SettingsSliderRow(
+                        title = stringResource(R.string.st_tr_tokens),
+                        subtitle = stringResource(R.string.st_tr_tokens_desc),
+                        valueText = if (s.maxOutputTokens == 0) {
+                            stringResource(R.string.st_tr_tokens_auto)
+                        } else {
+                            s.maxOutputTokens.toString()
+                        },
+                        value = s.maxOutputTokens.toFloat(),
+                        range = 0f..16_000f,
+                        steps = 15,
+                        onChange = { s.maxOutputTokens = it.toInt() / 1000 * 1000 },
+                    )
+                }
+            }
+        }
+        if (tab == GlobalTranslationTab.Prompts) item(key = "advanced") {
             val maxConcurrency = providerOption.maxChunkConcurrency
             val concurrency = s.chunkConcurrency.coerceIn(1, maxConcurrency)
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_advanced),
                 description = stringResource(R.string.st_tr_advanced_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -431,68 +577,8 @@ fun TranslationSettingsScreen(
                 )
             }
         }
-        if (isLlm) {
-            item(key = "prompts") {
-                MiruSectionCard(
-                    title = stringResource(R.string.st_tr_prompts),
-                    description = stringResource(R.string.st_tr_prompts_desc),
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    SettingsValueRow(
-                        title = stringResource(R.string.st_tr_system_prompt),
-                        value = if (s.activePrompt.isBlank()) {
-                            stringResource(R.string.st_tr_prompt_default)
-                        } else {
-                            stringResource(R.string.st_tr_prompt_custom)
-                        },
-                        onClick = { promptTarget = PromptSheetTarget.System },
-                    )
-                    if (mangaAvailable) {
-                        MiruRowDivider()
-                        SettingsValueRow(
-                            title = stringResource(R.string.st_tr_manga_prompt),
-                            subtitle = stringResource(R.string.st_tr_manga_prompt_desc),
-                            value = if (s.mangaPrompt.isBlank()) {
-                                stringResource(R.string.st_tr_prompt_default)
-                            } else {
-                                stringResource(R.string.st_tr_prompt_custom)
-                            },
-                            onClick = { promptTarget = PromptSheetTarget.Manga },
-                        )
-                    }
-                    MiruRowDivider()
-                    SettingsValueRow(
-                        title = stringResource(R.string.st_tr_novel_prompts),
-                        subtitle = stringResource(R.string.st_tr_novel_prompts_desc),
-                        value = stringResource(R.string.st_tr_novel_prompts_count_fmt, s.novelPrompts.size),
-                        onClick = { onOpen(SettingsRoutes.NovelPrompts) },
-                    )
-                }
-            }
-            item(key = "limits") {
-                MiruSectionCard(
-                    title = stringResource(R.string.st_tr_limits),
-                    description = stringResource(R.string.st_tr_limits_desc),
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    SettingsSliderRow(
-                        title = stringResource(R.string.st_tr_tokens),
-                        subtitle = stringResource(R.string.st_tr_tokens_desc),
-                        valueText = if (s.maxOutputTokens == 0) {
-                            stringResource(R.string.st_tr_tokens_auto)
-                        } else {
-                            s.maxOutputTokens.toString()
-                        },
-                        value = s.maxOutputTokens.toFloat(),
-                        range = 0f..16_000f,
-                        steps = 15,
-                        onChange = { s.maxOutputTokens = it.toInt() / 1000 * 1000 },
-                    )
-                }
-            }
-        }
-        item(key = "display") {
-            MiruSectionCard(
+        if (tab == GlobalTranslationTab.Prompts) item(key = "display") {
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_display),
                 description = stringResource(R.string.st_tr_display_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -529,10 +615,10 @@ fun TranslationSettingsScreen(
                 )
             }
         }
-        item(key = "novels") {
+        if (tab == GlobalTranslationTab.Logs) item(key = "novels") {
             // Per-novel overrides sit next to the global pair they inherit
             // from; the per-plugin overrides follow below.
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_novels),
                 description = stringResource(R.string.st_tr_novels_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -547,8 +633,8 @@ fun TranslationSettingsScreen(
                 )
             }
         }
-        item(key = "plugins") {
-            MiruSectionCard(
+        if (tab == GlobalTranslationTab.Logs) item(key = "plugins") {
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_plugins),
                 description = stringResource(R.string.st_tr_plugins_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -560,6 +646,102 @@ fun TranslationSettingsScreen(
                         s.pluginTranslation.values.count { it.enabled },
                     ),
                     onClick = { onOpen(SettingsRoutes.PluginTranslation) },
+                )
+            }
+        }
+        if (tab == GlobalTranslationTab.Logs) item(key = "logs") {
+            val logCount by TranslationLogStore.entries.collectAsState()
+            SettingsSectionCard(
+                title = stringResource(R.string.st_tr_logs),
+                description = stringResource(R.string.st_tr_logs_desc),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                SettingsValueRow(
+                    title = stringResource(R.string.st_tr_logs_open),
+                    value = stringResource(R.string.st_tr_logs_count_fmt, logCount.size),
+                    onClick = { onOpen(SettingsRoutes.TranslationLogs) },
+                )
+                SettingsSliderRow(
+                    title = stringResource(R.string.st_tr_partial_cache_ttl),
+                    subtitle = stringResource(R.string.st_tr_partial_cache_ttl_desc),
+                    valueText = when {
+                        s.partialCacheTtlMinutes < 60 -> stringResource(
+                            R.string.st_interval_minutes_fmt,
+                            s.partialCacheTtlMinutes,
+                        )
+                        s.partialCacheTtlMinutes < 1_440 -> stringResource(
+                            R.string.st_tr_partial_cache_hours_fmt,
+                            s.partialCacheTtlMinutes / 60,
+                        )
+                        else -> stringResource(
+                            R.string.st_tr_partial_cache_days_fmt,
+                            s.partialCacheTtlMinutes / 1_440,
+                        )
+                    },
+                    value = s.partialCacheTtlMinutes.toFloat(),
+                    range = 20f..4_320f,
+                    steps = 214,
+                    onChange = {
+                        s.partialCacheTtlMinutes =
+                            (it.toInt() / 20 * 20).coerceIn(20, 4_320)
+                    },
+                )
+                SettingsValueRow(
+                    title = stringResource(R.string.st_tr_partial_cache_clear),
+                    value = if (partialCleared && partialBlockCount == 0) {
+                        stringResource(R.string.st_tr_partial_cache_cleared)
+                    } else {
+                        stringResource(
+                            R.string.st_tr_partial_cache_count_fmt,
+                            partialBlockCount,
+                        )
+                    },
+                    onClick = { confirmClearPartial = true },
+                )
+            }
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        PartialTranslationCache.require().refreshCount()
+    }
+    if (confirmClearPartial) {
+        AppBottomSheet(
+            title = stringResource(R.string.st_tr_partial_cache_clear),
+            description = stringResource(
+                R.string.st_tr_partial_cache_clear_desc,
+                partialBlockCount,
+            ),
+            onClose = { confirmClearPartial = false },
+            doneLabel = stringResource(R.string.st_delete),
+            onDone = {
+                settingsScope.launch { PartialTranslationCache.require().clearAll() }
+                partialCleared = true
+                confirmClearPartial = false
+            },
+            doneDanger = true,
+        ) {
+            Spacer(modifier = Modifier.height(MiruSpace.Xs))
+        }
+    }
+
+    if (providerSheet) {
+        AppBottomSheet(
+            title = stringResource(R.string.st_tr_provider),
+            description = stringResource(R.string.st_tr_provider_desc),
+            onClose = { providerSheet = false },
+        ) {
+            TranslationProviderOption.entries.forEachIndexed { index, option ->
+                if (index > 0) MiruRowDivider()
+                SettingsRadioRow(
+                    title = stringResource(option.label),
+                    subtitle = stringResource(option.description),
+                    selected = s.provider == option.key,
+                    onClick = {
+                        s.provider = option.key
+                        s.chunkConcurrency = s.chunkConcurrency.coerceAtMost(option.maxChunkConcurrency)
+                        providerSheet = false
+                    },
                 )
             }
         }
@@ -653,47 +835,65 @@ fun PromptManagerSheet(
                     color = extra.muted,
                 )
             }
+            // Stitch: each preset is its own pill card with a close icon.
             s.promptPresets.toList().forEach { (name, prompt) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { text = prompt }, modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.labelLarge,
-                            modifier = Modifier.fillMaxWidth(),
-                            maxLines = 1,
-                        )
-                    }
-                    IconButton(onClick = { s.promptPresets.removeAll { it.first == name } }) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.st_delete),
-                            tint = extra.muted,
-                            modifier = Modifier.padding(0.dp),
-                        )
+                MiruCard(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(MiruRadius.Xl),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        start = MiruSpace.L,
+                        end = MiruSpace.S,
+                        top = MiruSpace.Xs,
+                        bottom = MiruSpace.Xs,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = MiruSpace.S),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { text = prompt }, modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth(),
+                                maxLines = 1,
+                            )
+                        }
+                        IconButton(onClick = { s.promptPresets.removeAll { it.first == name } }) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.st_delete),
+                                tint = extra.muted,
+                                modifier = Modifier.padding(0.dp),
+                            )
+                        }
                     }
                 }
             }
-            MiruTextField(
-                value = presetName,
-                onValueChange = { presetName = it.take(32) },
-                label = stringResource(R.string.st_tr_preset_name),
-                singleLine = true,
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = MiruSpace.S),
-            )
-            TextButton(
-                onClick = {
-                    s.promptPresets.removeAll { it.first.equals(clean, ignoreCase = true) }
-                    s.promptPresets.add(0, clean to text)
-                    presetName = ""
-                },
-                enabled = clean.isNotEmpty() && text.isNotBlank(),
             ) {
-                Text(
-                    text = stringResource(R.string.st_tr_preset_save),
-                    style = MaterialTheme.typography.labelLarge,
+                MiruTextField(
+                    value = presetName,
+                    onValueChange = { presetName = it.take(32) },
+                    label = stringResource(R.string.st_tr_preset_name),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
                 )
+                MiruButton(
+                    onClick = {
+                        s.promptPresets.removeAll { it.first.equals(clean, ignoreCase = true) }
+                        s.promptPresets.add(0, clean to text)
+                        presetName = ""
+                    },
+                    enabled = clean.isNotEmpty() && text.isNotBlank(),
+                ) {
+                    Text(text = stringResource(R.string.st_tr_preset_save))
+                }
             }
         }
         SettingsSwitchRow(
@@ -704,3 +904,159 @@ fun PromptManagerSheet(
         )
     }
 }
+
+/**
+ * Sends one sample sentence through the real OpenAI-compatible pipeline (current
+ * field values, global language pair) and shows the result or error inline.
+ * The request also lands in the translation logs like any other.
+ */
+@Composable
+private fun OpenAiCompatibleTestRow() {
+    val s = AppSettings
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val extra = LocalMiruExtraColors.current
+    var testing by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var testGeneration by remember { mutableStateOf(0) }
+    // Editing the endpoint/model/path invalidates the previous result.
+    val configKey = listOf(
+        s.openAiCompatibleBaseUrl,
+        s.openAiCompatibleModel,
+        s.openAiCompatibleResponsePath,
+        s.openAiCompatibleKeys,
+    )
+    androidx.compose.runtime.LaunchedEffect(configKey) {
+        result = null
+        failed = false
+    }
+    val configured = s.openAiCompatibleBaseUrl.isNotBlank() &&
+        s.openAiCompatibleModel.isNotBlank()
+
+    Column(
+        modifier = Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.st_tr_test_model),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = when {
+                        testing -> stringResource(R.string.st_tr_test_model_running)
+                        !configured ->
+                            stringResource(R.string.st_tr_test_model_not_configured)
+                        else -> stringResource(R.string.st_tr_test_model_desc)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = extra.muted,
+                )
+            }
+            MiruButton(
+                onClick = {
+                    testing = true
+                    result = null
+                    failed = false
+                    val generation = ++testGeneration
+                    scope.launch {
+                      try {
+                        val started = System.currentTimeMillis()
+                        val source = runCatching { LanguageCode.parse(s.globalSource) }
+                            .getOrNull() ?: LanguageCode.parse("en")
+                        var target = runCatching { LanguageCode.parse(s.globalTarget) }
+                            .getOrNull() ?: LanguageCode.parse("id")
+                        if (target == source) {
+                            target = LanguageCode.parse(
+                                if (source.value == "en") "id" else "en",
+                            )
+                        }
+                        val manager = (context.applicationContext as MiruApp)
+                            .translationGraph.manager
+                        val outcome = manager.translateBatch(
+                            BatchTranslationRequest(
+                                bookId = 0,
+                                chapterKey = "openai-compatible-test",
+                                units = listOf(
+                                    TranslationUnit("test", "Hello, this is a test."),
+                                ),
+                                source = source,
+                                target = target,
+                                provider = ProviderId.OPENAI_COMPATIBLE,
+                            ),
+                        )
+                        val duration = formatTestDuration(
+                            System.currentTimeMillis() - started,
+                        )
+                        when (outcome) {
+                            is Outcome.Ok -> {
+                                failed = false
+                                result = outcome.value.translations["test"].orEmpty() to
+                                    duration
+                            }
+                            is Outcome.Err -> {
+                                failed = true
+                                result = translationErrorText(outcome.error) to duration
+                            }
+                        }
+                      } finally {
+                        if (generation == testGeneration) testing = false
+                      }
+                    }
+                },
+                enabled = configured && !testing,
+                busy = testing,
+            ) {
+                Text(text = stringResource(R.string.st_tr_test_model))
+            }
+        }
+        result?.let { (text, duration) ->
+            Text(
+                text = stringResource(
+                    if (failed) {
+                        R.string.st_tr_test_model_failed_fmt
+                    } else {
+                        R.string.st_tr_test_model_ok_fmt
+                    },
+                    text,
+                    duration,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (failed) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    extra.muted
+                },
+                modifier = Modifier.padding(top = MiruSpace.S),
+            )
+        }
+    }
+}
+
+private fun formatTestDuration(durationMs: Long): String =
+    if (durationMs < 1_000) {
+        "$durationMs ms"
+    } else {
+        String.format(Locale.US, "%.1f s", durationMs / 1_000.0)
+    }
+
+private fun translationErrorText(error: dev.mirutime.core.api.MiruError): String =
+    when (error) {
+        is TranslationError.Auth -> error.message ?: "Authentication failed"
+        is TranslationError.RateLimited -> error.message ?: "Rate limited"
+        is TranslationError.Quota -> error.message ?: "Quota exceeded"
+        is TranslationError.InvalidRequest -> error.message
+        is TranslationError.ContentBlocked ->
+            "Content blocked" + (error.finishReason?.let { ": $it" } ?: "")
+        is TranslationError.Truncated ->
+            "Expected ${error.expected} translations, got ${error.actual}"
+        is TranslationError.InvalidResponse -> error.message
+        is TranslationError.Network -> error.message ?: "Network error"
+        is TranslationError.Server -> error.message ?: "HTTP ${error.status}"
+        is TranslationError.LocalNetworkRequired -> "Local network access required"
+        is TranslationError.CleartextNotAllowed ->
+            "Plain HTTP is allowed only for a local network address"
+        TranslationError.Cancelled -> "Cancelled"
+        else -> error.toString()
+    }

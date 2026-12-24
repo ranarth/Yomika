@@ -41,7 +41,6 @@ import dev.mirutime.uikit.MiruSpace
 import dev.mirutime.uikit.AppBottomSheet
 import dev.mirutime.uikit.MiruCompactButton
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.SettingsHint
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.uikit.SettingsSliderRow
@@ -92,7 +91,7 @@ fun NetworkSettingsScreen(contentPadding: PaddingValues) {
 
     SettingsPage(contentPadding) {
         item(key = "requests") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_network_requests),
                 description = stringResource(R.string.st_network_requests_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -139,7 +138,7 @@ fun NetworkSettingsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "delays") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_network_delays),
                 description = stringResource(R.string.st_network_delays_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -156,7 +155,7 @@ fun NetworkSettingsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "background") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_network_background),
                 description = stringResource(R.string.st_network_battery_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -225,7 +224,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
 
     SettingsPage(contentPadding) {
         item(key = "storage") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_data_storage),
                 description = stringResource(
                     R.string.st_data_total_fmt,
@@ -245,8 +244,8 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .defaultMinSize(minHeight = MiruSize.Row)
-                            .padding(start = MiruSpace.L, end = MiruSpace.S),
+                            .padding(start = MiruSpace.L, end = MiruSpace.S)
+                            .defaultMinSize(minHeight = MiruSize.Row),
                         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -310,7 +309,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "out-of-library") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_data_out_of_library),
                 description = stringResource(R.string.st_data_out_of_library_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -319,8 +318,8 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .defaultMinSize(minHeight = MiruSize.Row)
-                        .padding(start = MiruSpace.L, end = MiruSpace.S),
+                        .padding(start = MiruSpace.L, end = MiruSpace.S)
+                        .defaultMinSize(minHeight = MiruSize.Row),
                     horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {

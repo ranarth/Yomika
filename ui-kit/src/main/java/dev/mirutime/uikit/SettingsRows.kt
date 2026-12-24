@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -63,10 +64,10 @@ fun SettingsPage(
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier.widthIn(max = MiruSize.ContentMaxWidth).fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(MiruSize.Gap),
+            verticalArrangement = Arrangement.spacedBy(MiruSpace.L),
             contentPadding = PaddingValues(
-                start = MiruSize.ScreenPad,
-                end = MiruSize.ScreenPad,
+                start = MiruSpace.L,
+                end = MiruSpace.L,
                 top = contentPadding.calculateTopPadding() + MiruSpace.Xs,
                 bottom = contentPadding.calculateBottomPadding() + MiruSize.Touch + bottomInset,
             ),
@@ -124,11 +125,13 @@ fun SettingsSwitchRow(
                 role = Role.Switch,
                 onValueChange = onChange,
             )
+            .padding(horizontal = horizontalPadding, vertical = MiruPad.RowV)
             .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(horizontal = horizontalPadding, vertical = MiruPad.RowV),
     ) {
         RowTexts(title, subtitle, Modifier.weight(1f), enabled)
         Switch(
+            // Stitch switches are slimmer than Material's default 52x32.
+            modifier = Modifier.scale(0.82f),
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,
@@ -178,13 +181,14 @@ fun SettingsValueRow(
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = horizontalPadding, vertical = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(horizontal = horizontalPadding, vertical = MiruSpace.S),
     ) {
         val maxValueWidth = maxWidth / 2
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
         ) {
             RowTexts(title, subtitle, Modifier.weight(1f), enabled)
             Text(
@@ -221,13 +225,14 @@ fun SettingsInfoRow(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
     ) {
         val maxValueWidth = maxWidth / 2
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
         ) {
             RowTexts(title, subtitle, Modifier.weight(1f))
             Text(

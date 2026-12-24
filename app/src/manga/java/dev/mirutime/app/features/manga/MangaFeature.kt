@@ -949,7 +949,8 @@ private class MangaArtifactsImpl(
     private fun pageKeyVersion(bookUrl: String): String {
         val target = targetFor(bookUrl)
         val promptHash = target?.prompt?.let {
-            dev.mirutime.app.features.translation.data.ChapterTranslationPlanner.promptHash(it).take(12)
+            dev.mirutime.app.features.translation.data.ChapterTranslationPlanner
+                .promptHash(it, target?.provider).take(12)
         } ?: "noprompt"
         return "$PIPELINE_VERSION-${target?.source?.value ?: "none"}-" +
             "${target?.target?.value ?: "none"}-${target?.provider?.name ?: "none"}-" +

@@ -217,7 +217,7 @@ internal fun SelectionBar(
             MiruCompactButton(
                 icon = Icons.Filled.Check,
                 label = stringResource(R.string.book_sel_action_mark_read),
-                ink = MaterialTheme.colorScheme.primary,
+                ink = LocalMiruExtraColors.current.accent,
                 enabled = busy == null && selectionCount > 0,
                 onClick = { onMarkRead(true) },
             )
@@ -325,12 +325,12 @@ internal fun ChapterRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = MiruSize.RowDense)
-                .clip(RoundedCornerShape(MiruRadius.Control))
+                .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
                 .background(
                     when {
                         // Opaque primaryContainer is pure white in Monochrome/YinYang and floods
                         // the row; a translucent primary reads as selection on any theme.
-                        selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        selected -> LocalMiruExtraColors.current.accent.copy(alpha = 0.12f)
                         isLastRead -> extra.accent.copy(alpha = 0.10f)
                         else -> Color.Transparent
                     },
@@ -353,7 +353,7 @@ internal fun ChapterRow(
                         Icons.Filled.RadioButtonUnchecked
                     },
                     contentDescription = null,
-                    tint = if (selected) MaterialTheme.colorScheme.primary else extra.muted,
+                    tint = if (selected) extra.accent else extra.muted,
                     modifier = Modifier.size(16.dp),
                 )
             }
@@ -561,12 +561,12 @@ internal fun ReaderNotesSection(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(MiruRadius.Control))
+                        .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
                         .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
                         .border(
                             1.dp,
                             MaterialTheme.colorScheme.outline,
-                            RoundedCornerShape(MiruRadius.Control),
+                            RoundedCornerShape(MiruRadius.BadgeLarge),
                         ),
                     contentAlignment = Alignment.Center,
                 ) {

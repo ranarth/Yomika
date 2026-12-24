@@ -8,6 +8,8 @@ import dev.mirutime.translator.TranslationHttpClient
 import dev.mirutime.translator.TranslationProviderConfig
 import dev.mirutime.translator.internal.KeyRotator
 import dev.mirutime.translator.internal.KeyedHttpExecutor
+import dev.mirutime.translator.internal.TranslationLogContext
+import dev.mirutime.translator.internal.hostOf
 import dev.mirutime.translator.internal.ProviderRequest
 import dev.mirutime.translator.internal.ProviderResult
 import dev.mirutime.translator.internal.TextChunk
@@ -50,7 +52,10 @@ internal class GoogleFreeProvider(
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
     private val keys = KeyRotator(listOf("public"), timeSource = timeSource)
     // Keyless endpoint: rate limiting must never turn the synthetic key into a cooldown lock.
-    private val executor = KeyedHttpExecutor(keys, id, config.maxAttempts, keyCooldown = false)
+    private val executor = KeyedHttpExecutor(
+        keys, id, config.maxAttempts, keyCooldown = false,
+        eventListener = config.eventListener, logHost = hostOf(endpoint), keyless = true,
+    )
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val plan = splitToBudget(request.units, maxChars, id)
@@ -102,6 +107,7 @@ internal class GoogleFreeProvider(
                 }
             }
         },
+        logContext = TranslationLogContext(chunk.indices.size, chunk.text.length),
         parse = { response ->
             val raw = parseBody(response.bodyAsText())
             validateChunkLines(raw, chunk, id, NEWLINE)

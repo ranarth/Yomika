@@ -9,8 +9,8 @@ import kotlinx.serialization.json.Json
 
 /** The repository shown in About is also the release source. */
 object AppRelease {
-    const val RepoUrl = "https://github.com/HnDK0/MiruTime"
-    const val LatestReleaseApi = "https://api.github.com/repos/HnDK0/MiruTime/releases/latest"
+    const val RepoUrl = "https://github.com/ranarth/Yomika"
+    const val LatestReleaseApi = "https://api.github.com/repos/ranarth/Yomika/releases/latest"
     const val ReleasesUrl = "$RepoUrl/releases"
     // Note the braces: "$AppRelease.RepoUrl" would interpolate the object only.
     const val NewIssueUrl = "$RepoUrl/issues/new"
@@ -136,7 +136,7 @@ class AppUpdateChecker(
                 apiUrl,
                 mapOf(
                     "Accept" to "application/vnd.github+json",
-                    "User-Agent" to "MiruTime/$currentVersion",
+                    "User-Agent" to "Yomika/$currentVersion",
                 ),
                 timeoutMs,
             )

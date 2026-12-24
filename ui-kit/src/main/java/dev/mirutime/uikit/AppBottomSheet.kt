@@ -43,6 +43,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -188,7 +189,7 @@ fun AppBottomSheet(
         },
         modifier = modifier
             .widthIn(max = MiruSize.ContentMaxWidth)
-            .padding(start = MiruSpace.S, end = MiruSpace.S, bottom = MiruSpace.S),
+            .padding(start = MiruSpace.L, end = MiruSpace.L, bottom = MiruSpace.L),
         sheetState = sheetState,
         sheetMaxWidth = MiruSize.ContentMaxWidth,
         shape = RoundedCornerShape(MiruRadius.Sheet),
@@ -398,6 +399,7 @@ fun SheetSection(
     // Short current value shown while collapsed (e.g. "1.25×"), so a closed
     // section still answers "what is it set to?".
     summary: String? = null,
+    summaryEmphasized: Boolean = false,
     // Plugin-declared labels already carry their own casing; uppercasing a
     // sentence-length label turns it into a shouting wall, so those sections
     // keep the text as authored while app-owned headers stay small caps.
@@ -416,6 +418,7 @@ fun SheetSection(
         modifier = modifier,
         initiallyExpanded = initiallyExpanded,
         summary = summary,
+        summaryEmphasized = summaryEmphasized,
         preserveCase = preserveCase,
         expanded = expanded,
         onExpandedChange = onExpandedChange,
@@ -429,6 +432,7 @@ private fun CollapsibleSheetSection(
     modifier: Modifier,
     initiallyExpanded: Boolean,
     summary: String?,
+    summaryEmphasized: Boolean,
     preserveCase: Boolean,
     expanded: Boolean?,
     onExpandedChange: ((Boolean) -> Unit)?,
@@ -438,7 +442,7 @@ private fun CollapsibleSheetSection(
     val isExpanded = expanded ?: internalExpanded
     val requester = remember { BringIntoViewRequester() }
     val chevron by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
+        targetValue = if (isExpanded) 90f else -90f,
         animationSpec = tween(180),
         label = "sheet-section-chevron",
     )
@@ -460,7 +464,6 @@ private fun CollapsibleSheetSection(
             .fillMaxWidth()
             .bringIntoViewRequester(requester),
     ) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -495,8 +498,17 @@ private fun CollapsibleSheetSection(
                 ) {
                     Text(
                         text = summary,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = LocalMiruExtraColors.current.muted,
+                        style = if (summaryEmphasized) {
+                            MaterialTheme.typography.bodyMedium
+                                .copy(fontWeight = FontWeight.SemiBold)
+                        } else {
+                            MaterialTheme.typography.bodySmall
+                        },
+                        color = if (summaryEmphasized) {
+                            LocalMiruExtraColors.current.accent
+                        } else {
+                            LocalMiruExtraColors.current.muted
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

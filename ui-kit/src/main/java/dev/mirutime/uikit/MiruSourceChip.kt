@@ -32,18 +32,18 @@ import java.util.Locale
 @Composable
 fun MiruSourceChip(
     text: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.Center,
 ) {
     val extra = LocalMiruExtraColors.current
-    val shape = RoundedCornerShape(MiruRadius.Badge)
+    val shape = RoundedCornerShape(50)
     val label = remember(text) { text.uppercase(Locale.ROOT) }
     Box(
         modifier = modifier
             .heightIn(min = MiruSize.RowDense)
             .clip(shape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it },
         contentAlignment = contentAlignment,
     ) {
         Row(

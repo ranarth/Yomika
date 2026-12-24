@@ -1,0 +1,110 @@
+name: Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/response-path-test-logs]
+    paths: [.github/workflows/debug-apk.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  debug-apk:
+    name: Build debug APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.3.0
+
+      - name: Build debug APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --build-cache --parallel :app:assemblePlainDebug :app:assembleMangaDebug
+
+      - name: Upload plain debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yomika-plain-debug
+          path: app/build/outputs/apk/plain/debug/*.apk
+
+      - name: Upload manga debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yomika-manga-debug
+          path: app/build/outputs/apk/manga/debug/*.apk
+# rebuild: launcher icon
+
+# rebuild: Yomika label
+# rebuild: settings logs stitch
+# rebuild: stitch chrome geometry
+# rebuild: code fab icon
+# rebuild: fab slash header icon
+# rebuild: settings titles outside
+# rebuild: idle engine toast
+# rebuild: reader titles downloads xl
+# rebuild: global translation tabs
+# rebuild: log sessions
+# rebuild: log chips theme
+# rebuild: reader tabs
+# rebuild: provider dropdown
+# rebuild: rounded inputs
+# rebuild: pill buttons
+# rebuild: slim switch slider
+# rebuild: stitch geometry everywhere
+# rebuild: theme badges nav rebrand
+# rebuild: rounded theme tiles
+# rebuild: accent icons pair boxes api keys
+# rebuild: accent chips log colors
+# rebuild: migration tabs regex more
+# rebuild: migration tabs fix
+# rebuild: finder badges
+# rebuild: migration margins prompt
+# rebuild: row centering add tile
+# rebuild: row centering fix
+# rebuild: commas
+
+# rebuild: import
+
+# rebuild: library
+# rebuild: row center box
+
+# rebuild: book reader
+
+# rebuild: rounded book
+
+# rebuild: new icon
+# rebuild: header icon
+
+# rebuild: clean sheets
+
+# rebuild: icon log name
+
+# rebuild: readme about
+
+# rebuild: marquee
+
+# rebuild: import about
+
+# rebuild: centered import
+# rebuild: no dividers
+
+# rebuild: local source disabled
+
+# rebuild: source chip
+
+# rebuild: marquee tools
+
+# rebuild: chip clip
+# rebuild: bg toggle
+

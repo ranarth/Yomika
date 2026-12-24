@@ -1025,8 +1025,8 @@ private fun InstalledRow(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
+            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(start = MiruSpace.L, end = MiruSpace.Xs, top = MiruSpace.S, bottom = MiruSpace.S),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val maxActionWidth = maxWidth * 0.34f
@@ -1117,9 +1117,9 @@ private fun InstalledRow(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Switch(
+                                    modifier = Modifier.scale(0.82f),
                                     checked = plugin.enabled,
                                     onCheckedChange = null,
-                                    modifier = Modifier.scale(0.82f),
                                     colors = SwitchDefaults.colors(
                                         checkedThumbColor = extra.onAccent,
                                         checkedTrackColor = extra.accent,
@@ -1171,8 +1171,8 @@ private fun CatalogueRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(start = MiruSpace.L, end = MiruSpace.M, top = MiruSpace.S, bottom = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(start = MiruSpace.L, end = MiruSpace.M, top = MiruSpace.S, bottom = MiruSpace.S),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

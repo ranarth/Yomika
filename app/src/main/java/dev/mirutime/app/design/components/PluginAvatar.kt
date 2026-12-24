@@ -31,7 +31,7 @@ fun PluginAvatar(
     modifier: Modifier = Modifier,
 ) {
     val extra = LocalMiruExtraColors.current
-    val shape = RoundedCornerShape(MiruRadius.Control)
+    val shape = RoundedCornerShape(MiruRadius.BadgeLarge)
     var loaded by remember(iconUrl) { mutableStateOf(false) }
     Box(
         contentAlignment = Alignment.Center,

@@ -58,7 +58,7 @@ internal fun SourceIconTile(source: CatalogSource) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(MiruSize.Control)
-            .clip(RoundedCornerShape(MiruRadius.Control))
+            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
             .background(extra.accent.copy(alpha = 0.14f)),
     ) {
         Icon(

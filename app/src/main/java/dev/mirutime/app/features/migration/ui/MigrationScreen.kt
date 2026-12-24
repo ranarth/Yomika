@@ -62,6 +62,7 @@ import dev.mirutime.uikit.LocalMiruCardSurface
 import dev.mirutime.uikit.LocalMiruExtraColors
 import dev.mirutime.uikit.ChipRail
 import dev.mirutime.uikit.MiruFilterChip
+import dev.mirutime.uikit.MiruSegmentedTabs
 import dev.mirutime.uikit.MiruSize
 import dev.mirutime.uikit.MiruSpace
 import dev.mirutime.uikit.SectionHeader
@@ -476,8 +477,8 @@ fun MigrationScreen(
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(MiruSize.Gap),
                 contentPadding = PaddingValues(
-                    start = MiruSize.ScreenPad,
-                    end = MiruSize.ScreenPad,
+                    start = MiruSpace.L,
+                    end = MiruSpace.L,
                     top = contentPadding.calculateTopPadding() + MiruSpace.Xs,
                     bottom = contentPadding.calculateBottomPadding() + ctaClearance,
                 ),
@@ -797,24 +798,16 @@ private fun librarySourceName(source: MigrationLibrarySource): String =
 
 @Composable
 private fun MigrationTabs(selected: MigrationTab, onSelect: (MigrationTab) -> Unit) {
-    // One scrolling line at 200% font instead of a wrapping block.
-    ChipRail {
-        MigrationTab.entries.forEach { entry ->
-            item(key = entry.key) {
-                MiruFilterChip(
-                    selected = selected == entry,
-                    onClick = { onSelect(entry) },
-                    label = stringResource(
-                        when (entry) {
-                            MigrationTab.Single -> R.string.migration_tab_single
-                            MigrationTab.Mass -> R.string.migration_tab_mass
-                            MigrationTab.History -> R.string.migration_tab_history
-                        },
-                    ),
-                )
-            }
-        }
-    }
+    // Stitch: segmented pill Single / Mass / History.
+    MiruSegmentedTabs(
+        labels = listOf(
+            stringResource(R.string.migration_tab_single),
+            stringResource(R.string.migration_tab_mass),
+            stringResource(R.string.migration_tab_history),
+        ),
+        selectedIndex = MigrationTab.entries.indexOf(selected),
+        onSelect = { onSelect(MigrationTab.entries[it]) },
+    )
 }
 
 @Composable
@@ -830,14 +823,21 @@ private fun HistoryTabContent(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
-        SectionHeader(
-            title = stringResource(R.string.migration_history_title),
-            description = stringResource(R.string.migration_history_desc),
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(MiruSpace.Xxs)) {
+            Text(
+                text = stringResource(R.string.migration_history_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.migration_history_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = LocalMiruExtraColors.current.muted,
+            )
+        }
         when {
             loading -> Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 MigrationStateCard(
                     title = stringResource(R.string.migration_loading),
@@ -845,8 +845,7 @@ private fun HistoryTabContent(
                 )
             }
             error != null -> Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 MigrationErrorCard(
                     message = error.ifBlank { stringResource(R.string.migration_unknown_error) },
@@ -854,8 +853,7 @@ private fun HistoryTabContent(
                 )
             }
             groups.isEmpty() -> Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 MigrationStateCard(
                     title = stringResource(R.string.migration_history_empty),

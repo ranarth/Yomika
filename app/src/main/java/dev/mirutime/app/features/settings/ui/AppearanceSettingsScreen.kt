@@ -27,7 +27,6 @@ import dev.mirutime.uikit.LocalMiruExtraColors
 import dev.mirutime.uikit.MiruSpace
 import dev.mirutime.uikit.ThemeMode
 import dev.mirutime.uikit.ChoiceSheet
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.MiruSlider
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.uikit.SettingsValueRow
@@ -54,7 +53,7 @@ fun AppearanceSettingsScreen(
 
     SettingsPage(contentPadding) {
         item(key = "language") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_language),
                 description = stringResource(R.string.st_language_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -67,7 +66,7 @@ fun AppearanceSettingsScreen(
             }
         }
         item(key = "scale") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_scale),
                 description = stringResource(R.string.st_scale_desc),
                 contentPadding = PaddingValues(MiruSpace.L),
@@ -88,7 +87,7 @@ fun AppearanceSettingsScreen(
             }
         }
         item(key = "theme") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_theme),
                 description = stringResource(R.string.settings_appearance_desc),
                 contentPadding = PaddingValues(MiruSpace.L),

@@ -6,6 +6,8 @@ import dev.mirutime.translator.TranslationHttpClient
 import dev.mirutime.translator.TranslationProviderConfig
 import dev.mirutime.translator.internal.KeyRotator
 import dev.mirutime.translator.internal.KeyedHttpExecutor
+import dev.mirutime.translator.internal.TranslationLogContext
+import dev.mirutime.translator.internal.hostOf
 import dev.mirutime.translator.internal.ProviderRequest
 import dev.mirutime.translator.internal.ProviderResult
 import dev.mirutime.translator.internal.TranslationProvider
@@ -48,6 +50,7 @@ internal class YandexFreeProvider(
         maxAttempts = config.maxAttempts,
         keyCooldown = false,
         mapFailure = { status, body -> yandexTrStatusError(id, status, body, maxChars) },
+        eventListener = config.eventListener, logHost = hostOf(endpoint), keyless = true,
     )
 
     private val counterMutex = Mutex()
@@ -77,6 +80,7 @@ internal class YandexFreeProvider(
                         )
                     }
                 },
+                logContext = TranslationLogContext(group.size, group.sumOf { it.text.length }),
                 parse = { response ->
                     parseYandexTrTexts(id, response.bodyAsText(), group.size, maxChars)
                 },

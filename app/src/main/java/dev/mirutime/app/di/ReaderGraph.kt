@@ -42,6 +42,7 @@ import dev.mirutime.app.features.settings.data.AppSettings
 import dev.mirutime.data.library.bookKeyUrl
 import dev.mirutime.app.features.translation.data.activeTranslationMode
 import dev.mirutime.app.features.translation.data.RoomMetadataTranslationStore
+import dev.mirutime.app.features.translation.data.ResumableTranslationEngine
 import dev.mirutime.app.features.translation.data.RoomTranslationCache
 import dev.mirutime.app.features.translation.data.TranslationController
 import dev.mirutime.app.features.translation.domain.ManagerTranslationEngine
@@ -123,7 +124,9 @@ class ReaderGraph(
             )
         }
 
-    val translationEngine: TranslationEngine = ManagerTranslationEngine { translationGraph.manager }
+    val translationEngine: TranslationEngine = ResumableTranslationEngine(
+        ManagerTranslationEngine { translationGraph.manager },
+    )
     private val translationCache = libraryRepository?.let(::RoomTranslationCache)
     val translations = TranslationController(translationEngine, dataScope, translationCache)
     val metadataTranslations = MetadataTranslationController(
@@ -409,7 +412,12 @@ class ReaderGraph(
     override fun mangaSettingsKey(bookUrl: String): String {
         val mode = activeTranslationMode(bookUrl)
         val promptHash = mangaTranslationTarget(bookUrl)?.prompt
-            ?.let { ChapterTranslationPlanner.promptHash(it).take(12) }
+            ?.let {
+                ChapterTranslationPlanner.promptHash(
+                    it,
+                    dev.mirutime.translator.ProviderId.from(mode?.provider.orEmpty()),
+                ).take(12)
+            }
             ?: "noprompt"
         return listOf(
             mode?.provider.orEmpty(),

@@ -56,7 +56,6 @@ import dev.mirutime.uikit.AppBottomSheet
 import dev.mirutime.uikit.MiruCard
 import dev.mirutime.uikit.MiruFilterChip
 import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.uikit.SettingsValueRow
 import dev.mirutime.uikit.SheetSection
@@ -91,7 +90,7 @@ fun NovelPromptsScreen(contentPadding: PaddingValues) {
 
     SettingsPage(contentPadding) {
         item(key = "search") {
-            MiruCard(contentPadding = PaddingValues(MiruSpace.S)) {
+            MiruCard(shape = RoundedCornerShape(MiruRadius.Xl), contentPadding = PaddingValues(MiruSpace.S)) {
                 MiruSearchBar(
                     value = query,
                     onValueChange = { query = it },
@@ -103,7 +102,7 @@ fun NovelPromptsScreen(contentPadding: PaddingValues) {
             }
         }
         item(key = "list") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_novel_prompts),
                 description = stringResource(R.string.st_np_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -122,8 +121,8 @@ fun NovelPromptsScreen(contentPadding: PaddingValues) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable(role = Role.Button) { editing = item }
+                            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
                             .defaultMinSize(minHeight = MiruSize.Row)
-                            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -248,7 +247,7 @@ fun PluginTranslationScreen(
 
     SettingsPage(contentPadding) {
         item(key = "list") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_plugins),
                 description = stringResource(R.string.st_pt_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -308,7 +307,7 @@ fun NovelTranslationScreen(
 
     SettingsPage(contentPadding) {
         item(key = "list") {
-            MiruSectionCard(
+            SettingsSectionCard(
                 title = stringResource(R.string.st_tr_novels),
                 description = stringResource(R.string.st_tr_novels_desc),
                 contentPadding = PaddingValues(0.dp),
@@ -448,7 +447,12 @@ internal fun TranslationPairControls(
         uiLanguageName(effectiveTarget)
     }
 
-    SheetSection(title = sectionTitle ?: stringResource(R.string.st_pt_pair)) {
+    SheetSection(
+        title = sectionTitle ?: stringResource(R.string.st_pt_pair),
+        // Stitch: the pair itself sits beside the header, e.g. Auto → English.
+        summary = "${if (effectiveSource.isBlank()) "Auto" else effectiveSourceLabel} → $effectiveTargetLabel",
+        summaryEmphasized = true,
+    ) {
         // One card with two equal halves: the caption lives inside its own
         // half, so the two language windows always line up.
         Row(

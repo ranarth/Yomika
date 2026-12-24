@@ -81,6 +81,8 @@ fun ReaderStyleControls(
     /** Keep the old asset until Save; Cancel deletes only the new preview asset. */
     deferAssetDeletion: Boolean = false,
     onOpenFontPicker: (() -> Unit)? = null,
+    /** Stitch Reader tabs: null shows every section (sheet), else only these keys. */
+    visibleSections: Set<String>? = null,
 ) {
     var fontSheet by remember { mutableStateOf(false) }
     var resetConfirm by remember { mutableStateOf(false) }
@@ -145,7 +147,7 @@ fun ReaderStyleControls(
         verticalArrangement = Arrangement.spacedBy(if (hostedInSheet) 0.dp else MiruSize.Gap),
     ) {
         val rowPad = if (hostedInSheet) 0.dp else MiruSpace.L
-        ReaderStyleSection(
+        if (visibleSections == null || "typography" in visibleSections) ReaderStyleSection(
             title = stringResource(R.string.rd_typography),
             inSheet = hostedInSheet,
         ) {
@@ -263,7 +265,7 @@ fun ReaderStyleControls(
             )
         }
 
-        ReaderStyleSection(
+        if (visibleSections == null || "layout" in visibleSections) ReaderStyleSection(
             title = stringResource(R.string.rd_layout),
             inSheet = hostedInSheet,
         ) {
@@ -343,7 +345,7 @@ fun ReaderStyleControls(
             )
         }
 
-        ReaderStyleSection(
+        if (visibleSections == null || "colors" in visibleSections) ReaderStyleSection(
             title = stringResource(R.string.rd_colors),
             inSheet = hostedInSheet,
         ) {
@@ -406,7 +408,7 @@ fun ReaderStyleControls(
 
         // Inside a sheet Reset lives in the header (see ReaderStylePanel); the
         // Settings page keeps its row because it is not a sheet.
-        if (!hostedInSheet) {
+        if (!hostedInSheet && (visibleSections == null || "reset" in visibleSections)) {
             ReaderStyleSection(
                 title = stringResource(R.string.rd_reset),
                 inSheet = false,
@@ -578,6 +580,7 @@ private fun ReaderStyleSection(
         MiruSectionCard(
             title = title,
             contentPadding = PaddingValues(0.dp),
+            titleOutside = true,
             content = content,
         )
     }

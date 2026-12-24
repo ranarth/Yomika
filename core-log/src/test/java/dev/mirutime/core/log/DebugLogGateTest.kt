@@ -35,7 +35,7 @@ class DebugLogGateTest {
         MiruLog.d("net", "event=http")
 
         assertEquals(1, calls.size)
-        assertEquals("MiruTime.net", calls.single().first)
+        assertEquals("Yomika.net", calls.single().first)
         assertEquals("event=http", calls.single().second)
     }
 }

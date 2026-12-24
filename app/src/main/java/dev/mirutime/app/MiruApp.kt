@@ -78,6 +78,7 @@ import dev.mirutime.app.features.settings.backup.AutoBackupScheduler
 import dev.mirutime.app.features.translation.data.ChapterTranslationStatus
 import dev.mirutime.app.features.translation.data.DownloadTranslationQueue
 import dev.mirutime.app.features.translation.data.DownloadTranslationRunner
+import dev.mirutime.app.features.translation.data.ResumableTranslationEngine
 import dev.mirutime.app.features.translation.data.RoomTranslationCache
 import dev.mirutime.app.features.translation.data.RoomTranslationQueueStore
 import dev.mirutime.app.features.translation.data.WorkManagerTranslationScheduler
@@ -164,7 +165,9 @@ class MiruApp : Application(), SingletonImageLoader.Factory {
     val downloadTranslationRunner: DownloadTranslationRunner by lazy {
         DownloadTranslationRunner(
             store = translationQueueStore,
-            engine = ManagerTranslationEngine { translationGraph.manager },
+            engine = ResumableTranslationEngine(
+                ManagerTranslationEngine { translationGraph.manager },
+            ),
             cache = translationCache,
             files = downloadFiles,
         )

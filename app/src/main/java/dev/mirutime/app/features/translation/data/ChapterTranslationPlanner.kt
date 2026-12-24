@@ -61,12 +61,29 @@ object ChapterTranslationPlanner {
     }
 
     /** Same identity RoomTranslationCache stores; one place, no drift. */
-    fun promptHash(prompt: PromptSpec?): String {
-        val text = prompt?.text.orEmpty() + "\u0000" + prompt?.version.orEmpty()
+    fun promptHash(prompt: PromptSpec?): String = promptHash(prompt, null)
+
+    fun promptHash(config: ChapterTranslationConfig): String =
+        promptHash(config.prompt, ProviderId.from(config.mode.provider))
+
+    /**
+     * A custom OpenAI-compatible response path changes what a response
+     * means, so it joins the cache identity; blank (automatic parsing)
+     * and other providers keep the historical hash and their cache rows.
+     */
+    fun promptHash(prompt: PromptSpec?, provider: ProviderId?): String {
+        val base = prompt?.text.orEmpty() + "\u0000" + prompt?.version.orEmpty()
+        val path = if (provider == ProviderId.OPENAI_COMPATIBLE) {
+            AppSettings.openAiCompatibleResponsePath.trim()
+        } else {
+            ""
+        }
+        val text = if (path.isEmpty()) base else base + "\u0000" + path
         return java.security.MessageDigest.getInstance("SHA-256")
             .digest(text.encodeToByteArray())
             .joinToString("") { "%02x".format(it) }
     }
+
 
     /** The active book config, or null when the pair/provider is not usable. */
     fun config(bookUrl: String, mode: TranslationMode?): ChapterTranslationConfig? {

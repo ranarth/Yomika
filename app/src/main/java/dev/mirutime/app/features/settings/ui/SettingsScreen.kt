@@ -1,6 +1,19 @@
 package dev.mirutime.app.features.settings.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Download
@@ -12,7 +25,26 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,12 +53,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.mirutime.app.R
 import dev.mirutime.uikit.LocalMiruLocale
-import dev.mirutime.uikit.MiruActionRow
-import dev.mirutime.uikit.MiruRowDivider
-import dev.mirutime.uikit.MiruSectionCard
+import dev.mirutime.uikit.LocalMiruExtraColors
+import dev.mirutime.uikit.MiruRadius
+import dev.mirutime.uikit.MiruSpace
+import dev.mirutime.uikit.miruCardBorder
+import dev.mirutime.uikit.miruCardElevation
+import dev.mirutime.uikit.miruCardSurface
 import dev.mirutime.uikit.SettingsPage
 import dev.mirutime.feature.reader.ReaderStyle
 import dev.mirutime.app.features.settings.data.AppSettings
@@ -62,22 +96,22 @@ fun SettingsScreen(
         stringResource(R.string.loading_value)
     }
 
-    SettingsPage(contentPadding) {
+    Box(Modifier.fillMaxSize()) {
+    SettingsPage(contentPadding, bottomInset = 72.dp) {
         item(key = "app") {
-            MiruSectionCard(
+            SettingsGroup(
                 title = stringResource(R.string.st_group_app),
                 description = stringResource(R.string.st_group_app_desc),
-                contentPadding = PaddingValues(0.dp),
             ) {
-                MiruActionRow(
+                SettingsMenuRow(
                     icon = Icons.Filled.Palette,
                     title = stringResource(R.string.st_appearance),
                     subtitle = appLanguageLabel(settings.appLanguage) + " · " +
                         stringResource(R.string.st_appearance_summary),
                     onClick = { onOpen(SettingsRoutes.Appearance) },
                 )
-                MiruRowDivider()
-                MiruActionRow(
+                SettingsMenuDivider()
+                SettingsMenuRow(
                     icon = Icons.Filled.LibraryBooks,
                     title = stringResource(R.string.st_library),
                     subtitle = stringResource(R.string.st_library_summary_fmt, settings.gridColumns) +
@@ -86,8 +120,8 @@ fun SettingsScreen(
                     ),
                     onClick = { onOpen(SettingsRoutes.Library) },
                 )
-                MiruRowDivider()
-                MiruActionRow(
+                SettingsMenuDivider()
+                SettingsMenuRow(
                     icon = Icons.Filled.SystemUpdate,
                     title = stringResource(R.string.st_updates),
                     subtitle = if (settings.libraryAutoUpdate) {
@@ -97,8 +131,8 @@ fun SettingsScreen(
                     },
                     onClick = { onOpen(SettingsRoutes.Updates) },
                 )
-                MiruRowDivider()
-                MiruActionRow(
+                SettingsMenuDivider()
+                SettingsMenuRow(
                     icon = Icons.Filled.Download,
                     title = stringResource(R.string.st_downloads),
                     subtitle = stringResource(R.string.st_downloads_summary),
@@ -107,12 +141,11 @@ fun SettingsScreen(
             }
         }
         item(key = "reading") {
-            MiruSectionCard(
+            SettingsGroup(
                 title = stringResource(R.string.st_group_reading),
                 description = stringResource(R.string.st_group_reading_desc),
-                contentPadding = PaddingValues(0.dp),
             ) {
-                MiruActionRow(
+                SettingsMenuRow(
                     icon = Icons.Filled.MenuBook,
                     title = stringResource(R.string.st_reader),
                     subtitle = stringResource(
@@ -122,8 +155,8 @@ fun SettingsScreen(
                     ),
                     onClick = { onOpen(SettingsRoutes.Reader) },
                 )
-                MiruRowDivider()
-                MiruActionRow(
+                SettingsMenuDivider()
+                SettingsMenuRow(
                     icon = Icons.Filled.Translate,
                     title = stringResource(R.string.st_translation),
                     subtitle = providerLabel(settings.provider) + " · " + stringResource(
@@ -131,8 +164,8 @@ fun SettingsScreen(
                     ),
                     onClick = { onOpen(SettingsRoutes.Translation) },
                 )
-                MiruRowDivider()
-                MiruActionRow(
+                SettingsMenuDivider()
+                SettingsMenuRow(
                     icon = Icons.Filled.FindReplace,
                     title = stringResource(R.string.st_regex),
                     subtitle = stringResource(
@@ -145,12 +178,11 @@ fun SettingsScreen(
             }
         }
         item(key = "system") {
-            MiruSectionCard(
+            SettingsGroup(
                 title = stringResource(R.string.st_group_system),
                 description = stringResource(R.string.st_group_system_desc),
-                contentPadding = PaddingValues(0.dp),
             ) {
-                MiruActionRow(
+                SettingsMenuRow(
                     icon = Icons.Filled.Public,
                     title = stringResource(R.string.st_network),
                     subtitle = stringResource(
@@ -158,15 +190,15 @@ fun SettingsScreen(
                     ),
                     onClick = { onOpen(SettingsRoutes.Network) },
                 )
-                MiruRowDivider()
-                MiruActionRow(
+                SettingsMenuDivider()
+                SettingsMenuRow(
                     icon = Icons.Filled.Storage,
                     title = stringResource(R.string.st_data),
                     subtitle = stringResource(R.string.st_data_summary_fmt, storageSummary),
                     onClick = { onOpen(SettingsRoutes.Data) },
                 )
-                MiruRowDivider()
-                MiruActionRow(
+                SettingsMenuDivider()
+                SettingsMenuRow(
                     icon = Icons.Filled.Backup,
                     title = stringResource(R.string.st_backup),
                     subtitle = stringResource(
@@ -174,8 +206,8 @@ fun SettingsScreen(
                     ),
                     onClick = { onOpen(SettingsRoutes.Backup) },
                 )
-                MiruRowDivider()
-                MiruActionRow(
+                SettingsMenuDivider()
+                SettingsMenuRow(
                     icon = Icons.Filled.Info,
                     title = stringResource(R.string.st_about),
                     subtitle = stringResource(R.string.st_about_summary),
@@ -184,4 +216,170 @@ fun SettingsScreen(
             }
         }
     }
+    // Stitch layout: FAB shortcut straight to the translation logs.
+    FloatingActionButton(
+        onClick = { onOpen(SettingsRoutes.TranslationLogs) },
+        shape = RoundedCornerShape(MiruRadius.Xl),
+        containerColor = LocalMiruExtraColors.current.accent,
+        contentColor = LocalMiruExtraColors.current.onAccent,
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(
+                end = MiruSpace.L,
+                bottom = contentPadding.calculateBottomPadding() + MiruSpace.L,
+            )
+            .size(56.dp),
+    ) {
+        Icon(
+            imageVector = CodeSlashIcon,
+            contentDescription = stringResource(R.string.st_tr_logs),
+        )
+    }
+    }
 }
+
+// Stitch layout: the group title and description sit above the card, the
+// card itself holds only the rows.
+@Composable
+private fun SettingsGroup(
+    title: String,
+    description: String,
+    content: @Composable () -> Unit,
+) {
+    val extra = LocalMiruExtraColors.current
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = MiruSpace.Xs),
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = extra.muted,
+            modifier = Modifier.padding(horizontal = MiruSpace.Xs),
+        )
+        Spacer(Modifier.height(MiruSpace.S))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(MiruRadius.Xl),
+            color = miruCardSurface(),
+            shadowElevation = miruCardElevation(),
+            border = miruCardBorder(),
+            tonalElevation = 0.dp,
+        ) {
+            Column(Modifier.fillMaxWidth()) { content() }
+        }
+    }
+}
+
+// Stitch menu row: 36dp icon badge (12dp radius, surface-container plate,
+// primary icon), 14sp semibold title over a 12sp summary, forward arrow.
+@Composable
+private fun SettingsMenuRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    val extra = LocalMiruExtraColors.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
+                .background(extra.accent.copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = extra.accent,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium
+                    .copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = extra.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+            contentDescription = null,
+            tint = extra.muted,
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+@Composable
+private fun SettingsMenuDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant),
+    )
+}
+
+// Stitch FAB glyph: </> drawn as a stroked vector (Material's Code icon has
+// no slash).
+private val CodeSlashIcon: ImageVector = ImageVector.Builder(
+    name = "CodeSlash",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    path(
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        moveTo(8f, 7f)
+        lineTo(3f, 12f)
+        lineTo(8f, 17f)
+    }
+    path(
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        moveTo(16f, 7f)
+        lineTo(21f, 12f)
+        lineTo(16f, 17f)
+    }
+    path(
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        moveTo(14f, 5f)
+        lineTo(10f, 19f)
+    }
+}.build()

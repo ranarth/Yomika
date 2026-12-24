@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -147,6 +148,7 @@ fun SkipUpdatesRow(
         }
         Spacer(modifier = Modifier.width(12.dp))
         Switch(
+            modifier = Modifier.scale(0.82f),
             checked = checked,
             onCheckedChange = onChecked,
         )

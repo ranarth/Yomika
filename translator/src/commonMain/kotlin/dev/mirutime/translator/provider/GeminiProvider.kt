@@ -8,6 +8,8 @@ import dev.mirutime.translator.TranslationProviderConfig
 import dev.mirutime.translator.TranslationUnit
 import dev.mirutime.translator.internal.KeyRotator
 import dev.mirutime.translator.internal.KeyedHttpExecutor
+import dev.mirutime.translator.internal.TranslationLogContext
+import dev.mirutime.translator.internal.hostOf
 import dev.mirutime.translator.internal.LLM_UNIT_OVERHEAD
 import dev.mirutime.translator.internal.ProviderRequest
 import dev.mirutime.translator.internal.ProviderResult
@@ -50,7 +52,10 @@ internal class GeminiProvider(
     private val maxCharsPerRequest = config.maxCharsPerRequest
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
-    private val executor = KeyedHttpExecutor(keys, id, config.maxAttempts)
+    private val executor = KeyedHttpExecutor(
+        keys, id, config.maxAttempts,
+        eventListener = config.eventListener, logModel = model, logHost = hostOf(endpoint),
+    )
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val prompt = renderPrompt(request.prompt, request.source, request.target)
@@ -89,6 +94,7 @@ internal class GeminiProvider(
                 )
             }
         },
+        logContext = TranslationLogContext(group.size, group.sumOf { it.text.length }),
         parse = { response ->
             parseTranslations(parseGemini(response.bodyAsText(), group.size), group, id)
         },

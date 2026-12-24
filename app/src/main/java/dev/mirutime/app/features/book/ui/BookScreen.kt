@@ -1842,8 +1842,8 @@ internal fun BookScreen(
                     downloadQueued = downloadQueued,
                     downloadPercent = downloadProgress,
                     onStopDownload = { stopDownloadsConfirm = true },
-                    showSource = !current.bookUrl.startsWith("local") &&
-                        current.sourceUrl.isNotBlank(),
+                    showSource = current.sourceUrl.isNotBlank(),
+                    sourceEnabled = !current.bookUrl.startsWith("local") && !current.bookUrl.startsWith("miru-book:"),
                     // ToolsSection always paints Migrate, even when disabled: text books show
                     // translator/export/regex + migrate, manga adds the translator in the manga
                     // build (export + migrate otherwise), video shows source + migrate.
@@ -2823,8 +2823,8 @@ private fun AnnounceCard(
                         } else {
                             "${book.source} · $pluginLabel"
                         },
-                        onClick = if (catalogEntry) onOpenCatalog else onOpenSource,
-                        contentAlignment = Alignment.TopStart,
+                        onClick = if (book.bookUrl.startsWith("miru-book:") || book.bookUrl.startsWith("local")) null else if (catalogEntry) onOpenCatalog else onOpenSource,
+                        contentAlignment = Alignment.CenterStart,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     var menuExpanded by remember { mutableStateOf(false) }
@@ -3374,6 +3374,7 @@ private fun ActionRow(
     downloadPercent: Float? = null,
     onStopDownload: () -> Unit = {},
     showSource: Boolean,
+    sourceEnabled: Boolean = true,
     toolCount: Int,
     toolsExpanded: Boolean,
     onContinue: () -> Unit,
@@ -3491,6 +3492,7 @@ private fun ActionRow(
             MiruCompactButton(
                 icon = Icons.Filled.Public,
                 label = stringResource(R.string.book_action_source),
+                enabled = sourceEnabled,
                 onClick = onOpenSourcePanel,
                 modifier = modifier,
             )
@@ -3645,7 +3647,7 @@ private fun ChapterDeleteErrorNotice(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(MiruRadius.Chip))
+            .clip(RoundedCornerShape(50))
             .background(MaterialTheme.colorScheme.errorContainer)
             .padding(start = MiruSpace.M, top = MiruSpace.Xxs, bottom = MiruSpace.Xxs),
         verticalAlignment = Alignment.CenterVertically,
@@ -4213,14 +4215,14 @@ private fun ChapterOrderToggle(newestFirst: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xxs),
         modifier = Modifier
-            .clip(RoundedCornerShape(MiruRadius.Control))
+            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.book_order_cd),
                 onClick = onClick,
             )
+            .padding(horizontal = MiruSpace.S)
             .defaultMinSize(minHeight = MiruSize.Touch)
-            .padding(horizontal = MiruSpace.S),
     ) {
         Icon(
             imageVector = if (newestFirst) {

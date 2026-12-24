@@ -1,25 +1,28 @@
 package dev.mirutime.uikit
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-// Bottom navigation item: a 40dp circular selected plate around the icon.
-// No visible label — the bar stays compact; the label is the accessibility
-// name. The circle is the whole selection cue; the item itself is flat.
+// Stitch bottom navigation item: icon over a visible label; the selected tab
+// sits on a rounded plate washed with the theme primary (never a fixed
+// lavender container).
 @Composable
 fun MiruTabItem(
     label: String,
@@ -29,39 +32,36 @@ fun MiruTabItem(
     modifier: Modifier = Modifier,
 ) {
     val muted = LocalMiruExtraColors.current.muted
-    Box(
+    val ink = if (selected) LocalMiruExtraColors.current.accent else muted
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) {
+            LocalMiruExtraColors.current.accent.copy(alpha = 0.16f)
+        } else {
+            Color.Transparent
+        },
         modifier = modifier
             .fillMaxWidth()
-            .size(MiruSize.Touch)
-            .clip(RoundedCornerShape(MiruRadius.Control))
-            .selectable(
-                selected = selected,
-                role = Role.Tab,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
+            .clip(RoundedCornerShape(16.dp))
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
     ) {
-        Surface(
-            shape = CircleShape,
-            color = if (selected) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                androidx.compose.ui.graphics.Color.Transparent
-            },
-            modifier = Modifier.size(40.dp),
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(vertical = 6.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        muted
-                    },
-                    modifier = Modifier.size(MiruSize.Icon),
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = ink,
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = ink,
+                maxLines = 1,
+            )
         }
     }
 }

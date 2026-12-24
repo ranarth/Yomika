@@ -7,6 +7,8 @@ import dev.mirutime.translator.TranslationHttpClient
 import dev.mirutime.translator.TranslationProviderConfig
 import dev.mirutime.translator.internal.KeyRotator
 import dev.mirutime.translator.internal.KeyedHttpExecutor
+import dev.mirutime.translator.internal.TranslationLogContext
+import dev.mirutime.translator.internal.hostOf
 import dev.mirutime.translator.internal.ProviderRequest
 import dev.mirutime.translator.internal.ProviderResult
 import dev.mirutime.translator.internal.TextChunk
@@ -85,7 +87,11 @@ internal class GooglePaProvider(
         configuredKeys + DEFAULT_GOOGLE_PA_API_KEY,
         timeSource = timeSource,
     )
-    private val executor = KeyedHttpExecutor(keys, id, config.maxAttempts)
+    private val executor = KeyedHttpExecutor(
+        keys, id, config.maxAttempts,
+        eventListener = config.eventListener, logHost = hostOf(endpoint),
+        syntheticKey = DEFAULT_GOOGLE_PA_API_KEY,
+    )
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val plan = splitToBudget(request.units, maxChars, id)
@@ -154,6 +160,7 @@ internal class GooglePaProvider(
                 )
             }
         },
+        logContext = TranslationLogContext(chunk.indices.size, chunk.text.length),
         parse = { response ->
             val raw = parseHtml(response.bodyAsText())
             validateChunkLines(raw, chunk, id, PA_PARAGRAPH_END)

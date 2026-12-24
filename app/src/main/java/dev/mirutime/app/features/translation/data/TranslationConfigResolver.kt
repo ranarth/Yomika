@@ -27,6 +27,7 @@ data class TranslationSettingsSnapshot(
     val deeplKeys: String = "",
     val yandexCloudKeys: String = "",
     val yandexCloudFolderId: String = "",
+    val openAiCompatibleResponsePath: String = "",
     val maxOutputTokens: Int = 0,
     val timeoutSeconds: Int = 180,
     val maxAttempts: Int = 6,
@@ -56,6 +57,7 @@ fun resolveProviderConfigs(
         model: String? = null,
         baseUrl: String? = null,
         folderId: String? = null,
+        responsePath: String? = null,
     ): TranslationProviderConfig {
         val cap = if (provider == ProviderId.YANDEX_PA) 16 else 32
         return TranslationProviderConfig(
@@ -68,6 +70,7 @@ fun resolveProviderConfigs(
             maxAttempts = maxAttempts,
             maxCharsPerRequest = maxCharsPerRequest,
             folderId = folderId?.trimmedOrNull(),
+            responsePath = responsePath?.trimmedOrNull(),
             useJsonSchema = false,
             chunkConcurrency = settings.chunkConcurrency.coerceIn(1, cap),
         )
@@ -88,6 +91,7 @@ fun resolveProviderConfigs(
             apiKeys = settings.openAiCompatibleKeys,
             model = settings.openAiCompatibleModel,
             baseUrl = settings.openAiCompatibleBaseUrl,
+            responsePath = settings.openAiCompatibleResponsePath,
         ),
         config(ProviderId.ANTHROPIC, apiKeys = settings.anthropicKeys, model = settings.anthropicModel),
         config(ProviderId.DEEPL, apiKeys = settings.deeplKeys),

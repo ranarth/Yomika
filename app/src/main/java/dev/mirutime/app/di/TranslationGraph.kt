@@ -7,6 +7,8 @@ import dev.mirutime.app.di.host.AppCookieStore
 import dev.mirutime.app.di.host.MiruCoreLogger
 import dev.mirutime.app.features.settings.data.AppSettings
 import dev.mirutime.app.features.translation.data.LocalNetworkAccess
+import dev.mirutime.app.features.translation.data.PartialTranslationCache
+import dev.mirutime.app.features.translation.data.TranslationLogStore
 import dev.mirutime.app.features.translation.data.TranslationSettingsSnapshot
 import dev.mirutime.app.features.translation.data.resolveProviderConfigs
 import dev.mirutime.app.features.translation.data.translationUrlError
@@ -28,6 +30,12 @@ private const val SOURCE_ID = "translation"
 // a provider host only ever sees cookies scoped to its own domain.
 class TranslationGraph(context: Context, gate: CfGate, engine: HttpClientEngine) {
     private val appContext = context.applicationContext
+
+    init {
+        // Both graphs (reader + browser) feed the same process-wide log.
+        TranslationLogStore.init(appContext)
+        PartialTranslationCache.init(appContext)
+    }
     private val cookieStore = AppCookieStore.get()
 
     // The HTTP client is independent of provider settings; only the manager's
@@ -90,6 +98,7 @@ class TranslationGraph(context: Context, gate: CfGate, engine: HttpClientEngine)
                     TranslationManagerImpl(
                         http = http,
                         configs = resolveProviderConfigs(snapshot),
+                        eventListener = TranslationLogStore.listener,
                     ).also { cached = Cached(snapshot, it) }
                 }
             }
@@ -111,6 +120,7 @@ private fun settingsSnapshot() = TranslationSettingsSnapshot(
     deeplKeys = AppSettings.deeplKeys,
     yandexCloudKeys = AppSettings.yandexCloudKeys,
     yandexCloudFolderId = AppSettings.yandexCloudFolderId,
+    openAiCompatibleResponsePath = AppSettings.openAiCompatibleResponsePath,
     maxOutputTokens = AppSettings.maxOutputTokens,
     timeoutSeconds = AppSettings.timeoutSeconds,
     maxAttempts = AppSettings.maxAttempts,

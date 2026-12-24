@@ -49,6 +49,7 @@ fun MiruSearchField(
     focusRequester: FocusRequester? = null,
     onFocusChanged: ((Boolean) -> Unit)? = null,
     plate: Boolean = true,
+    pill: Boolean = false,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -91,6 +92,7 @@ fun MiruSearchField(
                 enabled = enabled,
                 leadingIcon = leadingIcon,
                 plate = plate,
+                pill = pill,
                 trailing = {
                     if (value.isNotEmpty() && enabled) {
                         Box(
@@ -127,6 +129,7 @@ fun MiruSearchDecoration(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
     plate: Boolean = true,
+    pill: Boolean = false,
 ) {
     val extra = LocalMiruExtraColors.current
     MiruFieldFrame(
@@ -134,6 +137,8 @@ fun MiruSearchDecoration(
         focused = focused,
         enabled = enabled,
         plate = plate,
+        pill = pill,
+        minHeight = if (pill) MiruSize.Touch else MiruSize.Control,
     ) {
         Box(Modifier.size(MiruSize.Control), contentAlignment = Alignment.Center) {
             if (leadingIcon != null) {

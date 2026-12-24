@@ -122,8 +122,8 @@ private fun MigrationLibrarySourceRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
+            .defaultMinSize(minHeight = MiruSize.Row),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
@@ -741,8 +741,8 @@ private fun MassSearchProgressRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
+            .defaultMinSize(minHeight = MiruSize.Row),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
@@ -865,8 +865,8 @@ private fun MassResultRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = MiruSize.Row)
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
+            .defaultMinSize(minHeight = MiruSize.Row),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {

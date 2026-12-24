@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Launcher label: release default; the debug build overrides it with
-    resValue("string", "app_name", "MiruTime Debug"). -->
-    <string name="app_name" translatable="false">MiruTime</string>
+    resValue("string", "app_name", "Yomika Debug"). -->
+    <string name="app_name" translatable="false">Yomika</string>
 
     <!-- Bottom navigation -->
     <string name="nav_dashboard">Dashboard</string>
@@ -19,7 +19,7 @@
     <string name="header_theme">Theme</string>
     <string name="header_more">More screens</string>
     <string name="header_more_desc">Migration, downloads, regex rules and extensions</string>
-    <string name="header_app_icon">MiruTime</string>
+    <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Updates</string>
     <string name="header_updates_desc">New chapters and auto-update</string>
     <string name="header_history">History</string>
@@ -948,7 +948,7 @@
     <string name="st_order_newest">Newest first</string>
     <string name="st_order_oldest">Oldest first</string>
     <string name="st_updates_app">App updates</string>
-    <string name="st_updates_app_desc">New versions of MiruTime itself</string>
+    <string name="st_updates_app_desc">New versions of Yomika itself</string>
     <string name="st_updates_app_auto">Automatically check for app updates</string>
     <string name="st_updates_app_auto_desc">Once a day; a notification appears only if a release exists</string>
     <string name="st_updates_check_now">Check for app updates now</string>
@@ -977,13 +977,13 @@
     <string name="st_updates_notif_summary_fmt">Checked %1$d · updated %2$d · errors %3$d</string>
     <string name="st_updates_notif_skipped_fmt">and %1$d skipped (source cooling down)</string>
     <string name="st_updates_notif_cf_title">Security check needed</string>
-    <string name="st_updates_notif_cf_fmt">Open MiruTime to finish updating %1$s.</string>
-    <string name="st_updates_notif_cf_new_fmt">%1$d new chapters found. Open MiruTime to finish updating %2$s.</string>
+    <string name="st_updates_notif_cf_fmt">Open Yomika to finish updating %1$s.</string>
+    <string name="st_updates_notif_cf_new_fmt">%1$d new chapters found. Open Yomika to finish updating %2$s.</string>
     <string name="st_updates_notif_cf_action">Open</string>
     <string name="st_updates_app_notif_channel">App updates</string>
-    <string name="st_updates_app_notif_channel_desc">A new MiruTime release</string>
+    <string name="st_updates_app_notif_channel_desc">A new Yomika release</string>
     <string name="st_updates_app_notif_title">Update available</string>
-    <string name="st_updates_app_notif_fmt">MiruTime %1$s is available.</string>
+    <string name="st_updates_app_notif_fmt">Yomika %1$s is available.</string>
     <string name="st_updates_app_notif_installed_fmt">Installed: %1$s</string>
     <string name="st_updates_app_notif_open_release">Open release</string>
     <string name="st_updates_library">Library updates</string>
@@ -1016,6 +1016,7 @@
     <string name="st_tr_not_set">Not set</string>
     <string name="st_tr_pair_desc">Pick a language.</string>
     <string name="st_tr_levels_hint">Translation turns on when the novel, its plugin or the global switch asks for it. The pair is taken from the novel first, then the plugin, then here.</string>
+    <string name="st_tr_selected_provider">Selected provider</string>
     <string name="st_tr_provider">Translation service</string>
     <string name="st_tr_provider_desc">Who translates the text</string>
     <string name="st_provider_google_pa">Google Translate (Enhanced)</string>
@@ -1071,6 +1072,62 @@
     <string name="st_tr_yandex_cloud_keys_tip">One key per line. Create a key in the Yandex Cloud console.</string>
     <string name="st_tr_yandex_cloud_folder">Folder ID</string>
     <string name="st_tr_yandex_cloud_folder_tip">Catalog ID that owns the translation resource.</string>
+    <string name="st_tr_response_path">Response path</string>
+    <string name="st_tr_response_path_tip">Where the translated text lives in the JSON response, e.g. choices[0].message.content. Blank = automatic.</string>
+    <string name="st_tr_test_model">Test model</string>
+    <string name="st_tr_test_model_desc">Send a test translation</string>
+    <string name="st_tr_test_model_not_configured">Set the endpoint and model first</string>
+    <string name="st_tr_test_model_running">Testing…</string>
+    <string name="st_tr_test_model_ok_fmt">✓ %1$s (%2$s)</string>
+    <string name="st_tr_test_model_failed_fmt">✗ %1$s (%2$s)</string>
+    <string name="st_tr_logs">Translation logs</string>
+    <string name="st_tr_logs_desc">Model and API key behind every request</string>
+    <string name="st_tr_logs_header_desc">Recent translation requests</string>
+    <string name="st_tr_logs_open">Open logs</string>
+    <string name="st_tr_logs_count_fmt">%1$d entries</string>
+    <string name="st_tr_logs_empty">No translation requests yet. Translate a chapter or run the model test and the requests will appear here.</string>
+    <string name="st_tr_logs_clear">Clear logs</string>
+    <string name="st_tr_logs_clear_desc">Delete all saved translation log entries?</string>
+    <string name="st_tr_partial_cache_clear">Clear partial translation cache</string>
+    <string name="st_tr_partial_cache_count_fmt">%1$d blocks saved</string>
+    <string name="st_tr_partial_cache_clear_desc">This discards %1$d saved partial blocks; unfinished chapters will need those chunks re-translated. Finished chapter translations are kept.</string>
+    <string name="st_tr_partial_cache_cleared">Cache cleared</string>
+    <string name="st_tr_partial_cache_ttl">Partial cache lifetime</string>
+    <string name="st_tr_partial_cache_ttl_desc">How long unfinished translation chunks are kept for resume. Default: 24 hours</string>
+    <string name="st_tr_partial_cache_hours_fmt">%1$d h</string>
+    <string name="st_tr_partial_cache_days_fmt">%1$d d</string>
+    <string name="st_tr_logs_pause">Pause</string>
+    <string name="st_tr_logs_resume">Resume</string>
+    <string name="st_tr_logs_filter_all">All</string>
+    <string name="st_tr_log_success">Success</string>
+    <string name="st_tr_log_failed">Failed</string>
+    <string name="st_tr_log_timeout">Timeout</string>
+    <string name="st_tr_log_cache">Cache</string>
+    <string name="st_tr_log_running">Running</string>
+    <string name="st_tr_log_cancelled">Cancelled</string>
+    <string name="st_tr_log_detail_provider">Provider</string>
+    <string name="st_tr_log_detail_model">Model</string>
+    <string name="st_tr_log_detail_key">API key</string>
+    <string name="st_tr_log_detail_host">Host</string>
+    <string name="st_tr_log_detail_status">Status</string>
+    <string name="st_tr_log_detail_http">HTTP status</string>
+    <string name="st_tr_log_detail_duration">Duration</string>
+    <string name="st_tr_log_detail_units">Paragraphs</string>
+    <string name="st_tr_log_detail_units_fmt">%1$d paragraphs · %2$d chars</string>
+    <string name="st_tr_log_detail_attempt_fmt">Attempt %1$d</string>
+    <string name="st_tr_log_detail_error">Error</string>
+    <string name="st_tr_tab_provider">Provider &amp; API</string>
+    <string name="st_tr_tab_manga">Manga</string>
+    <string name="st_tr_tab_prompts">Prompts &amp; Limits</string>
+    <string name="st_tr_tab_logs">Logs &amp; Scope</string>
+    <string name="st_tr_logs_live">Live stream</string>
+    <string name="st_tr_logs_sessions_fmt">%1$d sessions</string>
+    <string name="st_tr_logs_stream_desc">AI API translation stream</string>
+    <string name="st_tr_logs_search_hint">Search model, host, key…</string>
+    <string name="st_tr_logs_no_match">No matching translation log entries.</string>
+    <string name="st_tr_logs_stream_title">Translation Stream</string>
+    <string name="st_tr_logs_stream_keep">Keeping your AI translation stream steady.</string>
+    <string name="st_tr_logs_copy_raw">Copy raw log</string>
     <string name="st_tr_prompts">Translation prompt</string>
     <string name="st_tr_prompts_desc">Instructions for AI translation providers</string>
     <string name="st_tr_system_prompt">System prompt</string>
@@ -1316,7 +1373,7 @@
     <string name="st_backup_folder_pick_failed">Could not keep access to that folder. Choose another one.</string>
     <string name="st_backup_interval">Backup interval</string>
     <string name="st_backup_interval_desc">How often a backup is made.</string>
-    <string name="st_backup_interval_hint">The shortest interval is 1 hour. Only MiruTime files beyond the limit are deleted.</string>
+    <string name="st_backup_interval_hint">The shortest interval is 1 hour. Only Yomika files beyond the limit are deleted.</string>
     <string name="st_interval_minutes_fmt">%1$d min</string>
     <string name="st_backup_max">Max backup files</string>
     <string name="st_backup_max_fmt">%1$d files</string>
@@ -1345,7 +1402,7 @@
     <string name="st_backup_notifications_on">Allowed</string>
     <string name="st_backup_notifications_off">Off</string>
     <string name="st_backup_never">Never</string>
-    <string name="st_about_desc">MiruTime</string>
+    <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Version</string>
     <string name="st_about_repo">GitHub repository</string>
     <string name="st_about_report">Report an issue</string>
@@ -1453,6 +1510,7 @@
     <string name="rd_font_size">Font size</string>
     <string name="rd_line_spacing">Line spacing</string>
     <string name="rd_paragraph_spacing">Paragraph spacing</string>
+    <string name="rd_live_preview">Live preview</string>
     <string name="rd_typography">Typography</string>
     <string name="rd_layout">Layout</string>
     <string name="rd_colors">Colors</string>
