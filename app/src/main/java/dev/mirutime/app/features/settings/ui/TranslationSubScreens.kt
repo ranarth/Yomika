@@ -467,7 +467,7 @@ internal fun TranslationPairControls(
                 // global level itself just says "Not set".
                 label = when {
                     source.isNotBlank() -> uiLanguageName(source)
-                    isGlobal -> stringResource(R.string.st_tr_not_set)
+                    isGlobal -> "Auto detect"
                     else -> stringResource(R.string.st_pt_inherit_fmt, effectiveSourceLabel)
                 },
                 onClick = { pick = PluginPick.Source },
@@ -517,6 +517,7 @@ internal fun TranslationPairControls(
         LanguagePickerSheet(
             title = stringResource(if (pickingTarget) R.string.st_tr_target else R.string.st_tr_source),
             allowed = if (pickingTarget) null else sourceFilter,
+            allowAuto = isGlobal && !pickingTarget,
             // The list tints the language in effect for this side - explicit
             // or inherited from the global one - so an inherited side still
             // shows where it currently points.
@@ -576,6 +577,7 @@ private fun LanguagePickerSheet(
     selected: String,
     // Null = every language the translator offers; a set narrows the list (manga sources).
     allowed: Set<String>? = null,
+    allowAuto: Boolean = false,
     onPick: (String) -> Unit,
     onApplyPair: (TranslationPair) -> Unit,
     onClose: () -> Unit,
@@ -610,6 +612,14 @@ private fun LanguagePickerSheet(
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(MiruSpace.S))
+        if (allowAuto) {
+            MiruPickerRow(
+                title = "Auto detect",
+                selected = selected.isBlank(),
+                onClick = { onPick("") },
+            )
+            Spacer(Modifier.height(MiruSpace.Xs))
+        }
         MiruPickerHeader(
             stringResource(R.string.st_pt_recents),
             modifier = Modifier.padding(top = MiruSpace.S, bottom = MiruSpace.Xxs),
