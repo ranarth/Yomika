@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,11 +31,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -135,6 +138,9 @@ private fun groupLogSessions(entries: List<TranslationLogEntry>): List<List<Tran
 
 private const val SESSION_GAP_MS = 5_000L
 
+/** Fixed height of the live-stream terminal; longer sessions scroll inside. */
+private val TERMINAL_HEIGHT = 420.dp
+
 private fun sessionOutcome(parts: List<TranslationLogEntry>): String = when {
     parts.any { it.outcome == TranslationLogOutcome.RUNNING.name } ->
         TranslationLogOutcome.RUNNING.name
@@ -220,6 +226,28 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                 entry.provider, entry.model, entry.keyLabel, entry.host,
                 entry.error, entry.outcome,
             ).any { it.contains(query, ignoreCase = true) })
+    }
+
+    // The stream card keeps a fixed height and scrolls internally, so a
+    // long session never pushes the actions card off the page. Newest lines
+    // sit at the bottom; follow them while live (Pause freezes the view).
+    val terminalScroll = rememberScrollState()
+    // Entries arrive newest first, so the head is the line just appended.
+    val streamKey = filtered.firstOrNull()?.let {
+        Triple(it.id, it.outcome, it.attempts.size)
+    }
+    LaunchedEffect(streamKey, filtered.size, pausedSnapshot == null) {
+        if (pausedSnapshot == null && filtered.isNotEmpty()) {
+            // Let the new lines measure before jumping to the end.
+            var lastMax = -1
+            var frames = 0
+            while (terminalScroll.maxValue != lastMax && frames < 10) {
+                lastMax = terminalScroll.maxValue
+                withFrameNanos { }
+                frames++
+            }
+            terminalScroll.scrollTo(terminalScroll.maxValue)
+        }
     }
 
     SettingsPage(contentPadding) {
@@ -352,7 +380,15 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                 border = miruCardBorder(),
                 tonalElevation = 0.dp,
             ) {
-                Column(Modifier.padding(MiruSpace.L)) {
+                Column(
+                    Modifier
+                        .then(
+                            if (filtered.isEmpty()) Modifier
+                            else Modifier.height(TERMINAL_HEIGHT),
+                        )
+                        .verticalScroll(terminalScroll)
+                        .padding(MiruSpace.L),
+                ) {
                     if (filtered.isEmpty()) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,

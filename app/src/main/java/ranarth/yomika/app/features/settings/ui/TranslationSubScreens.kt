@@ -428,6 +428,9 @@ internal fun TranslationPairControls(
     sectionTitle: String? = null,
     // Manga can only read scripts it has an OCR model for; the source picker honours that.
     sourceFilter: Set<String>? = null,
+    // Glossary pair editors reuse the picker without touching recents until
+    // the user actually saves.
+    recordRecents: Boolean = true,
 ) {
     val s = AppSettings
     val extra = LocalMiruExtraColors.current
@@ -531,14 +534,14 @@ internal fun TranslationPairControls(
                 val nextTarget = if (pickingTarget) next else target
                 onPairChange(nextSource, nextTarget)
                 // A completed pair joins the recents (newest first).
-                s.recordTranslationPair(nextSource, nextTarget)
+                if (recordRecents) s.recordTranslationPair(nextSource, nextTarget)
                 pick = null
             },
             // A recent pair applies both languages at once and joins the
             // recents again, so the newest pair stays first.
             onApplyPair = { pair ->
                 onPairChange(pair.source, pair.target)
-                s.recordTranslationPair(pair.source, pair.target)
+                if (recordRecents) s.recordTranslationPair(pair.source, pair.target)
                 pick = null
             },
             onClose = { pick = null },

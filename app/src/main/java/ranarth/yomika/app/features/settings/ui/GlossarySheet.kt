@@ -244,20 +244,17 @@ private fun GlossaryTermEditorSheet(
                 )
                 Spacer(Modifier.height(MiruSpace.M))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
-                MiruTextField(
-                    value = sourceLang,
-                    onValueChange = { sourceLang = it.trim().lowercase() },
-                    label = stringResource(R.string.st_glossary_source_lang),
-                    modifier = Modifier.weight(1f),
-                )
-                MiruTextField(
-                    value = targetLang,
-                    onValueChange = { targetLang = it.trim().lowercase() },
-                    label = stringResource(R.string.st_glossary_target_lang),
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            // Same picker as Global Translation; a blank side inherits the
+            // global pair (tap the selected language again to clear it).
+            TranslationPairControls(
+                source = sourceLang,
+                target = targetLang,
+                onPairChange = { src, tgt ->
+                    sourceLang = src
+                    targetLang = tgt
+                },
+                recordRecents = false,
+            )
             Spacer(Modifier.height(MiruSpace.S))
             MiruTextField(
                 value = source,
@@ -897,7 +894,8 @@ fun GlobalGlossaryManagerScreen(
     }
 }
 
-/** Edit the active global pair (codes) from the book glossary page. */
+/** Edit the active global pair from the book glossary page, with the same
+ *  language picker (Auto detect source included) as Global Translation. */
 @Composable
 private fun PairEditorSheet(onClose: () -> Unit) {
     var source by remember { mutableStateOf(AppSettings.globalSource) }
@@ -908,25 +906,24 @@ private fun PairEditorSheet(onClose: () -> Unit) {
         onClose = onClose,
     ) {
         Column {
-            Row(horizontalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
-                MiruTextField(
-                    value = source,
-                    onValueChange = { source = it.trim().lowercase() },
-                    label = stringResource(R.string.st_glossary_source_lang),
-                    modifier = Modifier.weight(1f),
-                )
-                MiruTextField(
-                    value = target,
-                    onValueChange = { target = it.trim().lowercase() },
-                    label = stringResource(R.string.st_glossary_target_lang),
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            TranslationPairControls(
+                source = source,
+                target = target,
+                onPairChange = { src, tgt ->
+                    source = src
+                    target = tgt
+                },
+                isGlobal = true,
+                recordRecents = false,
+            )
             Spacer(Modifier.height(MiruSpace.M))
             MiruButton(
                 onClick = {
                     AppSettings.globalSource = source
                     AppSettings.globalTarget = target
+                    // The global mode can never stay on without a target.
+                    if (target.isBlank()) AppSettings.translationGlobalMode = false
+                    AppSettings.recordTranslationPair(source, target)
                     onClose()
                 },
                 style = MiruButtonStyle.Primary,
@@ -987,7 +984,7 @@ fun BookGlossaryScreen(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(MiruSpace.L),
             ) {
-                Row(verticalAlignment = Alignment.Top) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Outlined.Shield,
                         contentDescription = null,
@@ -999,6 +996,7 @@ fun BookGlossaryScreen(
                         text = stringResource(R.string.st_glossary_priority),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
