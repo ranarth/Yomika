@@ -1325,6 +1325,8 @@
     <string name="st_backup_images_desc">Enregistrer les couvertures téléchargées pour que la bibliothèque ne les récupère plus. Activé par défaut. Les pages de manga et les fichiers vidéo ne sont jamais inclus.</string>
     <string name="st_backup_settings">Inclure les paramètres</string>
     <string name="st_backup_settings_desc">Inclure les clés API et les préférences</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">Inclure les extensions</string>
     <string name="st_backup_plugins_desc">Inclure les extensions de scraping Lua</string>
     <string name="st_backup_history_only">Livres uniquement dans l\'historique</string>

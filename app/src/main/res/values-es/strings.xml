@@ -1325,6 +1325,8 @@
     <string name="st_backup_images_desc">Guarda las portadas descargadas para que la biblioteca no las vuelva a pedir. Activado por defecto. Las páginas de manga y los archivos de vídeo nunca se incluyen.</string>
     <string name="st_backup_settings">Incluir ajustes</string>
     <string name="st_backup_settings_desc">Incluir claves de API y preferencias</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">Incluir complementos</string>
     <string name="st_backup_plugins_desc">Incluir complementos de scraping en Lua</string>
     <string name="st_backup_history_only">Libros solo del historial</string>

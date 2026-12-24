@@ -1312,7 +1312,7 @@
     <string name="st_backup_restore_desc">Membuka penjelajah file untuk menggabungkan cadangan ke perpustakaan ini</string>
     <string name="st_backup_restore_confirm_title">Gabungkan cadangan ini?</string>
     <string name="st_backup_restore_confirm_desc">Buku yang ada tetap ada; buku yang cocok diperbarui</string>
-    <string name="st_backup_restore_confirm_body">Buku, bab, dan progres digabungkan. Pengaturan, kunci API, preferensi pembaca, dan file buku lokal dari cadangan menggantikan yang saat ini. Buku yang ditambahkan setelah cadangan tetap ada. Tidak perlu memulai ulang.</string>
+    <string name="st_backup_restore_confirm_body">Buku, bab, dan progres digabungkan. Pengaturan, preferensi pembaca, dan file buku lokal dari cadangan menggantikan yang saat ini. API key hanya diganti jika backup memuatnya; jika tidak, API key saat ini dipertahankan. Buku yang ditambahkan setelah cadangan tetap ada. Tidak perlu memulai ulang.</string>
     <string name="st_backup_restore_confirm">Gabungkan</string>
     <string name="st_backup_restore_failed_title">Penggabungan gagal</string>
     <string name="st_backup_restore_done_title">Penggabungan selesai</string>
@@ -1358,7 +1358,9 @@
     <string name="st_backup_images">Sertakan sampul</string>
     <string name="st_backup_images_desc">Simpan sampul terunduh agar perpustakaan tidak mengambilnya lagi. Aktif secara bawaan. Halaman manga dan file video tidak pernah disertakan.</string>
     <string name="st_backup_settings">Sertakan pengaturan</string>
-    <string name="st_backup_settings_desc">Sertakan kunci API dan preferensi</string>
+    <string name="st_backup_settings_desc">Sertakan preferensi. API key tidak disertakan kecuali diaktifkan di bawah</string>
+    <string name="st_backup_api_keys">Sertakan API key</string>
+    <string name="st_backup_api_keys_desc">Mati secara bawaan. Jika aktif, API key terjemahan dan kredensial plugin disimpan sebagai teks biasa di file backup — siapa pun yang punya file itu bisa memakainya.</string>
     <string name="st_backup_plugins">Sertakan plugin</string>
     <string name="st_backup_plugins_desc">Sertakan plugin pengikis Lua</string>
     <string name="st_backup_history_only">Buku hanya riwayat</string>

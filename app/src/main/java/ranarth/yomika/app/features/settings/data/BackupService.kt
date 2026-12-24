@@ -96,6 +96,9 @@ data class BackupManifest(
     // Reader prefs/assets follow includeSettings: they are preferences, not
     // library content. Absent on v1/v2 archives and when settings are off.
     val readerIncluded: Boolean = false,
+    // True only when the user opted in to plaintext API keys in settings.json.
+    // Absent (false) on archives written before this flag existed.
+    val apiKeysIncluded: Boolean = false,
     val database: BackupEntry,
     val settings: BackupEntry? = null,
     val reader: BackupEntry? = null,
@@ -114,6 +117,8 @@ data class BackupOptions(
     val includePlugins: Boolean = false,
     // Default is library-only: history-only rows are not user library content.
     val includeHistoryOnly: Boolean = false,
+    // API keys/credentials are excluded unless explicitly opted in.
+    val includeApiKeys: Boolean = false,
 ) {
     companion object {
         fun fromSettings(): BackupOptions = BackupOptions(
@@ -121,6 +126,7 @@ data class BackupOptions(
             includeImages = AppSettings.backupIncludeImages,
             includePlugins = AppSettings.backupIncludePlugins,
             includeHistoryOnly = AppSettings.backupIncludeHistoryOnly,
+            includeApiKeys = AppSettings.backupIncludeApiKeys,
         )
     }
 }
@@ -160,7 +166,7 @@ internal val BackupJson = Json {
  * Streams one backup archive into [createBackup]'s output.
  *
  * The archive carries a consistent DB snapshot (VACUUM INTO), an optional
- * settings snapshot (including API keys), every file the in-library books need
+ * settings snapshot (API keys only on explicit opt-in), every file the in-library books need
  * to stay readable offline (plugin chapter bodies and covers, plus local-book
  * copies; optionally without covers), and optionally the Lua plugin trees.
  * Files never load into RAM; each entry is copied in fixed-size chunks with a
@@ -327,7 +333,9 @@ class BackupService(
                 BackupJson
                     .encodeToString(
                         PersistedSettings.serializer(),
-                        settingsSnapshot().withDeviceLocalPathsFrom(current = null),
+                        settingsSnapshot()
+                            .withDeviceLocalPathsFrom(current = null)
+                            .let { if (options.includeApiKeys) it else it.withoutApiKeys() },
                     )
                     .encodeToByteArray()
             } else {
@@ -341,7 +349,9 @@ class BackupService(
                 null
             }
             val pluginKvBackup = if (options.includeSettings || options.includePlugins) {
-                pluginKvSnapshot()
+                pluginKvSnapshot().let {
+                    if (options.includeApiKeys) it else it.withoutCredentialEntries()
+                }
             } else {
                 null
             }
@@ -418,6 +428,7 @@ class BackupService(
                 imagesIncluded = options.includeImages,
                 pluginsIncluded = options.includePlugins,
                 readerIncluded = options.includeSettings,
+                apiKeysIncluded = options.includeSettings && options.includeApiKeys,
                 database = BackupEntry(
                     name = DATABASE_ENTRY,
                     size = db.size,
@@ -796,6 +807,45 @@ internal fun PersistedSettings.withDeviceLocalPathsFrom(
     backupDirectory = current?.backupDirectory.orEmpty(),
     exportDirectory = current?.exportDirectory.orEmpty(),
 )
+
+/**
+ * Every provider credential blanked. Used for backup export unless the user
+ * opted in to plaintext keys; the Yandex folder id is an account identifier
+ * paired with its key, so it goes too. Models/endpoints/prompts stay.
+ */
+internal fun PersistedSettings.withoutApiKeys(): PersistedSettings = copy(
+    googlePaKeys = "",
+    geminiKeys = "",
+    openAiKeys = "",
+    openAiCompatibleKeys = "",
+    anthropicKeys = "",
+    deeplKeys = "",
+    yandexCloudKeys = "",
+    yandexCloudFolderId = "",
+)
+
+/**
+ * Restore counterpart of [withoutApiKeys]: a field the archive left blank
+ * (key-free backup, or a provider the backup never configured) keeps this
+ * device's current value instead of wiping it. A non-blank archived value
+ * still wins, so key-carrying backups restore exactly as before.
+ */
+internal fun PersistedSettings.withApiKeysFrom(
+    current: PersistedSettings?,
+): PersistedSettings {
+    if (current == null) return this
+    fun keep(archived: String, existing: String) = archived.ifBlank { existing }
+    return copy(
+        googlePaKeys = keep(googlePaKeys, current.googlePaKeys),
+        geminiKeys = keep(geminiKeys, current.geminiKeys),
+        openAiKeys = keep(openAiKeys, current.openAiKeys),
+        openAiCompatibleKeys = keep(openAiCompatibleKeys, current.openAiCompatibleKeys),
+        anthropicKeys = keep(anthropicKeys, current.anthropicKeys),
+        deeplKeys = keep(deeplKeys, current.deeplKeys),
+        yandexCloudKeys = keep(yandexCloudKeys, current.yandexCloudKeys),
+        yandexCloudFolderId = keep(yandexCloudFolderId, current.yandexCloudFolderId),
+    )
+}
 
 private suspend fun createSnapshot(
     databasePath: File,

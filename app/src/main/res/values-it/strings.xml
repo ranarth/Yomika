@@ -1325,6 +1325,8 @@
     <string name="st_backup_images_desc">Salva le copertine scaricate così la libreria non le recupera di nuovo. Attivo di default. Pagine manga e file video non vengono mai inclusi.</string>
     <string name="st_backup_settings">Includi impostazioni</string>
     <string name="st_backup_settings_desc">Includi chiavi API e preferenze</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">Includi estensioni</string>
     <string name="st_backup_plugins_desc">Includi le estensioni scraper Lua</string>
     <string name="st_backup_history_only">Libri solo in cronologia</string>

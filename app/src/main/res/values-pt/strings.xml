@@ -1325,6 +1325,8 @@
     <string name="st_backup_images_desc">Salvar as capas baixadas para a biblioteca não buscá-las de novo. Ligado por padrão. Páginas de mangá e arquivos de vídeo nunca entram.</string>
     <string name="st_backup_settings">Incluir configurações</string>
     <string name="st_backup_settings_desc">Incluir chaves de API e preferências</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">Incluir complementos</string>
     <string name="st_backup_plugins_desc">Incluir complementos de raspagem em Lua</string>
     <string name="st_backup_history_only">Livros só do histórico</string>

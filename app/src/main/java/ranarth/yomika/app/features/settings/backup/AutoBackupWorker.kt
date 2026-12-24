@@ -130,6 +130,7 @@ class AutoBackupWorker(
                                 includeImages = settings.backupIncludeImages,
                                 includePlugins = settings.backupIncludePlugins,
                                 includeHistoryOnly = settings.backupIncludeHistoryOnly,
+                                includeApiKeys = settings.backupIncludeApiKeys,
                             ),
                         ) { fraction ->
                             percent.value = (fraction * 100).toInt().coerceIn(0, 100)

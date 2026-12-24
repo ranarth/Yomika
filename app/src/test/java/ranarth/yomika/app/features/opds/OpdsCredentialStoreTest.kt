@@ -1,6 +1,8 @@
 package ranarth.yomika.app.features.opds
 
+import ranarth.yomika.app.features.opds.data.OpdsCredentialCipher
 import ranarth.yomika.app.features.opds.data.OpdsCredentialStore
+import org.junit.Assert.assertFalse
 import java.io.File
 import java.nio.file.Files
 import org.junit.After
@@ -61,6 +63,38 @@ class OpdsCredentialStoreTest {
 
         store.clear()
         assertTrue(store.read().isEmpty())
+    }
+
+
+    // Reversible stand-in for the Keystore cipher (not real encryption).
+    private val fakeCipher = object : OpdsCredentialCipher {
+        override fun encrypt(plain: ByteArray): ByteArray = plain.reversedArray()
+        override fun decrypt(payload: ByteArray): ByteArray? = payload.reversedArray()
+    }
+
+    @Test
+    fun `encrypted store does not write plaintext and round-trips`() {
+        val file = file("credentials.json")
+        OpdsCredentialStore(file, fakeCipher).put("a", "user", "secret-pass")
+        val raw = file.readText()
+        assertFalse(raw.contains("secret-pass"))
+        assertFalse(raw.contains("user"))
+        assertEquals(
+            "secret-pass",
+            OpdsCredentialStore(file, fakeCipher).get("a")?.password,
+        )
+    }
+
+    @Test
+    fun `legacy plaintext file is migrated to encrypted on read`() {
+        val file = file("credentials.json")
+        OpdsCredentialStore(file).put("a", "user", "legacy-pass")
+        assertTrue(file.readText().contains("legacy-pass"))
+
+        val store = OpdsCredentialStore(file, fakeCipher)
+        assertEquals("legacy-pass", store.get("a")?.password)
+        assertFalse(file.readText().contains("legacy-pass"))
+        assertEquals("legacy-pass", OpdsCredentialStore(file, fakeCipher).get("a")?.password)
     }
 
     private var dir: File? = null

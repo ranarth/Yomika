@@ -1399,6 +1399,8 @@
     <string name="st_backup_images_desc">Сохранять скачанные обложки, чтобы библиотека не загружала их заново. Включено по умолчанию. Страницы манги и видеофайлы не входят в бэкап.</string>
     <string name="st_backup_settings">Включая настройки</string>
     <string name="st_backup_settings_desc">Включать API-ключи и настройки</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">Включая плагины</string>
     <string name="st_backup_plugins_desc">Включать Lua-скрипты плагинов</string>
     <string name="st_backup_history_only">Книги из истории</string>

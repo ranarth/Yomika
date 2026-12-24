@@ -1303,6 +1303,8 @@
     <string name="st_backup_images_desc">Lưu ảnh bìa đã tải để thư viện không phải lấy lại. Mặc định bật. Trang manga và tệp video không bao giờ được gồm.</string>
     <string name="st_backup_settings">Gồm cài đặt</string>
     <string name="st_backup_settings_desc">Gồm khóa API và tùy chọn</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">Gồm tiện ích</string>
     <string name="st_backup_plugins_desc">Gồm tiện ích thu thập Lua</string>
     <string name="st_backup_history_only">Sách chỉ có trong lịch sử</string>

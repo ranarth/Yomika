@@ -148,7 +148,7 @@ object AutoBackupScheduler {
         val key = "${settings.backupDirectory}|${spec.intervalMinutes}|${spec.flexMinutes}|" +
             "${settings.backupMaxCount}|${settings.backupIncludeImages}|" +
             "${settings.backupIncludeSettings}|${settings.backupIncludePlugins}|" +
-            "${settings.backupIncludeHistoryOnly}"
+            "${settings.backupIncludeHistoryOnly}|${settings.backupIncludeApiKeys}"
         synchronized(lock) {
             if (key == lastAppliedKey) return
             lastAppliedKey = key

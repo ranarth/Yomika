@@ -1339,7 +1339,7 @@
     <string name="st_backup_restore_desc">Opens the file explorer to merge a backup into this library</string>
     <string name="st_backup_restore_confirm_title">Merge this backup?</string>
     <string name="st_backup_restore_confirm_desc">Existing books stay; matching books are updated</string>
-    <string name="st_backup_restore_confirm_body">Books, chapters and progress are merged. Settings, API keys, reader preferences and local book files from the backup replace the current ones. Books added after the backup stay. No restart is needed.</string>
+    <string name="st_backup_restore_confirm_body">Books, chapters and progress are merged. Settings, reader preferences and local book files from the backup replace the current ones. API keys are only replaced when the backup contains them; otherwise your current keys are kept. Books added after the backup stay. No restart is needed.</string>
     <string name="st_backup_restore_confirm">Merge</string>
     <string name="st_backup_restore_failed_title">Merge failed</string>
     <string name="st_backup_restore_done_title">Merge complete</string>
@@ -1385,7 +1385,9 @@
     <string name="st_backup_images">Include covers</string>
     <string name="st_backup_images_desc">Save downloaded covers so the library does not fetch them again. On by default. Manga pages and video files are never included.</string>
     <string name="st_backup_settings">Include settings</string>
-    <string name="st_backup_settings_desc">Include API keys and preferences</string>
+    <string name="st_backup_settings_desc">Include preferences. API keys are excluded unless enabled below</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">Include plugins</string>
     <string name="st_backup_plugins_desc">Include Lua scraper plugins</string>
     <string name="st_backup_history_only">History-only books</string>

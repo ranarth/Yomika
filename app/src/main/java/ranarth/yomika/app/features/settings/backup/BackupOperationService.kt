@@ -351,6 +351,7 @@ class BackupOperationService : Service() {
             putExtra(BackupOperationRequest.ExtraIncludeImages, options.includeImages)
             putExtra(BackupOperationRequest.ExtraIncludePlugins, options.includePlugins)
             putExtra(BackupOperationRequest.ExtraIncludeHistoryOnly, options.includeHistoryOnly)
+            putExtra(BackupOperationRequest.ExtraIncludeApiKeys, options.includeApiKeys)
             putExtra(BackupOperationRequest.ExtraSource, source.name)
         }
 
@@ -411,6 +412,7 @@ data class BackupOperationRequest(
         const val ExtraIncludeImages = "backup_include_images"
         const val ExtraIncludePlugins = "backup_include_plugins"
         const val ExtraIncludeHistoryOnly = "backup_include_history_only"
+        const val ExtraIncludeApiKeys = "backup_include_api_keys"
         const val ExtraSource = "backup_source"
 
         fun from(intent: Intent): BackupOperationRequest? {
@@ -431,6 +433,7 @@ data class BackupOperationRequest(
                     includeImages = intent.getBooleanExtra(ExtraIncludeImages, true),
                     includePlugins = intent.getBooleanExtra(ExtraIncludePlugins, false),
                     includeHistoryOnly = intent.getBooleanExtra(ExtraIncludeHistoryOnly, false),
+                    includeApiKeys = intent.getBooleanExtra(ExtraIncludeApiKeys, false),
                 ),
                 source = source,
             )

@@ -176,7 +176,8 @@ class BackupServiceTest {
             entries.getValue("settings.json").decodeToString(),
         ).jsonObject
         assertEquals("OPENAI", settingsJson.getValue("provider").jsonPrimitive.content)
-        assertEquals("sk-secret", settingsJson.getValue("openAiKeys").jsonPrimitive.content)
+        // API keys stay out of a backup unless the user opts in.
+        assertEquals("", settingsJson.getValue("openAiKeys").jsonPrimitive.content)
         assertEquals(123L, settingsJson.getValue("nextRuleId").jsonPrimitive.content.toLong())
         assertEquals(
             copy.readText(),
@@ -231,7 +232,7 @@ class BackupServiceTest {
         ).jsonObject
         assertEquals("", settings.getValue("backupDirectory").jsonPrimitive.content)
         assertEquals("", settings.getValue("exportDirectory").jsonPrimitive.content)
-        assertEquals("key", settings.getValue("openAiKeys").jsonPrimitive.content)
+        assertEquals("", settings.getValue("openAiKeys").jsonPrimitive.content)
     }
 
     @Test

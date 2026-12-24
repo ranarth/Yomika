@@ -49,3 +49,20 @@ internal fun mergeFolders(
     existing: Collection<String>,
     backup: Collection<String>,
 ): Set<String> = (existing + backup).toSet()
+
+private val CredentialLikeKeyParts = listOf(
+    "password", "passwd", "secret", "token", "api_key", "apikey", "api-key",
+    "auth", "cookie", "session", "credential", "private_key",
+)
+
+/**
+ * Plugin KV entries whose key names a credential (site logins/tokens a plugin
+ * stored for itself). Browser-mirrored sessions are already excluded at
+ * snapshot time; this is the second line for key-free backups.
+ */
+internal fun PluginKvBackup.withoutCredentialEntries(): PluginKvBackup = copy(
+    entries = entries.filterKeys { key ->
+        val lower = key.lowercase()
+        CredentialLikeKeyParts.none { it in lower }
+    },
+)

@@ -1314,6 +1314,8 @@
     <string name="st_backup_images_desc">İndirilen kapakları kaydedin, böylece kitaplık onları tekrar getirmez. Varsayılan olarak açık. Manga sayfaları ve video dosyaları hiçbir zaman dahil edilmez.</string>
     <string name="st_backup_settings">Ayarları dahil et</string>
     <string name="st_backup_settings_desc">API anahtarlarını ve tercihleri dahil et</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">Eklentileri dahil et</string>
     <string name="st_backup_plugins_desc">Lua kazıyıcı eklentilerini dahil et</string>
     <string name="st_backup_history_only">Yalnızca geçmişteki kitaplar</string>

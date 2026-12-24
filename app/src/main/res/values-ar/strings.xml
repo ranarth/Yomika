@@ -1357,6 +1357,8 @@
     <string name="st_backup_images_desc">احفظ الأغلفة المنزّلة حتى لا تجلبها المكتبة مرة أخرى. مفعّل افتراضيًا. لا تُضمَّن صفحات المانغا وملفات الفيديو أبدًا.</string>
     <string name="st_backup_settings">تضمين الإعدادات</string>
     <string name="st_backup_settings_desc">تضمين مفاتيح API والتفضيلات</string>
+    <string name="st_backup_api_keys">Include API keys</string>
+    <string name="st_backup_api_keys_desc">Off by default. When on, translation API keys and plugin credentials are stored as plain text in the backup file — anyone with the file can use them.</string>
     <string name="st_backup_plugins">تضمين الإضافات</string>
     <string name="st_backup_plugins_desc">تضمين إضافات الكشط Lua</string>
     <string name="st_backup_history_only">كتب السجل فقط</string>
