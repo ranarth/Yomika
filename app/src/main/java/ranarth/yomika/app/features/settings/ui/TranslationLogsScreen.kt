@@ -383,10 +383,16 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                 Column(
                     Modifier
                         .then(
+                            // SettingsPage is a LazyColumn, so its items are
+                            // measured with infinite max height. The terminal
+                            // may only scroll inside its fixed height; the
+                            // compact empty state must not be scrollable at
+                            // all, or Compose throws on entry.
                             if (filtered.isEmpty()) Modifier
-                            else Modifier.height(TERMINAL_HEIGHT),
+                            else Modifier
+                                .height(TERMINAL_HEIGHT)
+                                .verticalScroll(terminalScroll),
                         )
-                        .verticalScroll(terminalScroll)
                         .padding(MiruSpace.L),
                 ) {
                     if (filtered.isEmpty()) {
