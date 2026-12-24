@@ -7,7 +7,7 @@ Only the latest published release receives security fixes.
 ## Reporting a vulnerability
 
 Report privately through GitHub Security Advisories:
-https://github.com/HnDK0/MiruTime/security/advisories/new
+https://github.com/ranarth/Yomika/security/advisories/new
 
 Do not open a public issue for a vulnerability.
 
@@ -24,4 +24,4 @@ Never include API keys, cookies, tokens or personal data in the report. Plugin-g
 
 In scope: the app and its modules, the plugin runtime sandbox, backup/restore, network handling, and handling of stored credentials.
 
-Out of scope: third-party Lua plugins themselves (report those to their repository) and vulnerabilities in upstream libraries without a demonstrated impact on MiruTime.
+Out of scope: third-party Lua plugins themselves (report those to their repository) and vulnerabilities in upstream libraries without a demonstrated impact on Yomika.

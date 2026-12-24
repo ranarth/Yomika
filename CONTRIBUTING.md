@@ -1,4 +1,4 @@
-# Contributing to MiruTime
+# Contributing to Yomika
 
 Thanks for taking the time to help. The project is an Android app written in Kotlin with Jetpack Compose.
 
@@ -17,7 +17,7 @@ Thanks for taking the time to help. The project is an Android app written in Kot
 ## Build and run
 
 ```bash
-git clone https://github.com/HnDK0/MiruTime
+git clone https://github.com/ranarth/Yomika
 ./gradlew :app:assembleDebug
 ./gradlew :app:installDebug   # device or emulator connected
 ```
