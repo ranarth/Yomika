@@ -165,6 +165,11 @@ private fun LibraryBook.isLocalGlossaryBook(): Boolean =
 fun BookGlossaryManagerSheet(
     provider: LibraryDataProvider,
     onClose: () -> Unit,
+    titleRes: Int = R.string.st_glossary_by_book,
+    descriptionRes: Int = R.string.st_glossary_by_book_desc,
+    countFmtRes: Int = R.string.st_glossary_count_fmt,
+    countFor: (String) -> Int = { url -> AppSettings.bookGlossary[url]?.size ?: 0 },
+    onSelectBook: ((LibraryBook) -> Unit)? = null,
 ) {
     val s = AppSettings
     var books by remember { mutableStateOf<List<LibraryBook>?>(null) }
@@ -180,13 +185,13 @@ fun BookGlossaryManagerSheet(
             (filter == GlossaryBookFilter.Local) == book.isLocalGlossaryBook()) &&
             (query.isBlank() || book.title.contains(query.trim(), ignoreCase = true))
     }.sortedWith(
-        compareByDescending<LibraryBook> { s.bookGlossary[it.bookUrl]?.size ?: 0 }
+        compareByDescending<LibraryBook> { countFor(it.bookUrl) }
             .thenBy { it.title.lowercase() },
     )
 
     AppBottomSheet(
-        title = stringResource(R.string.st_glossary_by_book),
-        description = stringResource(R.string.st_glossary_by_book_desc),
+        title = stringResource(titleRes),
+        description = stringResource(descriptionRes),
         onClose = onClose,
     ) {
         Column {
@@ -240,7 +245,7 @@ fun BookGlossaryManagerSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { editing = book }
+                            .clickable { if (onSelectBook != null) onSelectBook(book) else editing = book }
                             .padding(vertical = MiruSpace.S),
                     ) {
                         BookCover(
@@ -274,8 +279,8 @@ fun BookGlossaryManagerSheet(
                         }
                         Text(
                             text = stringResource(
-                                R.string.st_glossary_count_fmt,
-                                s.bookGlossary[book.bookUrl]?.size ?: 0,
+                                countFmtRes,
+                                countFor(book.bookUrl),
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = LocalMiruExtraColors.current.accent,

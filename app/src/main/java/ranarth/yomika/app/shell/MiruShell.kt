@@ -959,9 +959,6 @@ fun MiruShell(
                     videoDownloads = videoDownloadManager,
                     videoRepository = videoRepository,
                     libraryProvider = libraryProvider,
-                    onOpenRegex = { novelUrl ->
-                        navController.navigate("${SettingsRoutes.Regex}?novel=${Uri.encode(novelUrl)}")
-                    },
                     onOpenWebView = { url, title ->
                         navController.navigate(
                             WebViewRoute.build(

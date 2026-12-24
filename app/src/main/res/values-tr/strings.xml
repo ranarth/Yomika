@@ -1928,4 +1928,7 @@
     <string name="st_glossary_loading_books">Kitaplar yükleniyor…</string>
     <string name="st_glossary_no_books">Henüz kitap yok. Sözlüğünü yönetmek için kitap ekleyin.</string>
     <string name="st_glossary_no_matching_books">Arama veya filtreyle eşleşen kitap yok.</string>
+    <string name="st_regex_global">Genel kurallar</string>
+    <string name="st_regex_by_book">Kitaba göre Regex kurallarını görüntüle</string>
+    <string name="st_regex_by_book_desc">Her kitabın Regex temizleme kurallarını yönetin. Kitap kuralları genel kurallardan sonra çalışır.</string>
 </resources>

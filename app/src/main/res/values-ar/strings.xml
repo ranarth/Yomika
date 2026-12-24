@@ -1983,4 +1983,7 @@
     <string name="st_glossary_loading_books">جارٍ تحميل الكتب…</string>
     <string name="st_glossary_no_books">لا كتب بعد. أضف كتابًا لإدارة مسرده.</string>
     <string name="st_glossary_no_matching_books">لا كتب تطابق البحث أو عامل التصفية.</string>
+    <string name="st_regex_global">القواعد العامة</string>
+    <string name="st_regex_by_book">عرض قواعد Regex حسب الكتاب</string>
+    <string name="st_regex_by_book_desc">إدارة قواعد تنظيف Regex لكل كتاب. تعمل قواعد الكتاب بعد القواعد العامة.</string>
 </resources>

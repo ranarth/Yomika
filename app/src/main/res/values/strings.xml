@@ -1934,4 +1934,7 @@
     <string name="st_glossary_loading_books">Loading books…</string>
     <string name="st_glossary_no_books">No books yet. Add a book to manage its glossary.</string>
     <string name="st_glossary_no_matching_books">No books match your search or filter.</string>
+    <string name="st_regex_global">Global rules</string>
+    <string name="st_regex_by_book">View Regex Rules by Book</string>
+    <string name="st_regex_by_book_desc">Manage each book regex cleanup rules. Per-book rules run after the global rules.</string>
 </resources>

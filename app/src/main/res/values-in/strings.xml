@@ -1914,4 +1914,7 @@
     <string name="st_glossary_loading_books">Memuat buku…</string>
     <string name="st_glossary_no_books">Belum ada buku. Tambahkan buku untuk mengelola glosariumnya.</string>
     <string name="st_glossary_no_matching_books">Tidak ada buku yang cocok dengan pencarian atau filter.</string>
+    <string name="st_regex_global">Aturan global</string>
+    <string name="st_regex_by_book">Lihat Aturan Regex per Buku</string>
+    <string name="st_regex_by_book_desc">Kelola aturan pembersihan regex tiap buku. Aturan per buku berjalan setelah aturan global.</string>
 </resources>

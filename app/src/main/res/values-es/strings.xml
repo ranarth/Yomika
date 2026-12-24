@@ -1942,4 +1942,7 @@
     <string name="st_glossary_loading_books">Cargando libros…</string>
     <string name="st_glossary_no_books">Aún no hay libros. Añade un libro para gestionar su glosario.</string>
     <string name="st_glossary_no_matching_books">Ningún libro coincide con la búsqueda o el filtro.</string>
+    <string name="st_regex_global">Reglas globales</string>
+    <string name="st_regex_by_book">Ver reglas Regex por libro</string>
+    <string name="st_regex_by_book_desc">Gestiona las reglas de limpieza Regex de cada libro. Las reglas del libro se ejecutan tras las globales.</string>
 </resources>

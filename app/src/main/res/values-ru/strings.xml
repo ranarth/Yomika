@@ -1953,4 +1953,7 @@
     <string name="st_glossary_loading_books">Загрузка книг…</string>
     <string name="st_glossary_no_books">Книг пока нет. Добавьте книгу, чтобы управлять её глоссарием.</string>
     <string name="st_glossary_no_matching_books">Нет книг по поиску или фильтру.</string>
+    <string name="st_regex_global">Общие правила</string>
+    <string name="st_regex_by_book">Правила Regex по книгам</string>
+    <string name="st_regex_by_book_desc">Управляйте правилами очистки Regex для каждой книги. Они применяются после общих правил.</string>
 </resources>

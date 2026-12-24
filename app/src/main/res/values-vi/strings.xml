@@ -1914,4 +1914,7 @@
     <string name="st_glossary_loading_books">Đang tải sách…</string>
     <string name="st_glossary_no_books">Chưa có sách. Thêm sách để quản lý thuật ngữ.</string>
     <string name="st_glossary_no_matching_books">Không có sách khớp tìm kiếm hoặc bộ lọc.</string>
+    <string name="st_regex_global">Quy tắc toàn cục</string>
+    <string name="st_regex_by_book">Xem quy tắc Regex theo sách</string>
+    <string name="st_regex_by_book_desc">Quản lý quy tắc dọn dẹp Regex của từng sách. Quy tắc theo sách chạy sau quy tắc toàn cục.</string>
 </resources>

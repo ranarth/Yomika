@@ -368,8 +368,6 @@ internal fun BookScreen(
     // Real shelves when the shell has the library provider; null keeps
     // previews/tests on the fixture shelf list.
     libraryProvider: LibraryDataProvider? = null,
-    // Opens the per-novel regex rules screen (Settings -> Regex, novel scope).
-    onOpenRegex: (bookUrl: String) -> Unit = {},
     // In-app WebView for source-owned flows such as login.
     onOpenWebView: (url: String, title: String) -> Unit = { _, _ -> },
     // Visible solver for a typed challenge; true = solved, reload the screen.
@@ -1850,13 +1848,13 @@ internal fun BookScreen(
                     showSource = current.sourceUrl.isNotBlank(),
                     sourceEnabled = !current.bookUrl.startsWith("local") && !current.bookUrl.startsWith("miru-book:"),
                     // ToolsSection always paints Migrate, even when disabled: text books show
-                    // translator/export/regex + migrate, manga adds the translator in the manga
+                    // translator/export/glossary + migrate, manga adds the translator in the manga
                     // build (export + migrate otherwise), video shows source + migrate.
                     toolCount = when {
                         isVideoBook -> 2
                         mangaBook && MangaFeature.available(context) -> 4
                         mangaBook -> 2
-                        else -> 5
+                        else -> 4
                     },
                     toolsExpanded = toolsExpanded,
                     onContinue = {
@@ -1902,9 +1900,6 @@ internal fun BookScreen(
                 item {
                     ToolsSection(
                         translatorOn = AppSettings.novelTranslation[current.bookUrl]?.enabled == true,
-                        regexCount = AppSettings.novelRegexRules[current.bookUrl]
-                            .orEmpty()
-                            .count { it.enabled },
                         epubChapters = downloadedCount,
                         epubEnabled = exporter != null && !exportBusy && downloadedCount > 0,
                         epubBusy = epubExporting,
@@ -1923,7 +1918,6 @@ internal fun BookScreen(
                         onEpub = { if (!exportBusy) epubSheetOpen = true },
                         onCbz = { if (!exportBusy) cbzSheetOpen = true },
                         onVideoSource = { videoSourceSheetOpen = true },
-                        onRegex = { onOpenRegex(bookUrl) },
                         onMigrate = { migrationSheetOpen = true },
                     )
                 }
@@ -3891,7 +3885,6 @@ internal fun ExpandableBody(text: String, collapsedLines: Int) {
 @Composable
 private fun ToolsSection(
     translatorOn: Boolean,
-    regexCount: Int,
     epubChapters: Int,
     epubEnabled: Boolean,
     epubBusy: Boolean,
@@ -3909,7 +3902,6 @@ private fun ToolsSection(
     onEpub: () -> Unit,
     onCbz: () -> Unit,
     onVideoSource: () -> Unit,
-    onRegex: () -> Unit,
     onMigrate: () -> Unit,
 ) {
     val largeText = isLargeText()
@@ -3987,17 +3979,6 @@ private fun ToolsSection(
             modifier = modifier,
         )
     }
-    val regexTile: @Composable (Modifier) -> Unit = { modifier ->
-        MiruToolTile(
-            glyph = "=×",
-            title = stringResource(R.string.tool_regex),
-            subtitle = stringResource(R.string.tool_regex_desc),
-            badge = stringResource(R.string.book_tool_rules_fmt, regexCount),
-            badgeHighlighted = regexCount > 0,
-            onClick = onRegex,
-            modifier = modifier,
-        )
-    }
     val migrateTile: @Composable (Modifier) -> Unit = { modifier ->
         MiruToolTile(
             icon = Icons.Filled.DriveFileMove,
@@ -4040,7 +4021,6 @@ private fun ToolsSection(
                 if (translatorTool) translatorTile(Modifier.fillMaxWidth())
                 if (translatorTool) glossaryTile(Modifier.fillMaxWidth())
                 exportTile(Modifier.fillMaxWidth())
-                if (textTools) regexTile(Modifier.fillMaxWidth())
                 migrateTile(Modifier.fillMaxWidth())
             }
         } else if (!translatorTool) {
@@ -4055,8 +4035,7 @@ private fun ToolsSection(
                     verticalArrangement = Arrangement.spacedBy(MiruSpace.S),
                 ) {
                     if (translatorTool) translatorTile(Modifier.fillMaxWidth())
-                    if (textTools) regexTile(Modifier.fillMaxWidth())
-                    if (!textTools) glossaryTile(Modifier.fillMaxWidth())
+                    glossaryTile(Modifier.fillMaxWidth())
                 }
                 Column(
                     modifier = Modifier.weight(1f),
@@ -4064,7 +4043,6 @@ private fun ToolsSection(
                 ) {
                     exportTile(Modifier.fillMaxWidth())
                     migrateTile(Modifier.fillMaxWidth())
-                    if (textTools) glossaryTile(Modifier.fillMaxWidth())
                 }
             }
         }

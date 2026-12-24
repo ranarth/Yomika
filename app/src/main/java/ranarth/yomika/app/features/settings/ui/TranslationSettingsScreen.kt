@@ -1,5 +1,7 @@
 package ranarth.yomika.app.features.settings.ui
 
+import android.net.Uri
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -104,6 +106,7 @@ fun TranslationSettingsScreen(
     var providerSheet by remember { mutableStateOf(false) }
     var glossaryOpen by remember { mutableStateOf(false) }
     var glossaryByBookOpen by remember { mutableStateOf(false) }
+    var regexByBookOpen by remember { mutableStateOf(false) }
     var partialCleared by remember { mutableStateOf(false) }
     val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
     val settingsScope = rememberCoroutineScope()
@@ -552,6 +555,34 @@ fun TranslationSettingsScreen(
                 }
             }
         }
+        if (tab == GlobalTranslationTab.Prompts) item(key = "regex") {
+            SettingsSectionCard(
+                title = stringResource(R.string.tool_regex),
+                description = stringResource(R.string.tool_regex_desc),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                SettingsValueRow(
+                    title = stringResource(R.string.st_regex_global),
+                    value = stringResource(
+                        R.string.st_regex_summary_fmt,
+                        s.globalRegexRules.count { it.enabled },
+                        s.globalRegexRules.size,
+                    ),
+                    onClick = { onOpen(SettingsRoutes.Regex) },
+                )
+                if (libraryProvider != null) {
+                    MiruRowDivider()
+                    SettingsValueRow(
+                        title = stringResource(R.string.st_regex_by_book),
+                        value = stringResource(
+                            R.string.book_tool_rules_fmt,
+                            s.novelRegexRules.values.sumOf { it.size },
+                        ),
+                        onClick = { regexByBookOpen = true },
+                    )
+                }
+            }
+        }
         if (tab == GlobalTranslationTab.Prompts) item(key = "advanced") {
             val maxConcurrency = providerOption.maxChunkConcurrency
             val concurrency = s.chunkConcurrency.coerceIn(1, maxConcurrency)
@@ -793,6 +824,20 @@ fun TranslationSettingsScreen(
         BookGlossaryManagerSheet(
             provider = libraryProvider,
             onClose = { glossaryByBookOpen = false },
+        )
+    }
+    if (regexByBookOpen && libraryProvider != null) {
+        BookGlossaryManagerSheet(
+            provider = libraryProvider,
+            onClose = { regexByBookOpen = false },
+            titleRes = R.string.st_regex_by_book,
+            descriptionRes = R.string.st_regex_by_book_desc,
+            countFmtRes = R.string.book_tool_rules_fmt,
+            countFor = { url -> s.novelRegexRules[url]?.size ?: 0 },
+            onSelectBook = { book ->
+                regexByBookOpen = false
+                onOpen("${SettingsRoutes.Regex}?novel=${Uri.encode(book.bookUrl)}")
+            },
         )
     }
 }

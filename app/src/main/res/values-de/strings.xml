@@ -1928,4 +1928,7 @@
     <string name="st_glossary_loading_books">Bücher werden geladen…</string>
     <string name="st_glossary_no_books">Noch keine Bücher. Füge ein Buch hinzu, um sein Glossar zu verwalten.</string>
     <string name="st_glossary_no_matching_books">Keine Bücher entsprechen Suche oder Filter.</string>
+    <string name="st_regex_global">Globale Regeln</string>
+    <string name="st_regex_by_book">Regex-Regeln nach Buch anzeigen</string>
+    <string name="st_regex_by_book_desc">Regex-Bereinigungsregeln je Buch verwalten. Buchregeln laufen nach den globalen Regeln.</string>
 </resources>
