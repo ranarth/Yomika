@@ -13,9 +13,9 @@ jobs:
         run: |
           git config user.name Ranarth
           git config user.email ruliansyah321@gmail.com
-          git mv mirutime-core yomika-core
+          git mv mirutime-core yomika-lib
           git mv mirutime-data yomika-data
-          git grep -lz 'mirutime-core\|mirutime-data' -- . ':!backgrounds' | xargs -0 sed -i 's/mirutime-core/yomika-core/g; s/mirutime-data/yomika-data/g'
+          git grep -lz 'mirutime-core\|mirutime-data' -- . ':!backgrounds' | xargs -0 sed -i 's/mirutime-core/yomika-lib/g; s/mirutime-data/yomika-data/g'
           git add -A
-          git commit -m "refactor: rename mirutime-core/data modules to yomika-core/data"
+          git commit -m "refactor: rename mirutime modules to yomika-lib/data"
           git push
