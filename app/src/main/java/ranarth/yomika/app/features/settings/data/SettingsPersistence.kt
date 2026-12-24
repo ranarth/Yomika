@@ -692,18 +692,23 @@ class SettingsStore(private val values: KeyValueStore) {
             }
 
         internal fun encodeGlossary(terms: List<GlossaryTerm>): String =
-            encodeRecords(terms.map { listOf(it.source, it.target) })
+            encodeRecords(terms.map { listOf(it.source, it.target, it.caseSensitive.toString(), it.note, it.sourceLang, it.targetLang) })
 
         internal fun decodeGlossary(raw: String): List<GlossaryTerm> =
             decodeRecords(raw).mapNotNull { fields ->
                 if (fields.isEmpty() || fields[0].isBlank()) null
-                else GlossaryTerm(fields[0], fields.getOrElse(1) { "" })
+                else GlossaryTerm(
+                    fields[0], fields.getOrElse(1) { "" },
+                    fields.getOrElse(2) { "" }.toBoolean(),
+                    fields.getOrElse(3) { "" }, fields.getOrElse(4) { "" },
+                    fields.getOrElse(5) { "" },
+                )
             }
 
         internal fun encodeBookGlossary(map: Map<String, List<GlossaryTerm>>): String =
             encodeRecords(
                 map.flatMap { (bookUrl, terms) ->
-                    terms.map { listOf(bookUrl, it.source, it.target) }
+                    terms.map { listOf(bookUrl, it.source, it.target, it.caseSensitive.toString(), it.note, it.sourceLang, it.targetLang) }
                 },
             )
 
@@ -714,7 +719,12 @@ class SettingsStore(private val values: KeyValueStore) {
                     return@forEach
                 }
                 result.getOrPut(fields[0]) { mutableListOf() } +=
-                    GlossaryTerm(fields[1], fields.getOrElse(2) { "" })
+                    GlossaryTerm(
+                        fields[1], fields.getOrElse(2) { "" },
+                        fields.getOrElse(3) { "" }.toBoolean(),
+                        fields.getOrElse(4) { "" }, fields.getOrElse(5) { "" },
+                        fields.getOrElse(6) { "" },
+                    )
             }
             return result
         }

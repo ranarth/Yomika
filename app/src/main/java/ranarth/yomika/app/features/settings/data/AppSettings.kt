@@ -56,8 +56,17 @@ typealias NovelTranslation = TranslationConfig
 // One glossary term: blank target keeps the source term exactly as written
 // (titles, names), otherwise it is always rendered as target.
 @Serializable
-data class GlossaryTerm(val source: String, val target: String = "") {
-    fun toEntry(): GlossaryEntry = GlossaryEntry(source, target)
+data class GlossaryTerm(
+    val source: String,
+    val target: String = "",
+    val caseSensitive: Boolean = false,
+    val note: String = "",
+    val sourceLang: String = "",
+    val targetLang: String = "",
+) {
+    val preserveAsIs: Boolean get() = target.isBlank()
+    fun toEntry(): GlossaryEntry =
+        GlossaryEntry(source, target, caseSensitive, note, sourceLang, targetLang)
 }
 
 // One entry of TRANSLATION_RECENT_PAIRS.
@@ -244,8 +253,12 @@ object AppSettings {
     fun effectiveGlossary(bookUrl: String?): List<GlossaryTerm> {
         val book = bookUrl?.let { bookGlossary[it] }.orEmpty()
         if (book.isEmpty()) return glossary.toList()
-        val bookSources = book.map { it.source.trim().lowercase() }.toSet()
-        return book + glossary.filter { it.source.trim().lowercase() !in bookSources }
+        return book + glossary.filter { g ->
+            book.none { b ->
+                if (b.caseSensitive) b.source.trim() == g.source.trim()
+                else b.source.trim().equals(g.source.trim(), ignoreCase = true)
+            }
+        }
     }
 
     fun setBookGlossary(bookUrl: String, terms: List<GlossaryTerm>) {

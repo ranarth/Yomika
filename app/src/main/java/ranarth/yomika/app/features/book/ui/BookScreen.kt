@@ -391,6 +391,7 @@ internal fun BookScreen(
     onOpenBook: (bookUrl: String) -> Unit = {},
     // OPDS: opens the catalogue that owns the entry (catalog URL from the feed).
     onOpenCatalog: (catalogUrl: String) -> Unit = {},
+    onOpenGlossary: (bookUrl: String, title: String) -> Unit = { _, _ -> },
 ) {
     val seededBook = remember(bookUrl) { BookPageSnapshotStore.get(bookUrl) }
     var book by remember(bookUrl) { mutableStateOf(seededBook) }
@@ -2417,6 +2418,10 @@ internal fun BookScreen(
             GlossarySheet(
                 bookUrl = current.bookUrl,
                 onClose = { glossarySheetOpen = false },
+                onExpand = {
+                    glossarySheetOpen = false
+                    onOpenGlossary(current.bookUrl, current.title)
+                },
             )
         }
         if (editTitleSheetOpen) {

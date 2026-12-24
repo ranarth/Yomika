@@ -32,6 +32,8 @@ object SettingsRoutes {
     const val PluginTranslation = "settings/translation/plugins"
     const val TranslationLogs = "settings/translation/logs"
     const val Regex = "settings/regex"
+    const val Glossary = "settings/translation/glossary"
+    const val GlossaryBookPattern = "settings/translation/glossary/book?url={url}&title={title}"
     const val RegexPattern = "settings/regex?novel={novel}&find={find}"
     const val Network = "settings/section/network"
     const val Data = "settings/section/data"
@@ -51,6 +53,8 @@ object SettingsRoutes {
         PluginTranslation -> "plugin_translation"
         TranslationLogs -> "translation_logs"
         RegexPattern -> "regex"
+        Glossary -> "glossary"
+        GlossaryBookPattern -> "glossary"
         Network -> "network"
         Data -> "data"
         Backup -> "backup"
@@ -176,6 +180,7 @@ fun settingsHeaderRes(route: String?): Pair<Int, Int>? = when (SettingsRoutes.ti
     "plugin_translation" -> R.string.st_tr_plugins to R.string.st_pt_header_desc
     "translation_logs" -> R.string.st_tr_logs to R.string.st_tr_logs_header_desc
     "regex" -> R.string.st_regex to R.string.st_regex_header_desc
+    "glossary" -> R.string.st_glossary_manager to R.string.st_glossary_manager_desc
     "network" -> R.string.st_network to R.string.st_network_header_desc
     "data" -> R.string.st_data to R.string.st_data_header_desc
     "backup" -> R.string.st_backup to R.string.st_backup_header_desc

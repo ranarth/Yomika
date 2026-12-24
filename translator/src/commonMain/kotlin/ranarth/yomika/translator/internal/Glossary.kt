@@ -16,7 +16,7 @@ internal class GlossaryMasker(glossary: List<GlossaryEntry>) {
     val entries: List<GlossaryEntry> = glossary
         .map { it.copy(source = it.source.trim(), target = it.target.trim()) }
         .filter { it.source.isNotEmpty() }
-        .distinctBy { it.source.lowercase() }
+        .distinctBy { if (it.caseSensitive) "cs:" + it.source else it.source.lowercase() }
         .sortedByDescending { it.source.length }
 
     val isEmpty: Boolean get() = entries.isEmpty()
@@ -28,7 +28,7 @@ internal class GlossaryMasker(glossary: List<GlossaryEntry>) {
         return units.map { unit ->
             var text = unit.text
             entries.forEachIndexed { index, entry ->
-                text = text.replace(entry.source, placeholder(index), ignoreCase = true)
+                text = text.replace(entry.source, placeholder(index), ignoreCase = !entry.caseSensitive)
             }
             if (text == unit.text) unit else unit.copy(text = text)
         }
@@ -69,5 +69,5 @@ internal class GlossaryMasker(glossary: List<GlossaryEntry>) {
 
     /** Cache identity fragment; empty glossary keeps historical hashes. */
     fun identity(): String =
-        entries.joinToString("\u0001") { "${it.source}\u0002${it.replacement}" }
+        entries.joinToString("\u0001") { "${it.source}\u0002${it.replacement}\u0002${it.caseSensitive}\u0002${it.note}" }
 }

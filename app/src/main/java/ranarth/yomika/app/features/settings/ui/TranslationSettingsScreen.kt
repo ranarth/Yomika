@@ -540,7 +540,7 @@ fun TranslationSettingsScreen(
                 SettingsValueRow(
                     title = stringResource(R.string.st_glossary),
                     value = stringResource(R.string.st_glossary_count_fmt, s.glossary.size),
-                    onClick = { glossaryOpen = true },
+                    onClick = { onOpen(SettingsRoutes.Glossary) },
                 )
                 if (libraryProvider != null) {
                     MiruRowDivider()
@@ -550,7 +550,7 @@ fun TranslationSettingsScreen(
                             R.string.st_glossary_count_fmt,
                             s.bookGlossary.values.sumOf { it.size },
                         ),
-                        onClick = { glossaryByBookOpen = true },
+                        onClick = { onOpen(SettingsRoutes.Glossary) },
                     )
                 }
             }

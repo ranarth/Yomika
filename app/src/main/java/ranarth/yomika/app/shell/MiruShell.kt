@@ -141,6 +141,8 @@ import ranarth.yomika.app.features.settings.ui.RegexRulesScreen
 import ranarth.yomika.app.features.settings.ui.SettingsRoutes
 import ranarth.yomika.app.features.settings.ui.SettingsScreen
 import ranarth.yomika.app.features.settings.ui.TranslationLogsScreen
+import ranarth.yomika.app.features.settings.ui.BookGlossaryScreen
+import ranarth.yomika.app.features.settings.ui.GlobalGlossaryManagerScreen
 import ranarth.yomika.app.features.settings.ui.TranslationSettingsScreen
 import ranarth.yomika.app.features.settings.ui.UpdatesSettingsScreen
 import ranarth.yomika.app.features.settings.ui.settingsHeaderRes
@@ -770,6 +772,40 @@ fun MiruShell(
                     libraryProvider = libraryProvider,
                 )
             }
+            composable(SettingsRoutes.Glossary) {
+                GlobalGlossaryManagerScreen(
+                    contentPadding = padding,
+                    provider = libraryProvider,
+                    onOpenBook = { book ->
+                        navController.navigate(
+                            "settings/translation/glossary/book?url=" +
+                                Uri.encode(book.bookUrl) + "&title=" +
+                                Uri.encode(book.title),
+                        )
+                    },
+                )
+            }
+            composable(
+                route = SettingsRoutes.GlossaryBookPattern,
+                arguments = listOf(
+                    navArgument("url") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                    navArgument("title") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                ),
+            ) { entry ->
+                BookGlossaryScreen(
+                    contentPadding = padding,
+                    bookUrl = entry.arguments?.getString("url")
+                        ?.let(Uri::decode).orEmpty(),
+                    bookTitle = entry.arguments?.getString("title")
+                        ?.let(Uri::decode).orEmpty(),
+                )
+            }
             composable(SettingsRoutes.NovelPrompts) { NovelPromptsScreen(contentPadding = padding) }
             composable(SettingsRoutes.NovelTranslation) {
                 NovelTranslationScreen(contentPadding = padding, provider = libraryProvider)
@@ -959,6 +995,12 @@ fun MiruShell(
                     videoDownloads = videoDownloadManager,
                     videoRepository = videoRepository,
                     libraryProvider = libraryProvider,
+                    onOpenGlossary = { url, title ->
+                        navController.navigate(
+                            "settings/translation/glossary/book?url=" +
+                                Uri.encode(url) + "&title=" + Uri.encode(title),
+                        )
+                    },
                     onOpenWebView = { url, title ->
                         navController.navigate(
                             WebViewRoute.build(

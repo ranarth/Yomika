@@ -1945,4 +1945,25 @@
     <string name="st_regex_global">Reglas globales</string>
     <string name="st_regex_by_book">Ver reglas Regex por libro</string>
     <string name="st_regex_by_book_desc">Gestiona las reglas de limpieza Regex de cada libro. Las reglas del libro se ejecutan tras las globales.</string>
+    <string name="st_glossary_manager">Glossary settings</string>
+    <string name="st_glossary_manager_desc">Global translation · Prompts &amp; Limits</string>
+    <string name="st_glossary_custom">Custom equivalent</string>
+    <string name="st_glossary_case">Case-sensitive</string>
+    <string name="st_glossary_edit">Edit term</string>
+    <string name="st_glossary_this_book">This book</string>
+    <string name="st_glossary_global_tab">Global</string>
+    <string name="st_glossary_per_book_tab">Per book</string>
+    <string name="st_glossary_source_lang">Source language</string>
+    <string name="st_glossary_target_lang">Target language</string>
+    <string name="st_glossary_note">Context note (optional)</string>
+    <string name="st_glossary_duplicate">This term already exists in this scope.</string>
+    <string name="st_glossary_save">Save term</string>
+    <string name="st_glossary_search_terms">Search terms</string>
+    <string name="st_glossary_expand">Open full page</string>
+    <string name="st_glossary_import_csv">Import CSV</string>
+    <string name="st_glossary_active_pair">Active global pair</string>
+    <string name="st_glossary_search_all">Search book title or glossary term</string>
+    <string name="st_glossary_add_global">Add global</string>
+    <string name="st_glossary_manage_book">Manage glossary</string>
+    <string name="st_glossary_priority">Terms for this book win over the global glossary when translating.</string>
 </resources>

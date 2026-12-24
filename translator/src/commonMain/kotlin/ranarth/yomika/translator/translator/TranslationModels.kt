@@ -73,6 +73,10 @@ enum class TranslationScope {
 data class GlossaryEntry(
     val source: String,
     val target: String = "",
+    val caseSensitive: Boolean = false,
+    val note: String = "",
+    val sourceLang: String = "",
+    val targetLang: String = "",
 ) {
     val replacement: String get() = target.ifBlank { source }
 }

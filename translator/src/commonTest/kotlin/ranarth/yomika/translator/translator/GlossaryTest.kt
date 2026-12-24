@@ -37,6 +37,18 @@ class GlossaryTest {
     }
 
     @Test
+    fun caseSensitiveTermOnlyMasksExactCase() {
+        val masker = GlossaryMasker(
+            listOf(GlossaryEntry("Mana", caseSensitive = true)),
+        )
+        val masked = masker.mask(listOf(TranslationUnit("a", "Mana and mana")))
+        assertTrue("Mana" !in masked[0].text)
+        assertTrue("mana" in masked[0].text)
+        val restored = masker.restore(mapOf("a" to masked[0].text))
+        assertEquals("Mana and mana", restored["a"])
+    }
+
+    @Test
     fun emptyGlossaryIsIdentity() {
         val masker = GlossaryMasker(emptyList())
         val units = listOf(TranslationUnit("a", "Hello"))
