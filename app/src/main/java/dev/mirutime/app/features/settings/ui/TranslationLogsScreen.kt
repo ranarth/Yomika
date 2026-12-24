@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Pause
@@ -411,12 +410,6 @@ fun TranslationLogsScreen(contentPadding: PaddingValues) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.AutoAwesome,
-                                contentDescription = null,
-                                tint = extra.accent,
-                                modifier = Modifier.size(18.dp),
-                            )
                             Text(
                                 text = stringResource(R.string.st_tr_logs_stream_title),
                                 style = MaterialTheme.typography.titleMedium,
