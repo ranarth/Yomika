@@ -311,6 +311,112 @@ internal class AndroidWebviewFetcher(
         }
     }
 
+    override suspend fun evaluate(
+        url: String,
+        script: String,
+        options: WebviewJsOptions,
+        timeoutMs: Long,
+    ): WebviewJsResult {
+        // Same threading rule as fetch()/capture(): never from Main.
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            return WebviewJsResult.failure("host-error: main thread")
+        }
+        // Defence in depth: NetworkBindings caps the script, but a direct
+        // host caller must not bypass it.
+        if (script.isBlank() || script.length > WebviewJsOptions.MAX_SCRIPT_CHARS) {
+            return WebviewJsResult.failure("bad-script: empty or oversized")
+        }
+        val startedAt = SystemClock.uptimeMillis()
+        val host = hostOf(url)
+        val waitFor = options.waitForSelector?.let { WebviewClickSelector.extract(it) }
+        if (options.waitForSelector != null && waitFor == null) {
+            return WebviewJsResult.failure("bad-selector")
+        }
+        // Same bounded queue as capture: eval is part of a reading chain
+        // (key extraction, then chapter/pages), so queue for a slot
+        // instead of failing instantly; the wait plus the page budget
+        // stays inside the plugin call ceiling.
+        if (!acquireSlot(CAPTURE_QUEUE_WAIT_MS)) {
+            MiruCoreLogger.d(TAG, "event=webview-eval host=$host result=rate-limited")
+            return WebviewJsResult.failure("rate-limited")
+        }
+        try {
+            val result = try {
+                cfGate.withHostLock(normalizeHostKey(host)) {
+                    val scheme = url.substringBefore(':', missingDelimiterValue = "")
+                    val verdict = withContext(Dispatchers.IO) {
+                        if (!scheme.equals("https", ignoreCase = true)) {
+                            SsrfVerdict.Blocked("scheme")
+                        } else {
+                            ssrfGuard.isSafeResolved(url)
+                        }
+                    }
+                    rememberVerdict(host, verdict)
+                    if (webviewRequestDecision(scheme, verdict, isMainFrame = true) !=
+                        WebviewRequestDecision.Allow
+                    ) {
+                        return@withHostLock WebviewJsResult.failure("blocked")
+                    }
+                    val cookieManager = withContext(Dispatchers.IO) { prepareCookies() }
+                    try {
+                        withContext(Dispatchers.Main.immediate) {
+                            val session = WebviewSession(
+                                cookieManager,
+                                url,
+                                clickSelector = null,
+                                expect = null,
+                                jsOptions = options.copy(
+                                    waitForSelector = waitFor,
+                                    settleMs = options.settleMs.coerceIn(0, MAX_EVAL_SETTLE_MS),
+                                ),
+                            )
+                            try {
+                                session.runEvaluate(
+                                    script,
+                                    timeoutMs.coerceIn(1, MAX_EVAL_MS),
+                                )
+                            } finally {
+                                session.close()
+                            }
+                        }
+                    } finally {
+                        // Cookie flush is disk I/O: never on Main, never
+                        // allowed to replace the eval result.
+                        try {
+                            withContext(NonCancellable + Dispatchers.IO) {
+                                CookieManager.getInstance().flush()
+                            }
+                        } catch (_: Exception) {
+                            // Best effort only.
+                        }
+                    }
+                }
+            } catch (_: CfChallengeRequiredException) {
+                WebviewJsResult.failure("blocked: cloudflare")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                WebviewJsResult.failure("host-error: ${e.javaClass.simpleName}")
+            }
+            // Script and result are never logged (they may carry keys).
+            MiruCoreLogger.d(
+                TAG,
+                "event=webview-eval host=$host success=${result.success} " +
+                    "error=${result.error?.substringBefore(':') ?: "-"} " +
+                    "elapsed=${SystemClock.uptimeMillis() - startedAt}ms",
+            )
+            return if (result.success &&
+                (result.valueJson?.length ?: 0) > WebviewJsOptions.MAX_RESULT_CHARS
+            ) {
+                WebviewJsResult.failure("result-too-large")
+            } else {
+                result
+            }
+        } finally {
+            release()
+        }
+    }
+
     // Serialized by rateLock: prune the window, consult the pure policy, then
     // take the slot. A rejected call does not consume budget.
     private fun tryAcquire(nowMs: Long): Boolean = synchronized(rateLock) {
@@ -893,6 +999,8 @@ internal class AndroidWebviewFetcher(
         const val POLL_MS = 500L
         const val MAX_FETCH_MS = 20_000L
         const val MAX_CAPTURE_MS = 30_000L
+        const val MAX_EVAL_MS = 45_000L
+        const val MAX_EVAL_SETTLE_MS = 15_000L
         // Capture queue wait: with the 30 s page budget this stays inside
         // the plugin's 90 s call ceiling.
         const val CAPTURE_QUEUE_WAIT_MS = 40_000L
