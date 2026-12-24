@@ -271,6 +271,11 @@ fun ThemePickerRails(
                         activeSavedPath = if (selected == ThemeMode.Custom) customBg else null,
                         busy = importingUrl == preset.url,
                         onClick = {
+                            if (selected == ThemeMode.Custom && index == activePresetIndex) {
+                                onCustomBg(null)
+                                onSelect(ClassicThemes.first())
+                                return@PresetTile
+                            }
                             if (importingUrl != null) return@PresetTile
                             importingUrl = preset.url
                             importFailed = false
@@ -343,8 +348,13 @@ fun ThemePickerRails(
                     label = stringResource(UiKitR.string.theme_custom_item_fmt, index + 1),
                     selected = selected == ThemeMode.Custom && source == customBg,
                     onClick = {
-                        onCustomBg(source)
-                        onSelect(ThemeMode.Custom)
+                        if (selected == ThemeMode.Custom && source == customBg) {
+                            onCustomBg(null)
+                            onSelect(ClassicThemes.first())
+                        } else {
+                            onCustomBg(source)
+                            onSelect(ThemeMode.Custom)
+                        }
                     },
                     onRemove = { pendingDelete = source },
                 )
