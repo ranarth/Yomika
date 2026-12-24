@@ -290,18 +290,18 @@ class PresetBackgroundsTest {
     @Test
     fun `folder listing picks up any picture whatever its name and extension`() {
         val html = """
-            {"name":"x","path":"testBackgrounds/cover ART.png","contentType":"file"},
-            {"name":"y","path":"testBackgrounds/01.jpg","contentType":"file"},
-            {"name":"z","path":"testBackgrounds/notes.txt","contentType":"file"},
-            {"name":"w","path":"testBackgrounds/sub","contentType":"directory"},
-            {"name":"v","path":"testBackgrounds/sub/nested.webp","contentType":"file"}
+            {"name":"x","path":"backgrounds/cover ART.png","contentType":"file"},
+            {"name":"y","path":"backgrounds/01.jpg","contentType":"file"},
+            {"name":"z","path":"backgrounds/notes.txt","contentType":"file"},
+            {"name":"w","path":"backgrounds/sub","contentType":"directory"},
+            {"name":"v","path":"backgrounds/sub/nested.webp","contentType":"file"}
         """
 
         val items = parsePresetFolderHtml(html)
 
         assertEquals(listOf("01.jpg", "cover ART.png"), items.map { it.name })
         assertEquals(
-            "https://raw.githubusercontent.com/HnDK0/MiruTime/main/testBackgrounds/cover%20ART.png",
+            "https://raw.githubusercontent.com/ranarth/Yomika/main/backgrounds/cover%20ART.png",
             items[1].url,
         )
     }
@@ -403,7 +403,7 @@ class PresetBackgroundsTest {
 
     @Test
     fun `listing decodes json escapes in a picture name`() {
-        val items = parsePresetFolderHtml("{\"path\":\"testBackgrounds/a\\u0026b.jpg\"}")
+        val items = parsePresetFolderHtml("{\"path\":\"backgrounds/a\\u0026b.jpg\"}")
 
         assertEquals(listOf("a&b.jpg"), items.map { it.name })
         assertTrue(items[0].url.endsWith("/a%26b.jpg"))
