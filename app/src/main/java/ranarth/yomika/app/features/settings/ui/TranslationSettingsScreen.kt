@@ -671,6 +671,12 @@ fun TranslationSettingsScreen(
                 description = stringResource(R.string.st_tr_logs_desc),
                 contentPadding = PaddingValues(0.dp),
             ) {
+                SettingsSwitchRow(
+                    title = stringResource(R.string.st_tr_logs_fab),
+                    subtitle = stringResource(R.string.st_tr_logs_fab_desc),
+                    checked = s.translationLogsFabEnabled,
+                    onChange = { s.translationLogsFabEnabled = it },
+                )
                 SettingsValueRow(
                     title = stringResource(R.string.st_tr_logs_open),
                     value = stringResource(R.string.st_tr_logs_count_fmt, logCount.size),

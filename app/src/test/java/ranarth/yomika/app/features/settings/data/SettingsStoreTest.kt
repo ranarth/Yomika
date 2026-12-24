@@ -43,6 +43,14 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun translationLogsFabDefaultsOffAndRoundTrips() {
+        assertFalse(SettingsStore(InMemoryKeyValueStore()).load().translationLogsFabEnabled)
+        val values = InMemoryKeyValueStore()
+        SettingsStore(values).save(PersistedSettings(translationLogsFabEnabled = true))
+        assertTrue(SettingsStore(values).load().translationLogsFabEnabled)
+    }
+
+    @Test
     fun missingKeysKeepDefaultsAndPresentKeysWin() {
         val values = InMemoryKeyValueStore()
         values.put(mapOf("TRANSLATION_PROVIDER" to "GEMINI", "BACKUP_MAX_COUNT" to 2))

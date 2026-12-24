@@ -1867,6 +1867,8 @@
     <string name="st_tr_logs">Çeviri günlükleri</string>
     <string name="st_tr_logs_desc">Her isteğin arkasındaki model ve API anahtarı</string>
     <string name="st_tr_logs_header_desc">Son çeviri istekleri</string>
+    <string name="st_tr_logs_fab">Enable Translation Logs FAB</string>
+    <string name="st_tr_logs_fab_desc">Show the logs button in Settings and record the AI translation stream. Off hides the button and stops log recording; the partial translation cache keeps working either way.</string>
     <string name="st_tr_logs_open">Günlükleri aç</string>
     <string name="st_tr_logs_count_fmt">%1$d girdi</string>
     <string name="st_tr_logs_empty">Henüz çeviri isteği yok. Bir bölüm çevirin veya model testini çalıştırın, istekler burada görünür.</string>

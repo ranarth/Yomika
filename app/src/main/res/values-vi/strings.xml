@@ -1853,6 +1853,8 @@
     <string name="st_tr_logs">Nhật ký dịch</string>
     <string name="st_tr_logs_desc">Mô hình và khóa API đằng sau mỗi yêu cầu</string>
     <string name="st_tr_logs_header_desc">Yêu cầu dịch gần đây</string>
+    <string name="st_tr_logs_fab">Enable Translation Logs FAB</string>
+    <string name="st_tr_logs_fab_desc">Show the logs button in Settings and record the AI translation stream. Off hides the button and stops log recording; the partial translation cache keeps working either way.</string>
     <string name="st_tr_logs_open">Mở nhật ký</string>
     <string name="st_tr_logs_count_fmt">%1$d mục</string>
     <string name="st_tr_logs_empty">Chưa có yêu cầu dịch nào. Dịch một chương hoặc chạy kiểm tra mô hình và các yêu cầu sẽ xuất hiện tại đây.</string>

@@ -216,8 +216,9 @@ fun SettingsScreen(
             }
         }
     }
-    // Stitch layout: FAB shortcut straight to the translation logs.
-    FloatingActionButton(
+    // Stitch layout: FAB shortcut straight to the translation logs, only
+    // when the user enabled it (Logs & Scope toggle, off by default).
+    if (settings.translationLogsFabEnabled) FloatingActionButton(
         onClick = { onOpen(SettingsRoutes.TranslationLogs) },
         shape = RoundedCornerShape(MiruRadius.Xl),
         containerColor = LocalMiruExtraColors.current.accent,

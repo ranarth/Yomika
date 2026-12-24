@@ -1881,6 +1881,8 @@
     <string name="st_tr_logs">Registros de traducción</string>
     <string name="st_tr_logs_desc">Modelo y clave API detrás de cada solicitud</string>
     <string name="st_tr_logs_header_desc">Solicitudes de traducción recientes</string>
+    <string name="st_tr_logs_fab">Enable Translation Logs FAB</string>
+    <string name="st_tr_logs_fab_desc">Show the logs button in Settings and record the AI translation stream. Off hides the button and stops log recording; the partial translation cache keeps working either way.</string>
     <string name="st_tr_logs_open">Abrir registros</string>
     <string name="st_tr_logs_count_fmt">%1$d entradas</string>
     <string name="st_tr_logs_empty">Aún no hay solicitudes de traducción. Traduce un capítulo o ejecuta la prueba del modelo y las solicitudes aparecerán aquí.</string>

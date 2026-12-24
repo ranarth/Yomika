@@ -237,6 +237,10 @@ object AppSettings {
     // 20 minutes .. 3 days, default 24 hours. Complete translations
     // in Room never expire.
     var partialCacheTtlMinutes by mutableIntStateOf(1_440)
+    // TRANSLATION_LOGS_FAB_ENABLED. Off by default: the logs FAB is hidden
+    // and translation log recording is disabled. The resumable partial
+    // cache is independent and always stays active.
+    var translationLogsFabEnabled by mutableStateOf(false)
     var chunkConcurrency by mutableIntStateOf(8)
     var useJsonSchema by mutableStateOf(false)
     // TRANSLATION_PARALLEL_ENABLED / _ORDER (TRANSLATION_FIRST | ORIGINAL_FIRST)
@@ -506,6 +510,7 @@ object AppSettings {
         maxAttempts = maxAttempts,
         maxCharsPerRequest = maxCharsPerRequest,
         partialCacheTtlMinutes = partialCacheTtlMinutes.coerceIn(20, 4_320),
+        translationLogsFabEnabled = translationLogsFabEnabled,
         chunkConcurrency = chunkConcurrency,
         useJsonSchema = useJsonSchema,
         parallelEnabled = parallelEnabled,
@@ -608,6 +613,7 @@ object AppSettings {
         maxAttempts = settings.maxAttempts
         maxCharsPerRequest = settings.maxCharsPerRequest
         partialCacheTtlMinutes = settings.partialCacheTtlMinutes.coerceIn(20, 4_320)
+        translationLogsFabEnabled = settings.translationLogsFabEnabled
         chunkConcurrency = settings.chunkConcurrency
         useJsonSchema = settings.useJsonSchema
         parallelEnabled = settings.parallelEnabled

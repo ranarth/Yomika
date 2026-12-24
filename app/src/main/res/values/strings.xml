@@ -1088,6 +1088,8 @@
     <string name="st_tr_logs">Translation logs</string>
     <string name="st_tr_logs_desc">Model and API key behind every request</string>
     <string name="st_tr_logs_header_desc">Recent translation requests</string>
+    <string name="st_tr_logs_fab">Enable Translation Logs FAB</string>
+    <string name="st_tr_logs_fab_desc">Show the logs button in Settings and record the AI translation stream. Off hides the button and stops log recording; the partial translation cache keeps working either way.</string>
     <string name="st_tr_logs_open">Open logs</string>
     <string name="st_tr_logs_count_fmt">%1$d entries</string>
     <string name="st_tr_logs_empty">No translation requests yet. Translate a chapter or run the model test and the requests will appear here.</string>

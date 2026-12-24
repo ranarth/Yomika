@@ -1,6 +1,7 @@
 package ranarth.yomika.app.features.translation.data
 
 import android.content.Context
+import ranarth.yomika.app.features.settings.data.AppSettings
 import ranarth.yomika.core.log.MiruLog
 import ranarth.yomika.translator.ProviderId
 import ranarth.yomika.translator.TranslationEventListener
@@ -108,6 +109,10 @@ object TranslationLogStore {
     }
 
     fun onEvent(event: TranslationLogEvent) {
+        // Recording follows the Logs FAB toggle (off by default): no entry,
+        // no persistence, no MiruLog line. The resumable partial cache is
+        // separate and unaffected.
+        if (!AppSettings.translationLogsFabEnabled) return
         var settled: TranslationLogEntry? = null
         synchronized(lock) {
             if (event.requestId in clearedRunningIds) {

@@ -88,6 +88,7 @@ data class PersistedSettings(
     val maxAttempts: Int = 6,
     val maxCharsPerRequest: Int = 0,
     val partialCacheTtlMinutes: Int = 1_440,
+    val translationLogsFabEnabled: Boolean = false,
     val chunkConcurrency: Int = 8,
     val useJsonSchema: Boolean = false,
     val parallelEnabled: Boolean = false,
@@ -340,6 +341,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 ?: defaults.maxCharsPerRequest,
             partialCacheTtlMinutes = (values.getInt(KEY_PARTIAL_CACHE_TTL_MINUTES)
                 ?: defaults.partialCacheTtlMinutes).coerceIn(20, 4_320),
+            translationLogsFabEnabled = values.getBoolean(KEY_TRANSLATION_LOGS_FAB)
+                ?: defaults.translationLogsFabEnabled,
             chunkConcurrency = values.getInt(KEY_CHUNK_CONCURRENCY)
                 ?: defaults.chunkConcurrency,
             useJsonSchema = values.getBoolean(KEY_USE_JSON_SCHEMA) ?: defaults.useJsonSchema,
@@ -479,6 +482,7 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_MAX_ATTEMPTS to settings.maxAttempts,
                 KEY_MAX_CHARS_PER_REQUEST to settings.maxCharsPerRequest,
                 KEY_PARTIAL_CACHE_TTL_MINUTES to settings.partialCacheTtlMinutes.coerceIn(20, 4_320),
+                KEY_TRANSLATION_LOGS_FAB to settings.translationLogsFabEnabled,
                 KEY_CHUNK_CONCURRENCY to settings.chunkConcurrency,
                 KEY_USE_JSON_SCHEMA to settings.useJsonSchema,
                 KEY_PARALLEL_ENABLED to settings.parallelEnabled,
@@ -582,6 +586,7 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_MAX_ATTEMPTS = "TRANSLATION_MAX_ATTEMPTS"
         private const val KEY_MAX_CHARS_PER_REQUEST = "TRANSLATION_MAX_CHARS_PER_REQUEST"
         private const val KEY_PARTIAL_CACHE_TTL_MINUTES = "TRANSLATION_PARTIAL_CACHE_TTL_MINUTES"
+        private const val KEY_TRANSLATION_LOGS_FAB = "TRANSLATION_LOGS_FAB_ENABLED"
         private const val KEY_CHUNK_CONCURRENCY = "TRANSLATION_CHUNK_CONCURRENCY"
         private const val KEY_USE_JSON_SCHEMA = "TRANSLATION_USE_JSON_SCHEMA"
         private const val KEY_PARALLEL_ENABLED = "TRANSLATION_PARALLEL_ENABLED"

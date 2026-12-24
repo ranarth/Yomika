@@ -1061,6 +1061,8 @@
     <string name="st_tr_logs">Log terjemahan</string>
     <string name="st_tr_logs_desc">Model dan API key di balik setiap request</string>
     <string name="st_tr_logs_header_desc">Request terjemahan terakhir</string>
+    <string name="st_tr_logs_fab">Aktifkan FAB Logs Translation</string>
+    <string name="st_tr_logs_fab_desc">Tampilkan tombol logs di Pengaturan dan catat stream terjemahan AI. Nonaktif menyembunyikan tombol dan menghentikan pencatatan log; cache terjemahan sebagian tetap berjalan.</string>
     <string name="st_tr_logs_open">Buka log</string>
     <string name="st_tr_logs_count_fmt">%1$d entri</string>
     <string name="st_tr_logs_empty">Belum ada request terjemahan. Terjemahkan bab atau jalankan tes model, request-nya akan muncul di sini.</string>

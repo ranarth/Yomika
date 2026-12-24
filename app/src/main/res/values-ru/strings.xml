@@ -1101,6 +1101,8 @@
     <string name="st_tr_logs">Журнал перевода</string>
     <string name="st_tr_logs_desc">Модель и API-ключ каждого запроса</string>
     <string name="st_tr_logs_header_desc">Недавние запросы перевода</string>
+    <string name="st_tr_logs_fab">Enable Translation Logs FAB</string>
+    <string name="st_tr_logs_fab_desc">Show the logs button in Settings and record the AI translation stream. Off hides the button and stops log recording; the partial translation cache keeps working either way.</string>
     <string name="st_tr_logs_open">Открыть журнал</string>
     <string name="st_tr_logs_count_fmt">Записей: %1$d</string>
     <string name="st_tr_logs_empty">Запросов перевода пока нет. Переведите главу или запустите проверку модели — запросы появятся здесь.</string>
