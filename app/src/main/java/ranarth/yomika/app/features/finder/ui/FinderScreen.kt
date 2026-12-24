@@ -280,6 +280,7 @@ fun FinderScreen(
                         .fillMaxWidth()
                         .padding(start = MiruSpace.Xs),
                 ) {
+                    val trailingMaxWidth = maxWidth / 2
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -297,7 +298,7 @@ fun FinderScreen(
                             )
                         }
                         Box(
-                            modifier = Modifier.widthIn(max = maxWidth / 2),
+                            modifier = Modifier.widthIn(max = trailingMaxWidth),
                             contentAlignment = Alignment.CenterEnd,
                         ) {
                             val label = stringResource(R.string.finder_manage_extensions)
@@ -558,10 +559,10 @@ fun FinderScreen(
 @Composable
 private fun Modifier.browseCardSegment(top: Boolean = false, bottom: Boolean = false): Modifier {
     val shape = RoundedCornerShape(
-        topStart = if (top) MiruRadius.Xl else CornerSize(0),
-        topEnd = if (top) MiruRadius.Xl else CornerSize(0),
-        bottomStart = if (bottom) MiruRadius.Xl else CornerSize(0),
-        bottomEnd = if (bottom) MiruRadius.Xl else CornerSize(0),
+        topStart = if (top) CornerSize(MiruRadius.Xl) else CornerSize(0),
+        topEnd = if (top) CornerSize(MiruRadius.Xl) else CornerSize(0),
+        bottomStart = if (bottom) CornerSize(MiruRadius.Xl) else CornerSize(0),
+        bottomEnd = if (bottom) CornerSize(MiruRadius.Xl) else CornerSize(0),
     )
     val surface = miruCardSurface()
     val border = miruCardBorder()
