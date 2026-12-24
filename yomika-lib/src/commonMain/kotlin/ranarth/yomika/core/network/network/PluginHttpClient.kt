@@ -4,6 +4,7 @@ import ranarth.yomika.core.api.PluginError
 import ranarth.yomika.core.api.PluginMetadata
 import ranarth.yomika.core.host.CfChallenge
 import ranarth.yomika.core.host.CfChallengeSolver
+import ranarth.yomika.core.host.Cookie
 import ranarth.yomika.core.host.CookieStore
 import ranarth.yomika.core.host.Logger
 import ranarth.yomika.core.host.SystemInfo
@@ -619,13 +620,17 @@ class PluginHttpClient(
                 "POST" -> HttpMethod.Post
                 else -> HttpMethod.Get
             }
-            // Order: bridged cookies first, then defaults + caller extras via
-            // headers.set — a caller-provided Cookie header wins over the bridge.
-            if (cookies.isNotEmpty()) {
-                this.headers.set(
-                    HttpHeaders.Cookie,
-                    cookies.joinToString("; ") { "${it.name}=${it.value}" },
-                )
+            // Caller Cookie MERGES with the bridge per name (caller wins a
+            // same-name cookie, every other bridged cookie still goes out).
+            // Replacing the whole header dropped cf_clearance whenever a
+            // plugin set its own cookie (MangaHub mhub_access), re-triggering
+            // the CF challenge / WAF block on every such request; keiyoushi's
+            // addCookie interceptor merges the same way.
+            val callerCookie = headers.entries
+                .firstOrNull { it.key.equals(HttpHeaders.Cookie, ignoreCase = true) }?.value
+            val mergedCookie = mergeCookieHeader(cookies, callerCookie)
+            if (mergedCookie != null) {
+                this.headers.set(HttpHeaders.Cookie, mergedCookie)
             }
             // Per-host UA override (registered at install, cleared on dispose)
             // WINS over the plugin's static metadata.userAgentPreset; a CF
@@ -638,7 +643,9 @@ class PluginHttpClient(
             // sent no explicit Referer.
             requestBuilder.applyTo(
                 this,
-                headers,
+                // Cookie already merged above; applyTo would overwrite it
+                // with the caller's raw header and drop the bridge again.
+                headers.filterKeys { !it.equals(HttpHeaders.Cookie, ignoreCase = true) },
                 userAgentOverride ?: hostOptions?.userAgent(host),
                 hostOptions?.referer(host),
             )
@@ -945,4 +952,24 @@ internal fun isXhrRequest(method: String, url: String, headers: Map<String, Stri
         name.equals("X-Requested-With", ignoreCase = true) ||
             (name.equals("Accept", ignoreCase = true) && value.contains("json", ignoreCase = true))
     }
+}
+
+// Merge a caller Cookie header with the bridged store cookies: the caller
+// wins per cookie NAME (all store entries of that name drop, including
+// path-scoped duplicates), every other bridged cookie — cf_clearance above
+// all — still goes out. Null when neither side has a cookie.
+internal fun mergeCookieHeader(store: List<Cookie>, callerHeader: String?): String? {
+    val caller = callerHeader.orEmpty().split(';').mapNotNull { part ->
+        val pair = part.trim().split('=', limit = 2)
+        if (pair.size != 2 || pair[0].isBlank()) null else pair[0].trim() to pair[1].trim()
+    }
+    if (caller.isEmpty()) {
+        return store.takeIf { it.isNotEmpty() }
+            ?.joinToString("; ") { "${it.name}=${it.value}" }
+    }
+    val callerNames = caller.map { it.first }.toSet()
+    val merged = store.filter { it.name !in callerNames }
+        .map { "${it.name}=${it.value}" } +
+        caller.map { (name, value) -> "$name=$value" }
+    return merged.joinToString("; ")
 }

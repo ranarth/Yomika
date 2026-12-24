@@ -96,6 +96,33 @@ class RedirectCookieHeaderTest {
         assertEquals("hop=two", engine.requestHistory[1].headers[HttpHeaders.Cookie])
     }
 
+    @Test
+    fun callerCookieMergesWithStoreAndKeepsClearance() = runTest {
+        val engine = MockEngine { respond("ok") }
+        val store = FixedCookieStore(
+            listOf(Cookie("cf_clearance", "clear"), Cookie("mhub_access", "stale")),
+        )
+
+        client(engine, store).post(
+            "demo",
+            "https://mangahub.io/graphql",
+            body = "{}",
+            headers = mapOf(HttpHeaders.Cookie to "mhub_access=fresh"),
+        )
+
+        assertEquals(
+            "cf_clearance=clear; mhub_access=fresh",
+            engine.requestHistory[0].headers[HttpHeaders.Cookie],
+            "caller cookie merges per name; cf_clearance must survive",
+        )
+    }
+
+    private class FixedCookieStore(private val cookies: List<Cookie>) : CookieStore {
+        override suspend fun get(url: String): List<Cookie> = cookies
+        override suspend fun setFromResponse(url: String, setCookieHeaders: List<String>) = Unit
+        override suspend fun clear(host: String) = Unit
+    }
+
     // One cookie per host, exactly like a domain-scoped CookieManager.
     private class PerHostCookieStore(
         private val values: Map<String, String>,

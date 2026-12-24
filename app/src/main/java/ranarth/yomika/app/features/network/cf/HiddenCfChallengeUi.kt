@@ -3,6 +3,7 @@ package ranarth.yomika.app.features.network.cf
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
@@ -50,7 +51,7 @@ class HiddenCfChallengeUi(
     }
 
     private class HiddenCfSession(
-        context: Context,
+        private val context: Context,
         private val challenge: CfChallenge,
         private val navigateUrl: String,
     ) : CfChallengeSession {
@@ -129,6 +130,17 @@ class HiddenCfChallengeUi(
                     events.trySend(CfPageEvent.Loaded)
                 }
             }
+            // Never attached/measured = 0x0 viewport: window.innerHeight is
+            // 0 and viewport-gated challenge widgets (Turnstile/managed)
+            // may never run. Same sizing as the hidden capture WebView.
+            val metrics = context.resources.displayMetrics
+            val width = metrics.widthPixels.takeIf { it > 0 } ?: 1080
+            val height = metrics.heightPixels.takeIf { it > 0 } ?: 1920
+            web.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+            )
+            web.layout(0, 0, width, height)
             web.loadUrl(navigateUrl, mapOf("Cache-Control" to "no-store"))
             handler.postDelayed(poll, COOKIE_POLL_MS)
             MiruCoreLogger.d(
