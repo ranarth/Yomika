@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -261,5 +262,27 @@ class LocalBookImportHelpersTest {
             listOf(LocalImportResult.Success(1, "local://a", "A", duplicate = false)),
         )
         assertNull(summary.firstFailureReason)
+    }
+
+    @Test
+    fun `chapter-like metadata title falls back to cleaned file name`() {
+        val fallback = cleanLocalFileTitle("Recruitment_for.the-Royal Guard.epub")
+        assertEquals("Recruitment for the-Royal Guard", fallback)
+        assertEquals(fallback, localBookTitle("Chapter 1", fallback))
+        assertEquals(fallback, localBookTitle("Bab 12", fallback))
+        assertEquals(fallback, localBookTitle("Unknown Title", fallback))
+        assertEquals(fallback, localBookTitle("", fallback))
+        assertEquals(fallback, localBookTitle(null, fallback))
+        assertEquals("Real Title", localBookTitle(" Real Title ", fallback))
+        assertEquals("Chapter 1: The Guard", localBookTitle("Chapter 1: The Guard", fallback))
+    }
+
+    @Test
+    fun `image-heavy epub is manga, illustrated novel is not`() {
+        assertTrue(epubLooksLikeManga(imageCount = 30, textChars = 200, fixedLayout = false))
+        assertTrue(epubLooksLikeManga(imageCount = 30, textChars = 50_000, fixedLayout = true))
+        assertFalse(epubLooksLikeManga(imageCount = 10, textChars = 200_000, fixedLayout = false))
+        assertFalse(epubLooksLikeManga(imageCount = 1, textChars = 0, fixedLayout = true))
+        assertFalse(epubLooksLikeManga(imageCount = 0, textChars = 0, fixedLayout = false))
     }
 }

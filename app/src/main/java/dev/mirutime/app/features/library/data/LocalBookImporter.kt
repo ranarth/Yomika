@@ -99,6 +99,40 @@ internal enum class LocalImportFormat(
     }
 }
 
+
+// Metadata titles like "Chapter 1" name a chapter, not the book: manga EPUBs
+// exported per chapter often carry only that. Such titles (and blanks) fall
+// back to the cleaned file name the user picked.
+private val GenericLocalTitle = Regex(
+    """^(chapter|chap|bab|episode|ep|part|volume|vol|book|page|halaman|unknown title|untitled|title|cover|title ?page|toc|contents?|index)[\s\-_:#.]*\d*[\s\-_:#.]*$""",
+    RegexOption.IGNORE_CASE,
+)
+
+internal fun isGenericLocalTitle(title: String?): Boolean {
+    val clean = title?.trim().orEmpty()
+    return clean.isEmpty() || clean.all { it.isDigit() } || GenericLocalTitle.matches(clean)
+}
+
+/** "Recruitment_for.the-Royal Guard.epub" -> "Recruitment for the-Royal Guard". */
+internal fun cleanLocalFileTitle(displayName: String): String =
+    displayName.substringBeforeLast('.')
+        .replace('_', ' ')
+        .replace('.', ' ')
+        .replace(Regex("""\s+"""), " ")
+        .trim(' ', '-', '_')
+        .ifBlank { "Untitled" }
+
+internal fun localBookTitle(metadataTitle: String?, fallbackTitle: String): String =
+    metadataTitle?.trim()?.takeUnless(::isGenericLocalTitle) ?: fallbackTitle
+
+/**
+ * Image-heavy EPUB = manga/comic: fixed-layout (pre-paginated) books, or many
+ * images with only caption-length text between them. Illustrated novels carry
+ * far more text per image and stay novels.
+ */
+internal fun epubLooksLikeManga(imageCount: Int, textChars: Int, fixedLayout: Boolean): Boolean =
+    imageCount >= 3 && (fixedLayout || textChars <= imageCount * 120)
+
 internal fun localCopyPath(format: LocalImportFormat, sha256: String): String =
     "local_books/${format.installId}/$sha256.${format.extension}"
 
@@ -530,7 +564,7 @@ class LocalBookImporter(
 
             val timestamp = now()
             val bookUrl = "local://${newId()}"
-            val fallbackTitle = displayName.substringBeforeLast('.').ifBlank { "Untitled" }
+            val fallbackTitle = cleanLocalFileTitle(displayName)
             val persisted = persistBook(
                 format = format,
                 file = file,
@@ -598,30 +632,22 @@ class LocalBookImporter(
         addToLibrary: Boolean,
         origin: ImportOrigin?,
     ): PersistedBook = when (format) {
-        LocalImportFormat.EPUB -> EpubFileReader(file, checkDrm = true).use { reader ->
-            val title = reader.title.trim().ifBlank { fallbackTitle }
-            val bookId = saveBook(
-                format = format,
-                bookUrl = bookUrl,
-                title = title,
-                author = reader.author?.trim().orEmpty(),
-                description = reader.description.orEmpty(),
-                genres = emptyList(),
-                timestamp = timestamp,
-                inLibrary = addToLibrary,
-                origin = origin,
-            )
-            saveFileRow(bookId, uri, displayName, format, mime, size, sha256, target, timestamp, origin)
-            val count = persistTextChapters(
-                bookId = bookId,
-                bookUrl = bookUrl,
-                bookDir = bookDir,
-                timestamp = timestamp,
-            ) { consumer -> reader.forEachChapter(consumer) }
-            library.updateTotalChapters(bookId, count)
-            storeCover(bookId, reader.coverBytes)
-            PersistedBook(bookId, title)
-        }
+        LocalImportFormat.EPUB -> persistEpubBook(
+            format = format,
+            file = file,
+            bookUrl = bookUrl,
+            fallbackTitle = fallbackTitle,
+            uri = uri,
+            displayName = displayName,
+            mime = mime,
+            size = size,
+            sha256 = sha256,
+            target = target,
+            bookDir = bookDir,
+            timestamp = timestamp,
+            addToLibrary = addToLibrary,
+            origin = origin,
+        )
 
         LocalImportFormat.FB2 -> Fb2FileReader(file).let { reader ->
             val title = reader.book.title.trim().ifBlank { fallbackTitle }
@@ -675,7 +701,7 @@ class LocalBookImporter(
         }
 
         LocalImportFormat.CBZ -> CbzFileReader(file).use { reader ->
-            val title = reader.title.trim().ifBlank { fallbackTitle }
+            val title = localBookTitle(reader.title, fallbackTitle)
             val bookId = saveBook(
                 format = format,
                 bookUrl = bookUrl,
@@ -718,6 +744,94 @@ class LocalBookImporter(
             addToLibrary = addToLibrary,
             origin = origin,
         )
+    }
+
+
+    /**
+     * EPUB import: a first pass only counts images/text so an image-heavy
+     * (manga) EPUB lands on the manga shelf as ONE page chapter, like a CBZ,
+     * instead of a novel whose chapter list wraps the pages. Text EPUBs keep
+     * the streamed per-chapter novel import.
+     */
+    private suspend fun persistEpubBook(
+        format: LocalImportFormat,
+        file: File,
+        bookUrl: String,
+        fallbackTitle: String,
+        uri: Uri,
+        displayName: String,
+        mime: String?,
+        size: Long,
+        sha256: String,
+        target: String,
+        bookDir: String,
+        timestamp: Long,
+        addToLibrary: Boolean,
+        origin: ImportOrigin?,
+    ): PersistedBook = EpubFileReader(file, checkDrm = true).use { reader ->
+        var imageCount = 0
+        var textChars = 0
+        reader.forEachChapter { chapter ->
+            imageCount += chapter.images.count { it.bytes.isNotEmpty() }
+            textChars += chapter.body.count { !it.isWhitespace() }
+        }
+        val manga = epubLooksLikeManga(imageCount, textChars, reader.isFixedLayout)
+        val title = localBookTitle(reader.title, fallbackTitle)
+        val bookId = saveBook(
+            format = format,
+            bookUrl = bookUrl,
+            title = title,
+            author = reader.author?.trim().orEmpty(),
+            description = reader.description.orEmpty(),
+            genres = emptyList(),
+            timestamp = timestamp,
+            inLibrary = addToLibrary,
+            origin = origin,
+            installIdOverride = if (manga) LocalMangaInstallId else null,
+            mangaOverride = manga,
+        )
+        saveFileRow(bookId, uri, displayName, format, mime, size, sha256, target, timestamp, origin)
+        if (manga) {
+            val pages = mutableListOf<Pair<String, ByteArray>>()
+            reader.forEachChapter { chapter ->
+                chapter.images.filter { it.bytes.isNotEmpty() }.forEach { image ->
+                    val ext = imageExtension(image.mediaType, image.bytes)
+                    pages += "${pages.size + 1}.$ext" to image.bytes
+                }
+            }
+            val byName = pages.toMap()
+            val staged = stageCbzPages(
+                bookDir = bookDir,
+                imageNames = pages.map { it.first },
+                readPage = byName::get,
+                fileSystem = fileSystem,
+            )
+            val seed = cbzChapterSeed(bookUrl = bookUrl, title = title)
+            val saved = library.replaceChapters(bookId, listOf(seed), timestamp)
+            val chapterId = saved.firstOrNull { it.idx == seed.index }?.chapterId
+                ?: throw IllegalStateException("Missing manga EPUB chapter")
+            library.saveChapterPage(
+                ChapterPageEntity(
+                    chapterId = chapterId,
+                    format = "images",
+                    pagePathsJson = JSONArray(staged.paths).toString(),
+                    totalBytes = staged.totalBytes,
+                    parserVersion = FolderParserVersion,
+                ),
+            )
+            library.updateTotalChapters(bookId, 1)
+            storeCover(bookId, reader.coverBytes ?: staged.coverBytes)
+        } else {
+            val count = persistTextChapters(
+                bookId = bookId,
+                bookUrl = bookUrl,
+                bookDir = bookDir,
+                timestamp = timestamp,
+            ) { consumer -> reader.forEachChapter(consumer) }
+            library.updateTotalChapters(bookId, count)
+            storeCover(bookId, reader.coverBytes)
+        }
+        PersistedBook(bookId, title)
     }
 
     /**
@@ -839,14 +953,16 @@ class LocalBookImporter(
         timestamp: Long,
         inLibrary: Boolean,
         origin: ImportOrigin?,
+        installIdOverride: String? = null,
+        mangaOverride: Boolean? = null,
     ): Long = library.saveBook(
         BookEntity(
-            installId = format.installId,
+            installId = installIdOverride ?: format.installId,
             url = bookUrl,
             title = title,
             author = author.ifBlank { "Unknown" },
             coverUrl = null,
-            contentType = if (format.isManga) "Manga" else "Novel",
+            contentType = if (mangaOverride ?: format.isManga) "Manga" else "Novel",
             rating = 0.0,
             shelfId = "reading",
             totalChapters = 0,

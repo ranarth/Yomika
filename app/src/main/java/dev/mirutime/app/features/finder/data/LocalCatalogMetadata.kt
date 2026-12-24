@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import dev.mirutime.app.features.library.data.isGenericLocalTitle
 
 // Metadata read straight from a SAF document and persisted in the app cache,
 // keyed by document URI + mtime + size. No library row is created: opening an
@@ -68,7 +69,7 @@ internal fun readEpubMetadata(file: File): ParsedCatalogMetadata =
     EpubFileReader(file).use { reader ->
         ParsedCatalogMetadata(
             metadata = LocalCatalogMetadata(
-                title = reader.title.takeIf { it.isNotBlank() && it != "Unknown Title" },
+                title = reader.title.takeUnless { isGenericLocalTitle(it) },
                 author = reader.author?.trim()?.takeIf { it.isNotBlank() },
                 description = reader.description?.trim()?.takeIf { it.isNotBlank() },
                 chapterCount = reader.spineCount.takeIf { it > 0 },
@@ -81,7 +82,7 @@ internal fun readFb2Metadata(file: File): ParsedCatalogMetadata {
     val book = Fb2FileReader(file).book
     return ParsedCatalogMetadata(
         metadata = LocalCatalogMetadata(
-            title = book.title.takeIf { it.isNotBlank() && it != "Unknown Title" },
+            title = book.title.takeUnless { isGenericLocalTitle(it) },
             author = book.author?.trim()?.takeIf { it.isNotBlank() },
             description = book.description?.trim()?.takeIf { it.isNotBlank() },
             chapterCount = book.chapters.size.takeIf { it > 0 },
@@ -94,7 +95,7 @@ internal fun readCbzMetadata(file: File): ParsedCatalogMetadata =
     CbzFileReader(file).use { reader ->
         ParsedCatalogMetadata(
             metadata = LocalCatalogMetadata(
-                title = reader.title.takeIf { it.isNotBlank() && it != "Unknown Title" },
+                title = reader.title.takeUnless { isGenericLocalTitle(it) },
                 description = reader.description?.trim()?.takeIf { it.isNotBlank() },
                 chapterCount = reader.imageNames.size.takeIf { it > 0 },
             ),

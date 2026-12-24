@@ -28,6 +28,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import dev.mirutime.app.features.library.data.isGenericLocalTitle
 
 // Direct-SAF failures are typed so BookScreen can show a real message/retry
 // instead of spinning on a null book forever.
@@ -538,7 +539,7 @@ class LocalSafBookSource(
                             extension,
                         )
                         CbzFileReader(archive).use { reader ->
-                            parsedTitle = reader.title.takeIf { it != "Unknown Title" }
+                            parsedTitle = reader.title.takeUnless { isGenericLocalTitle(it) }
                             parsedDescription = reader.description
                             parsedCover = reader.coverBytes
                         }
@@ -585,7 +586,7 @@ class LocalSafBookSource(
                 val titles = runCatching {
                     if (format == "EPUB") {
                         EpubFileReader(archive).use { reader ->
-                            parsedTitle = reader.title.takeIf { it != "Unknown Title" }
+                            parsedTitle = reader.title.takeUnless { isGenericLocalTitle(it) }
                             parsedAuthor = reader.author
                             parsedDescription = reader.description
                             parsedCover = reader.coverBytes
@@ -593,7 +594,7 @@ class LocalSafBookSource(
                         }
                     } else {
                         val book = Fb2FileReader(archive).book
-                        parsedTitle = book.title.takeIf { it != "Unknown Title" }
+                        parsedTitle = book.title.takeUnless { isGenericLocalTitle(it) }
                         parsedAuthor = book.author
                         parsedDescription = book.description
                         parsedCover = book.coverBytes
