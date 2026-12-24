@@ -38,7 +38,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "dev.mirutime.app"
+        applicationId = "ranarth.yomika.app"
         minSdk = 26
         targetSdk = 37
         versionCode = appVersionCode
