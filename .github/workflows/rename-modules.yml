@@ -1,0 +1,21 @@
+name: Rename modules
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: testing-new-features
+      - name: Rename modules
+        run: |
+          git config user.name Ranarth
+          git config user.email ruliansyah321@gmail.com
+          git mv mirutime-core yomika-core
+          git mv mirutime-data yomika-data
+          git grep -lz 'mirutime-core\|mirutime-data' -- . ':!backgrounds' | xargs -0 sed -i 's/mirutime-core/yomika-core/g; s/mirutime-data/yomika-data/g'
+          git add -A
+          git commit -m "refactor: rename mirutime-core/data modules to yomika-core/data"
+          git push
