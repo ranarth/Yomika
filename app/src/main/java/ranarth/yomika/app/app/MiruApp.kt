@@ -50,7 +50,6 @@ import ranarth.yomika.app.features.finder.data.LocalSafCache
 import ranarth.yomika.app.features.finder.data.LocalSafRegistry
 import ranarth.yomika.app.features.finder.data.LocalSourceFolders
 import ranarth.yomika.app.features.finder.data.opdsPageToCatalogBooks
-import ranarth.yomika.app.features.kotatsu.data.KotatsuBridge
 import ranarth.yomika.app.features.library.data.BookCoverStore
 import ranarth.yomika.app.features.library.data.LibraryBookRefreshPort
 import ranarth.yomika.app.features.library.data.LibraryUpdateScheduler
@@ -195,10 +194,6 @@ class MiruApp : Application(), SingletonImageLoader.Factory {
     // One real book provider shared by the book screen and the reader.
     private val bookWriteLocks = BookWriteLocks()
 
-    // Kotatsu manga sources, shared by Finder and the book provider so the
-    // catalogue Manga cache survives into details/pages.
-    val kotatsuBridge: KotatsuBridge by lazy { KotatsuBridge(this) }
-
     val pluginBookProvider: PluginBookDataProvider by lazy {
         PluginBookDataProvider(
             pluginGraph,
@@ -211,7 +206,6 @@ class MiruApp : Application(), SingletonImageLoader.Factory {
             bookLocks = bookWriteLocks,
             // Catalogue add for an entry that is not a library row yet.
             opds = opdsController,
-            kotatsu = kotatsuBridge,
         )
     }
     // One Finder provider shared by the Finder tab and migration search; it
@@ -229,7 +223,6 @@ class MiruApp : Application(), SingletonImageLoader.Factory {
             settingsStore = settingsStore,
             bookProvider = pluginBookProvider,
             opds = opdsController,
-            kotatsu = kotatsuBridge,
         )
     }
     // One catalogue visit outlives its composable: an in-flight page keeps

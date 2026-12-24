@@ -16,7 +16,6 @@ import ranarth.yomika.app.features.finder.data.localFileDocumentUri
 import ranarth.yomika.app.features.finder.data.resolveCoverUrl
 import ranarth.yomika.app.features.finder.data.toAppType
 import ranarth.yomika.app.features.finder.domain.OpdsSources
-import ranarth.yomika.app.features.kotatsu.data.KotatsuBridge
 import ranarth.yomika.app.features.opds.domain.OpdsAddPort
 import ranarth.yomika.app.features.opds.data.ArchiveOrgFormats
 import ranarth.yomika.app.features.opds.data.OpdsEntryOptions
@@ -129,9 +128,6 @@ class PluginBookDataProvider(
     // Catalogue add/resolve for an entry that is not a library row yet. Narrow
     // on purpose: the book layer never sees the finder or the OPDS controller.
     private val opds: OpdsAddPort? = null,
-    // Kotatsu manga sources; details/chapters/pages resolve through the
-    // bridge instead of a Lua plugin. Nullable for tests/previews.
-    private val kotatsu: KotatsuBridge? = null,
 ) : BookDataProvider {
     private val graph: PluginGraph
         get() = requireNotNull(graphOrNull) { "plugin graph is not configured" }
@@ -218,14 +214,9 @@ class PluginBookDataProvider(
         invalidateChapterStatus(bookUrl)
     }
 
-    private fun kotatsuSourceId(bookKey: String): String? =
-        bookKeyInstallId(bookKey)?.takeIf { KotatsuBridge.isKotatsuId(it) }
-            ?: PluginBookIndex.sourceForBook(bookKey)?.takeIf { KotatsuBridge.isKotatsuId(it) }
 
     override suspend fun book(bookUrl: String): BookDetails? =
         when {
-            kotatsu != null && kotatsuSourceId(bookUrl) != null ->
-                kotatsu.bookDetails(kotatsuSourceId(bookUrl)!!, realUrl(bookUrl))
             isOpdsBook(bookUrl) -> loadOpdsBook(bookUrl)
             isLocalFileBook(realUrl(bookUrl)) -> loadLocalSafBook(bookUrl)
             LocalBookProvider.isLocalBook(realUrl(bookUrl)) -> loadLocalBook(bookUrl)
@@ -1561,11 +1552,6 @@ class PluginBookDataProvider(
     // Typed variant for the book page: an Err must reach the screen instead of
     // collapsing into an empty list, which reads as "No chapters".
     override suspend fun chaptersOutcome(bookUrl: String): Outcome<List<BookChapter>> {
-        if (kotatsu != null) {
-            kotatsuSourceId(bookUrl)?.let { sourceId ->
-                return Outcome.Ok(kotatsu.chapters(sourceId, realUrl(bookUrl)))
-            }
-        }
         if (isLocalFileBook(realUrl(bookUrl))) return Outcome.Ok(localSafChapters(bookUrl))
         if (LocalBookProvider.isLocalBook(realUrl(bookUrl))) return Outcome.Ok(localChapters(bookUrl))
         chapterLists[bookUrl]?.let {
@@ -2080,11 +2066,6 @@ class PluginBookDataProvider(
     }
 
     override suspend fun chapterPages(bookUrl: String, chapterIndex: Int): List<String> {
-        if (kotatsu != null) {
-            kotatsuSourceId(bookUrl)?.let { sourceId ->
-                return kotatsu.chapterPages(sourceId, realUrl(bookUrl), chapterIndex)
-            }
-        }
         if (isLocalFileBook(realUrl(bookUrl)) || LocalBookProvider.isLocalBook(realUrl(bookUrl))) return emptyList()
         val sourceId = PluginBookIndex.sourceForBook(bookUrl) ?: return emptyList()
         val source = pluginSourceFor(sourceId) ?: return emptyList()

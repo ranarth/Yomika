@@ -35,7 +35,6 @@ import ranarth.yomika.app.features.finder.domain.parsePluginFilters
 import ranarth.yomika.app.features.finder.domain.pluginCatalogRequest
 import ranarth.yomika.app.features.finder.domain.restrictToSchema
 import ranarth.yomika.app.features.finder.domain.applyCatalogFilters
-import ranarth.yomika.app.features.kotatsu.data.KotatsuBridge
 import ranarth.yomika.app.features.library.data.BookCoverStore
 import ranarth.yomika.app.features.library.data.ImportSummary
 import ranarth.yomika.app.features.library.data.LocalBooksInstallId
@@ -142,8 +141,6 @@ class PluginFinderDataProvider(
     // Saved OPDS catalogs ride the ordinary catalogue pipeline. Nullable for
     // tests/previews that have no OPDS lane.
     private val opds: OpdsController? = null,
-    // Kotatsu manga sources (kotatsu-parsers). Nullable for tests/previews.
-    private val kotatsu: KotatsuBridge? = null,
 ) : FinderDataProvider {
     // One filters() call per source per app session: Lua evaluators are
     // expensive, and the schema cannot change until the plugin is reloaded.
@@ -192,8 +189,7 @@ class PluginFinderDataProvider(
                 ) ?: 0,
             )
         }
-        val kotatsuSources = kotatsu?.sources(AppSettings.pinnedSources).orEmpty()
-        return (local + plugins + opdsSources + kotatsuSources).distinctBy { it.id }
+        return (local + plugins + opdsSources).distinctBy { it.id }
     }
 
     override suspend fun togglePin(sourceId: String): Boolean {
@@ -214,11 +210,6 @@ class PluginFinderDataProvider(
                 localCatalogPage(localBooksFromDb(kind), filters, page)
             }
             return pageResult.withMembership()
-        }
-        if (kotatsu != null && kotatsu.isKotatsu(sourceId)) {
-            val result = kotatsu.page(sourceId, filters, page)
-            recordBooks(sourceId, result.books)
-            return CatalogPage(books = withMembership(result.books), hasMore = result.hasMore)
         }
         OpdsSources.catalogIdOf(sourceId)?.let {
             // The catalogue screen pages OPDS through OpdsCatalogSession; this
@@ -473,7 +464,7 @@ class PluginFinderDataProvider(
         if (LocalSources.isLocal(sourceId)) {
             null
         } else {
-            kotatsu?.sourceLanguage(sourceId) ?: graph.source(sourceId)?.metadata?.language
+            graph.source(sourceId)?.metadata?.language
         }
 
     override suspend fun filterSchema(sourceId: String): Outcome<List<PluginFilter>> {
@@ -481,7 +472,6 @@ class PluginFinderDataProvider(
         // OPDS feeds expose no plugin filter schema; an empty schema is honest,
         // an error would block the filter sheet for a working source.
         if (OpdsSources.catalogIdOf(sourceId) != null) return Outcome.Ok(emptyList())
-        if (KotatsuBridge.isKotatsuId(sourceId)) return Outcome.Ok(emptyList())
         return loadFilterSchema(sourceId, graph.source(sourceId), filterSchemas)
     }
 
@@ -502,11 +492,6 @@ class PluginFinderDataProvider(
             } else {
                 localSearch(localBooksFromDb(kind), query)
             }
-            return withMembership(books)
-        }
-        if (kotatsu != null && kotatsu.isKotatsu(sourceId)) {
-            val books = kotatsu.search(sourceId, query)
-            recordBooks(sourceId, books)
             return withMembership(books)
         }
         OpdsSources.catalogIdOf(sourceId)?.let {
@@ -646,7 +631,6 @@ class PluginFinderDataProvider(
     // wins, then the plugin's own metadata. Local/unknown ids have no site.
     override fun baseUrl(id: String): String {
         if (LocalSources.isLocal(id)) return ""
-        if (KotatsuBridge.isKotatsuId(id)) return kotatsu?.baseUrl(id).orEmpty()
         graph.baseUrlOverride(id)?.let { return it }
         val pluginBase = graph.installed.value
             .firstOrNull { it.id == id }
@@ -719,7 +703,6 @@ class PluginFinderDataProvider(
     override suspend fun settingsSchema(id: String): Outcome<List<PluginSetting>> {
         if (LocalSources.isLocal(id)) return Outcome.Ok(emptyList())
         if (OpdsSources.catalogIdOf(id) != null) return Outcome.Ok(emptyList())
-        if (KotatsuBridge.isKotatsuId(id)) return Outcome.Ok(emptyList())
         return try {
             loadPluginSettings(
                 sourceId = id,

@@ -143,8 +143,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // kotatsu-parsers needs Java 8+ APIs (incl. NIO) on minSdk 26.
-        isCoreLibraryDesugaringEnabled = true
     }
     kotlin {
         compilerOptions {
@@ -184,12 +182,6 @@ dependencies {
     implementation(libs.media3.ui)
     implementation(libs.media3.datasource.okhttp)
     implementation(libs.okhttp)
-    // Kotatsu manga sources (GPL-3.0, same license as Yomika). org.json is
-    // provided by Android itself; the parsers' copy must not be packaged.
-    coreLibraryDesugaring(libs.desugar.jdk.libs.nio)
-    implementation(libs.kotatsu.parsers) {
-        exclude(group = "org.json", module = "json")
-    }
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     // App unit tests exercise the real bundled SQLite driver; the Android
