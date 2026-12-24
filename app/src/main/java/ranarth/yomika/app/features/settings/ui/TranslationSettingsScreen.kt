@@ -100,6 +100,7 @@ fun TranslationSettingsScreen(
     val tab = GlobalTranslationTab.entries.firstOrNull { it.name == tabName } ?: GlobalTranslationTab.Provider
     var confirmClearPartial by remember { mutableStateOf(false) }
     var providerSheet by remember { mutableStateOf(false) }
+    var glossaryOpen by remember { mutableStateOf(false) }
     var partialCleared by remember { mutableStateOf(false) }
     val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
     val settingsScope = rememberCoroutineScope()
@@ -524,6 +525,19 @@ fun TranslationSettingsScreen(
                 }
             }
         }
+        if (tab == GlobalTranslationTab.Prompts) item(key = "glossary") {
+            SettingsSectionCard(
+                title = stringResource(R.string.st_glossary),
+                description = stringResource(R.string.st_glossary_desc),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                SettingsValueRow(
+                    title = stringResource(R.string.st_glossary),
+                    value = stringResource(R.string.st_glossary_count_fmt, s.glossary.size),
+                    onClick = { glossaryOpen = true },
+                )
+            }
+        }
         if (tab == GlobalTranslationTab.Prompts) item(key = "advanced") {
             val maxConcurrency = providerOption.maxChunkConcurrency
             val concurrency = s.chunkConcurrency.coerceIn(1, maxConcurrency)
@@ -757,6 +771,9 @@ fun TranslationSettingsScreen(
             onSaveText = { s.mangaPrompt = it },
         )
         null -> Unit
+    }
+    if (glossaryOpen) {
+        GlossarySheet(bookUrl = null, onClose = { glossaryOpen = false })
     }
 }
 

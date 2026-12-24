@@ -1,5 +1,6 @@
 package ranarth.yomika.app.features.manga
 
+import ranarth.yomika.translator.GlossaryEntry
 import ranarth.yomika.translator.LanguageCode
 import ranarth.yomika.translator.PromptSpec
 import ranarth.yomika.translator.ProviderId
@@ -12,6 +13,7 @@ data class MangaTranslationTarget(
     val source: LanguageCode?,
     val target: LanguageCode,
     val prompt: PromptSpec?,
+    val glossary: List<GlossaryEntry> = emptyList(),
 )
 
 /** Progress of a whole-chapter manga translation, shown on the book page and in the chapter list. */

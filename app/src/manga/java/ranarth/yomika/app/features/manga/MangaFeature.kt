@@ -948,10 +948,9 @@ private class MangaArtifactsImpl(
     /** Cache identity: pipeline version, source/target/provider, prompt hash, and book (no raw URL). */
     private fun pageKeyVersion(bookUrl: String): String {
         val target = targetFor(bookUrl)
-        val promptHash = target?.prompt?.let {
-            ranarth.yomika.app.features.translation.data.ChapterTranslationPlanner
-                .promptHash(it, target?.provider).take(12)
-        } ?: "noprompt"
+        val promptHash = ranarth.yomika.app.features.translation.data.ChapterTranslationPlanner
+            .promptHash(target?.prompt, target?.provider, target?.glossary.orEmpty())
+            .take(12)
         return "$PIPELINE_VERSION-${target?.source?.value ?: "none"}-" +
             "${target?.target?.value ?: "none"}-${target?.provider?.name ?: "none"}-" +
             "$promptHash-${MiruLog.idHash(bookUrl)}"
@@ -1107,6 +1106,7 @@ private class MangaArtifactsImpl(
             target = target.target,
             provider = target.provider,
             prompt = target.prompt,
+            glossary = target.glossary,
             revision = TranslationRevision(pipelineVersion = pageKeyVersion(bookUrl)),
         )
         return when (val result = translations.translateBatch(request)) {

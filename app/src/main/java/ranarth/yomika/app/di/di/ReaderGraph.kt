@@ -342,7 +342,13 @@ class ReaderGraph(
         logMangaTarget(
             "ok", provider = provider, source = source.value, target = target.value,
         )
-        return MangaTranslationTarget(provider = provider, source = source, target = target, prompt = prompt)
+        return MangaTranslationTarget(
+            provider = provider,
+            source = source,
+            target = target,
+            prompt = prompt,
+            glossary = AppSettings.effectiveGlossary(bookUrl).map { it.toEntry() },
+        )
     }
 
     /**
@@ -411,14 +417,12 @@ class ReaderGraph(
      */
     override fun mangaSettingsKey(bookUrl: String): String {
         val mode = activeTranslationMode(bookUrl)
-        val promptHash = mangaTranslationTarget(bookUrl)?.prompt
-            ?.let {
-                ChapterTranslationPlanner.promptHash(
-                    it,
-                    ranarth.yomika.translator.ProviderId.from(mode?.provider.orEmpty()),
-                ).take(12)
-            }
-            ?: "noprompt"
+        val mangaTarget = mangaTranslationTarget(bookUrl)
+        val promptHash = ChapterTranslationPlanner.promptHash(
+            mangaTarget?.prompt,
+            ranarth.yomika.translator.ProviderId.from(mode?.provider.orEmpty()),
+            mangaTarget?.glossary.orEmpty(),
+        ).take(12)
         return listOf(
             mode?.provider.orEmpty(),
             mode?.source.orEmpty(),

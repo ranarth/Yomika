@@ -655,7 +655,10 @@ class MiruApp : Application(), SingletonImageLoader.Factory {
                         override = novelPrompt?.prompt.orEmpty(),
                         append = novelPrompt?.append == true,
                     )
-                    val request = cachedTranslationRequest(bookUrl, chapterUrl, html, mode, prompt)
+                    val request = cachedTranslationRequest(
+                        bookUrl, chapterUrl, html, mode, prompt,
+                        AppSettings.effectiveGlossary(bookUrl).map { it.toEntry() },
+                    )
                     if (request == null) {
                         null
                     } else {

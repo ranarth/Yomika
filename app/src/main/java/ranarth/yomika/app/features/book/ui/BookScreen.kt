@@ -220,6 +220,7 @@ import ranarth.yomika.app.features.reader.document.chapterKey
 import ranarth.yomika.feature.reader.ReaderOpenResolver
 import ranarth.yomika.app.features.manga.MangaFeature
 import ranarth.yomika.app.features.settings.data.AppSettings
+import ranarth.yomika.app.features.settings.ui.GlossarySheet
 import ranarth.yomika.app.features.translation.data.BookMetadataJob
 import ranarth.yomika.app.features.translation.data.ChapterBulkTranslator
 import ranarth.yomika.app.features.translation.data.ChapterTranslation
@@ -443,6 +444,7 @@ internal fun BookScreen(
     var downloadPanelOpen by rememberSaveable { mutableStateOf(false) }
     var toolsExpanded by rememberSaveable { mutableStateOf(false) }
     var translatorSheetOpen by rememberSaveable { mutableStateOf(false) }
+    var glossarySheetOpen by rememberSaveable { mutableStateOf(false) }
     var migrationSheetOpen by rememberSaveable { mutableStateOf(false) }
     var epubSheetOpen by rememberSaveable { mutableStateOf(false) }
     var selectSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -1849,9 +1851,9 @@ internal fun BookScreen(
                     // build (export + migrate otherwise), video shows source + migrate.
                     toolCount = when {
                         isVideoBook -> 2
-                        mangaBook && MangaFeature.available(context) -> 3
+                        mangaBook && MangaFeature.available(context) -> 4
                         mangaBook -> 2
-                        else -> 4
+                        else -> 5
                     },
                     toolsExpanded = toolsExpanded,
                     onContinue = {
@@ -1912,7 +1914,9 @@ internal fun BookScreen(
                         cbzProgress = cbzProgressLabel,
                         migrateEnabled = migration != null && current.inLibrary &&
                             !current.bookUrl.startsWith("local"),
+                        glossaryCount = AppSettings.bookGlossary[current.bookUrl].orEmpty().size,
                         onTranslator = { translatorSheetOpen = true },
+                        onGlossary = { glossarySheetOpen = true },
                         onEpub = { if (!exportBusy) epubSheetOpen = true },
                         onCbz = { if (!exportBusy) cbzSheetOpen = true },
                         onVideoSource = { videoSourceSheetOpen = true },
@@ -2410,6 +2414,12 @@ internal fun BookScreen(
                     }
                 },
                 onClose = { shelfSheetOpen = false },
+            )
+        }
+        if (glossarySheetOpen) {
+            GlossarySheet(
+                bookUrl = current.bookUrl,
+                onClose = { glossarySheetOpen = false },
             )
         }
         if (translatorSheetOpen) {
@@ -3822,7 +3832,9 @@ private fun ToolsSection(
     cbzBusy: Boolean,
     cbzProgress: String?,
     migrateEnabled: Boolean,
+    glossaryCount: Int,
     onTranslator: () -> Unit,
+    onGlossary: () -> Unit,
     onEpub: () -> Unit,
     onCbz: () -> Unit,
     onVideoSource: () -> Unit,
@@ -3893,6 +3905,17 @@ private fun ToolsSection(
         manga -> cbzTile
         else -> epubTile
     }
+    val glossaryTile: @Composable (Modifier) -> Unit = { modifier ->
+        MiruToolTile(
+            glyph = "Aa",
+            title = stringResource(R.string.st_glossary),
+            subtitle = stringResource(R.string.st_glossary_book_desc),
+            badge = stringResource(R.string.st_glossary_count_fmt, glossaryCount),
+            badgeHighlighted = glossaryCount > 0,
+            onClick = onGlossary,
+            modifier = modifier,
+        )
+    }
     val regexTile: @Composable (Modifier) -> Unit = { modifier ->
         MiruToolTile(
             glyph = "=×",
@@ -3944,6 +3967,7 @@ private fun ToolsSection(
         if (largeText) {
             Column(verticalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
                 if (translatorTool) translatorTile(Modifier.fillMaxWidth())
+                if (translatorTool) glossaryTile(Modifier.fillMaxWidth())
                 exportTile(Modifier.fillMaxWidth())
                 if (textTools) regexTile(Modifier.fillMaxWidth())
                 migrateTile(Modifier.fillMaxWidth())
@@ -3961,6 +3985,7 @@ private fun ToolsSection(
                 ) {
                     if (translatorTool) translatorTile(Modifier.fillMaxWidth())
                     if (textTools) regexTile(Modifier.fillMaxWidth())
+                    if (!textTools) glossaryTile(Modifier.fillMaxWidth())
                 }
                 Column(
                     modifier = Modifier.weight(1f),
@@ -3968,6 +3993,7 @@ private fun ToolsSection(
                 ) {
                     exportTile(Modifier.fillMaxWidth())
                     migrateTile(Modifier.fillMaxWidth())
+                    if (textTools) glossaryTile(Modifier.fillMaxWidth())
                 }
             }
         }

@@ -2,6 +2,7 @@ package ranarth.yomika.translator
 
 import ranarth.yomika.core.api.MiruError
 import ranarth.yomika.core.api.Outcome
+import ranarth.yomika.translator.internal.GlossaryMasker
 import ranarth.yomika.translator.internal.KtorTranslationHttpClient
 import ranarth.yomika.translator.internal.ProviderRequest
 import ranarth.yomika.translator.internal.TranslationProvider
@@ -76,6 +77,7 @@ class TranslationManagerImpl(
         target = request.target,
         provider = request.provider,
         prompt = request.prompt,
+        glossary = request.glossary,
     )
 
     override suspend fun translateMetadata(
@@ -98,6 +100,7 @@ class TranslationManagerImpl(
                     target = request.target,
                     provider = providerId,
                     prompt = request.prompt,
+                    glossary = request.glossary,
                 )
             ) {
                 is Outcome.Ok -> return result
@@ -116,6 +119,7 @@ class TranslationManagerImpl(
         target: LanguageCode,
         provider: ProviderId,
         prompt: PromptSpec?,
+        glossary: List<GlossaryEntry> = emptyList(),
     ): Outcome<BatchTranslationResult> {
         if (units.isEmpty()) {
             return Outcome.Ok(
@@ -134,10 +138,12 @@ class TranslationManagerImpl(
             return Outcome.Err(TranslationError.InvalidRequest(null, "duplicate translation unit id"))
         }
 
-        val blank = units
+        val masker = GlossaryMasker(glossary)
+        val maskedUnits = masker.mask(units)
+        val blank = maskedUnits
             .filter { it.text.isBlank() }
             .associate { it.id to it.text }
-        val toTranslate = units.filter { it.text.isNotBlank() }
+        val toTranslate = maskedUnits.filter { it.text.isNotBlank() }
 
         var resolvedSource = source
         var detected: LanguageCode? = null
@@ -186,7 +192,11 @@ class TranslationManagerImpl(
                     units = toTranslate,
                     source = resolvedSource,
                     target = target,
-                    prompt = prompt,
+                    prompt = if (provider in LLM_PROVIDERS) {
+                        masker.promptWithGlossary(prompt)
+                    } else {
+                        prompt
+                    },
                 ),
             )
         } catch (e: TranslationFailure) {
@@ -206,10 +216,10 @@ class TranslationManagerImpl(
 
         return Outcome.Ok(
             BatchTranslationResult(
-                translations = blank + result.translations,
+                translations = blank + masker.restore(result.translations),
                 provider = translator.id,
                 model = result.model,
-                promptHash = promptHash(translator.id, prompt, resolvedSource, target),
+                promptHash = promptHash(translator.id, prompt, resolvedSource, target, masker),
                 detectedSource = detected,
             ),
         )
@@ -234,10 +244,11 @@ class TranslationManagerImpl(
         for (providerId in chain) {
             val provider = providers[providerId] ?: continue
 
+            val masker = GlossaryMasker(request.glossary)
             val result = try {
                 provider.translate(
                     ProviderRequest(
-                        units = listOf(TranslationUnit("title", request.title)),
+                        units = masker.mask(listOf(TranslationUnit("title", request.title))),
                         source = request.source,
                         target = request.target,
                         prompt = request.prompt,
@@ -253,7 +264,7 @@ class TranslationManagerImpl(
                 continue
             }
 
-            val translated = result.translations["title"]
+            val translated = masker.restore(result.translations)["title"]
             if (!translated.isNullOrBlank() && translated != request.title) {
                 return Outcome.Ok(translated)
             }
@@ -299,6 +310,7 @@ class TranslationManagerImpl(
         prompt: PromptSpec?,
         source: LanguageCode?,
         target: LanguageCode,
+        masker: GlossaryMasker,
     ): String = if (provider in LLM_PROVIDERS) {
         val rendered = renderPrompt(prompt, source, target)
         val path = if (provider == ProviderId.OPENAI_COMPATIBLE) {
@@ -310,9 +322,15 @@ class TranslationManagerImpl(
         }
         // A custom response path changes what a response means, so it joins
         // the cache identity; blank keeps the historical hash.
-        if (path.isEmpty()) stableHash(rendered) else stableHash(rendered + "\u0000" + path)
-    } else {
+        val glossaryId = masker.identity()
+        when {
+            path.isEmpty() && glossaryId.isEmpty() -> stableHash(rendered)
+            else -> stableHash(rendered + "\u0000" + path + "\u0000" + glossaryId)
+        }
+    } else if (masker.isEmpty) {
         ""
+    } else {
+        stableHash(masker.identity())
     }
 }
 

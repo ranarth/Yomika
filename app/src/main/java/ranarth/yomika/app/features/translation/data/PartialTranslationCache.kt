@@ -44,7 +44,7 @@ private data class PartialTranslationFile(
  * translated under another configuration.
  */
 fun partialTranslationKey(request: TranslationRequest): String {
-    val promptHash = ChapterTranslationPlanner.promptHash(request.prompt, request.provider)
+    val promptHash = ChapterTranslationPlanner.promptHash(request.prompt, request.provider, request.glossary)
     return sha256Hex(
         listOf(
             request.bookUrl,

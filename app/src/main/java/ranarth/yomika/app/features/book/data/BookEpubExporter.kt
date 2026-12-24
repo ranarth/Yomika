@@ -12,6 +12,7 @@ import ranarth.yomika.core.text.RegexRule
 import ranarth.yomika.core.text.RegexRuleTarget
 import ranarth.yomika.core.text.applyRulesFor
 import ranarth.yomika.core.text.normalizeAngles
+import ranarth.yomika.translator.GlossaryEntry
 import ranarth.yomika.translator.PromptSpec
 import java.io.File
 import java.io.OutputStream
@@ -330,11 +331,12 @@ internal fun cachedTranslationRequest(
     html: String,
     mode: TranslationMode,
     prompt: PromptSpec?,
+    glossary: List<GlossaryEntry> = emptyList(),
 ): TranslationRequest? = ChapterTranslationPlanner.requestFromHtml(
     bookUrl = bookUrl,
     chapterUrl = chapterUrl,
     html = html,
-    config = ChapterTranslationConfig(mode = mode, prompt = prompt),
+    config = ChapterTranslationConfig(mode = mode, prompt = prompt, glossary = glossary),
 )
 
 /** Reads a file:// image; anything else is left to the remote loader. */

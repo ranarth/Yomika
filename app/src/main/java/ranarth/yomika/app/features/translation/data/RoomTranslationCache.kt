@@ -174,7 +174,7 @@ class RoomTranslationCache(
     }
 
     private fun promptHash(request: TranslationRequest): String =
-        ChapterTranslationPlanner.promptHash(request.prompt, request.provider)
+        ChapterTranslationPlanner.promptHash(request.prompt, request.provider, request.glossary)
 
     private fun sha256(text: String): String =
         MessageDigest.getInstance("SHA-256")

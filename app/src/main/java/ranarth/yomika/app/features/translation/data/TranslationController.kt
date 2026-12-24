@@ -644,6 +644,8 @@ internal fun translationConfigKey(request: TranslationRequest): String = buildSt
     append('|')
     append(request.prompt?.version)
     append('|')
+    append(request.glossary.joinToString("\u0001") { "${it.source}\u0002${it.replacement}" })
+    append('|')
     append(request.revision.sourceHash)
     append('|')
     append(request.revision.pipelineVersion)

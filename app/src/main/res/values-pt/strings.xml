@@ -1918,4 +1918,13 @@
     <string name="st_tr_logs_stream_title">Transmissão de tradução</string>
     <string name="st_tr_logs_stream_keep">Mantendo sua transmissão de tradução com IA estável.</string>
     <string name="st_tr_logs_copy_raw">Copiar registro bruto</string>
+    <string name="st_glossary">Glossário</string>
+    <string name="st_glossary_desc">Termos que nunca são traduzidos ou que sempre usam a sua redação, em novelas e mangás.</string>
+    <string name="st_glossary_book_desc">Termos só para este livro. Eles têm prioridade sobre o glossário global.</string>
+    <string name="st_glossary_term">Termo</string>
+    <string name="st_glossary_replacement">Substituição (opcional)</string>
+    <string name="st_glossary_add">Adicionar termo</string>
+    <string name="st_glossary_empty">Ainda não há termos. Adicione um título ou nome para não ser traduzido.</string>
+    <string name="st_glossary_count_fmt">%1$d termos</string>
+    <string name="st_glossary_keep">Manter como está</string>
 </resources>

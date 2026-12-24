@@ -1960,4 +1960,13 @@
     <string name="st_tr_logs_stream_title">بث الترجمة</string>
     <string name="st_tr_logs_stream_keep">الحفاظ على استقرار بث الترجمة بالذكاء الاصطناعي.</string>
     <string name="st_tr_logs_copy_raw">نسخ السجل الخام</string>
+    <string name="st_glossary">المسرد</string>
+    <string name="st_glossary_desc">مصطلحات لا تُترجم أبدًا أو تستخدم دائمًا صياغتك، في الروايات والمانغا.</string>
+    <string name="st_glossary_book_desc">مصطلحات لهذا الكتاب فقط. لها الأولوية على المسرد العام.</string>
+    <string name="st_glossary_term">المصطلح</string>
+    <string name="st_glossary_replacement">البديل (اختياري)</string>
+    <string name="st_glossary_add">إضافة مصطلح</string>
+    <string name="st_glossary_empty">لا توجد مصطلحات بعد. أضف عنوانًا أو اسمًا ليبقى دون ترجمة.</string>
+    <string name="st_glossary_count_fmt">%1$d مصطلح</string>
+    <string name="st_glossary_keep">إبقاؤه كما هو</string>
 </resources>

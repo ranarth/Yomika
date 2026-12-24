@@ -1891,4 +1891,13 @@
     <string name="st_tr_logs_stream_title">Luồng dịch</string>
     <string name="st_tr_logs_stream_keep">Giữ luồng dịch AI của bạn ổn định.</string>
     <string name="st_tr_logs_copy_raw">Sao chép nhật ký thô</string>
+    <string name="st_glossary">Bảng thuật ngữ</string>
+    <string name="st_glossary_desc">Thuật ngữ không bao giờ bị dịch hoặc luôn dùng cách viết của bạn, trong tiểu thuyết và manga.</string>
+    <string name="st_glossary_book_desc">Thuật ngữ chỉ cho sách này. Chúng ưu tiên hơn bảng thuật ngữ chung.</string>
+    <string name="st_glossary_term">Thuật ngữ</string>
+    <string name="st_glossary_replacement">Thay thế (tùy chọn)</string>
+    <string name="st_glossary_add">Thêm thuật ngữ</string>
+    <string name="st_glossary_empty">Chưa có thuật ngữ. Thêm tiêu đề hoặc tên để không bị dịch.</string>
+    <string name="st_glossary_count_fmt">%1$d thuật ngữ</string>
+    <string name="st_glossary_keep">Giữ nguyên</string>
 </resources>

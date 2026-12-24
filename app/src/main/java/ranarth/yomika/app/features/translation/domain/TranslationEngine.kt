@@ -2,6 +2,7 @@ package ranarth.yomika.app.features.translation.domain
 
 import ranarth.yomika.core.api.Outcome
 import ranarth.yomika.translator.BatchTranslationRequest
+import ranarth.yomika.translator.GlossaryEntry
 import ranarth.yomika.translator.LanguageCode
 import ranarth.yomika.translator.MetadataTranslationRequest
 import ranarth.yomika.translator.PromptSpec
@@ -21,6 +22,7 @@ data class TranslationRequest(
     val target: LanguageCode,
     val provider: ProviderId,
     val prompt: PromptSpec?,
+    val glossary: List<GlossaryEntry> = emptyList(),
     val revision: TranslationRevision,
     // FULL also translates metadata; the character pipeline stays STANDARD.
     val scope: TranslationScope = TranslationScope.STANDARD,
@@ -41,6 +43,7 @@ data class MetadataRequest(
     val target: LanguageCode,
     val provider: ProviderId,
     val prompt: PromptSpec?,
+    val glossary: List<GlossaryEntry> = emptyList(),
 )
 
 data class MetadataTranslationResult(
@@ -75,6 +78,7 @@ class ManagerTranslationEngine(
                     target = request.target,
                     provider = request.provider,
                     prompt = request.prompt,
+                    glossary = request.glossary,
                     scope = request.scope,
                     revision = request.revision,
                 ),
@@ -103,6 +107,7 @@ class ManagerTranslationEngine(
                     target = request.target,
                     provider = request.provider,
                     prompt = request.prompt,
+                    glossary = request.glossary,
                 ),
             )
         ) {

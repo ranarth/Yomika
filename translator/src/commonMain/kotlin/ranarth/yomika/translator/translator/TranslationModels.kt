@@ -66,6 +66,17 @@ enum class TranslationScope {
     FULL,
 }
 
+/**
+ * One glossary term. Blank [target] keeps [source] exactly as written
+ * (titles, names); otherwise every occurrence is rendered as [target].
+ */
+data class GlossaryEntry(
+    val source: String,
+    val target: String = "",
+) {
+    val replacement: String get() = target.ifBlank { source }
+}
+
 data class PromptSpec(
     val text: String,
     val version: String = "",
@@ -94,6 +105,7 @@ data class BatchTranslationRequest(
     val target: LanguageCode,
     val provider: ProviderId,
     val prompt: PromptSpec? = null,
+    val glossary: List<GlossaryEntry> = emptyList(),
     val scope: TranslationScope = TranslationScope.STANDARD,
     val revision: TranslationRevision = TranslationRevision(),
 )
@@ -119,6 +131,7 @@ data class MetadataTranslationRequest(
     val target: LanguageCode,
     val provider: ProviderId,
     val prompt: PromptSpec? = null,
+    val glossary: List<GlossaryEntry> = emptyList(),
 )
 
 data class TitleTranslationRequest(
@@ -128,6 +141,7 @@ data class TitleTranslationRequest(
     val target: LanguageCode,
     val provider: ProviderId,
     val prompt: PromptSpec? = null,
+    val glossary: List<GlossaryEntry> = emptyList(),
 )
 
 data class TranslationProviderConfig(

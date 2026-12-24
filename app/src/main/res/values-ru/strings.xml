@@ -1930,4 +1930,13 @@
     <string name="st_tr_pair_missing_toast">Перевод для этой книги включён, но пара языков не задана. Выберите оба языка в переводчике книги.</string>
     <string name="st_manga_engine_stopped">Движок перевода манги остановлен: %1$s</string>
     <string name="st_manga_engine_stage_unknown">стадия не записана</string>
+    <string name="st_glossary">Глоссарий</string>
+    <string name="st_glossary_desc">Термины, которые никогда не переводятся или всегда используют ваш вариант, в новеллах и манге.</string>
+    <string name="st_glossary_book_desc">Термины только для этой книги. Они важнее глобального глоссария.</string>
+    <string name="st_glossary_term">Термин</string>
+    <string name="st_glossary_replacement">Замена (необязательно)</string>
+    <string name="st_glossary_add">Добавить термин</string>
+    <string name="st_glossary_empty">Терминов пока нет. Добавьте название или имя, чтобы оно не переводилось.</string>
+    <string name="st_glossary_count_fmt">%1$d терминов</string>
+    <string name="st_glossary_keep">Оставить как есть</string>
 </resources>

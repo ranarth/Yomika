@@ -1911,4 +1911,13 @@
     <string name="st_tr_pair_missing_toast">Translation is on for this book, but the language pair is not set. Choose both languages in the book translator.</string>
     <string name="st_manga_engine_stopped">Manga translation engine stopped: %1$s</string>
     <string name="st_manga_engine_stage_unknown">no stage recorded</string>
+    <string name="st_glossary">Glossary</string>
+    <string name="st_glossary_desc">Terms that are never translated or always use your wording, in novels and manga.</string>
+    <string name="st_glossary_book_desc">Terms for this book only. They win over the global glossary.</string>
+    <string name="st_glossary_term">Term</string>
+    <string name="st_glossary_replacement">Replacement (optional)</string>
+    <string name="st_glossary_add">Add term</string>
+    <string name="st_glossary_empty">No terms yet. Add a title or name to keep it untranslated.</string>
+    <string name="st_glossary_count_fmt">%1$d terms</string>
+    <string name="st_glossary_keep">Keep as is</string>
 </resources>

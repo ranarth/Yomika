@@ -9,6 +9,7 @@ import ranarth.yomika.app.features.translation.domain.TranslationRequest
 import ranarth.yomika.core.reader.html.ReaderHtmlParser
 import ranarth.yomika.core.text.RegexRuleTarget
 import ranarth.yomika.core.text.applyRulesFor
+import ranarth.yomika.translator.GlossaryEntry
 import ranarth.yomika.translator.LanguageCode
 import ranarth.yomika.translator.PromptSpec
 import ranarth.yomika.translator.ProviderId
@@ -19,6 +20,7 @@ import ranarth.yomika.translator.TranslationUnit
 data class ChapterTranslationConfig(
     val mode: TranslationMode,
     val prompt: PromptSpec?,
+    val glossary: List<GlossaryEntry> = emptyList(),
 )
 
 /**
@@ -64,21 +66,30 @@ object ChapterTranslationPlanner {
     fun promptHash(prompt: PromptSpec?): String = promptHash(prompt, null)
 
     fun promptHash(config: ChapterTranslationConfig): String =
-        promptHash(config.prompt, ProviderId.from(config.mode.provider))
+        promptHash(config.prompt, ProviderId.from(config.mode.provider), config.glossary)
 
     /**
      * A custom OpenAI-compatible response path changes what a response
      * means, so it joins the cache identity; blank (automatic parsing)
      * and other providers keep the historical hash and their cache rows.
      */
-    fun promptHash(prompt: PromptSpec?, provider: ProviderId?): String {
+    fun promptHash(
+        prompt: PromptSpec?,
+        provider: ProviderId?,
+        glossary: List<GlossaryEntry> = emptyList(),
+    ): String {
         val base = prompt?.text.orEmpty() + "\u0000" + prompt?.version.orEmpty()
         val path = if (provider == ProviderId.OPENAI_COMPATIBLE) {
             AppSettings.openAiCompatibleResponsePath.trim()
         } else {
             ""
         }
-        val text = if (path.isEmpty()) base else base + "\u0000" + path
+        val glossaryId = glossary.joinToString("\u0001") {
+            "${it.source}\u0002${it.replacement}"
+        }
+        val text = base +
+            (if (path.isEmpty()) "" else "\u0000" + path) +
+            (if (glossaryId.isEmpty()) "" else "\u0000" + glossaryId)
         return java.security.MessageDigest.getInstance("SHA-256")
             .digest(text.encodeToByteArray())
             .joinToString("") { "%02x".format(it) }
@@ -99,7 +110,11 @@ object ChapterTranslationPlanner {
             override = novelPrompt?.prompt.orEmpty(),
             append = novelPrompt?.append == true,
         )
-        return ChapterTranslationConfig(mode = mode, prompt = prompt)
+        return ChapterTranslationConfig(
+            mode = mode,
+            prompt = prompt,
+            glossary = AppSettings.effectiveGlossary(bookUrl).map { it.toEntry() },
+        )
     }
 
     fun request(document: ReaderDocument, config: ChapterTranslationConfig): TranslationRequest? {
@@ -169,6 +184,7 @@ object ChapterTranslationPlanner {
             target = target,
             provider = provider,
             prompt = config.prompt,
+            glossary = config.glossary,
             revision = TranslationRevision(
                 sourceHash = sourceHash,
                 pipelineVersion = PIPELINE_VERSION,

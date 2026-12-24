@@ -13,6 +13,7 @@ import ranarth.yomika.app.features.library.domain.CardStyle
 import ranarth.yomika.core.text.RegexRule
 import ranarth.yomika.core.text.RegexRuleScope
 import ranarth.yomika.core.text.RegexRuleTarget
+import ranarth.yomika.translator.GlossaryEntry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,6 +52,13 @@ data class TranslationConfig(
 
 typealias PluginTranslation = TranslationConfig
 typealias NovelTranslation = TranslationConfig
+
+// One glossary term: blank target keeps the source term exactly as written
+// (titles, names), otherwise it is always rendered as target.
+@Serializable
+data class GlossaryTerm(val source: String, val target: String = "") {
+    fun toEntry(): GlossaryEntry = GlossaryEntry(source, target)
+}
 
 // One entry of TRANSLATION_RECENT_PAIRS.
 @Serializable
@@ -228,6 +236,21 @@ object AppSettings {
     // TRANSLATION_NOVEL_PROMPTS. Starts empty: a novel prompt is user data,
     // not a bundled sample.
     val novelPrompts = mutableStateListOf<NovelPrompt>()
+    // TRANSLATION_GLOSSARY (global) + TRANSLATION_GLOSSARY_PER_BOOK.
+    // Per-book terms win over global ones with the same source.
+    val glossary = mutableStateListOf<GlossaryTerm>()
+    val bookGlossary = mutableStateMapOf<String, List<GlossaryTerm>>()
+
+    fun effectiveGlossary(bookUrl: String?): List<GlossaryTerm> {
+        val book = bookUrl?.let { bookGlossary[it] }.orEmpty()
+        if (book.isEmpty()) return glossary.toList()
+        val bookSources = book.map { it.source.trim().lowercase() }.toSet()
+        return book + glossary.filter { it.source.trim().lowercase() !in bookSources }
+    }
+
+    fun setBookGlossary(bookUrl: String, terms: List<GlossaryTerm>) {
+        if (terms.isEmpty()) bookGlossary.remove(bookUrl) else bookGlossary[bookUrl] = terms
+    }
     // TRANSLATION_PLUGIN_* maps, key = plugin id
     val pluginTranslation = mutableStateMapOf<String, PluginTranslation>()
 
@@ -474,6 +497,8 @@ object AppSettings {
         parallelEnabled = parallelEnabled,
         parallelOrder = parallelOrder,
         novelPrompts = novelPrompts.toList(),
+        glossary = glossary.toList(),
+        bookGlossary = bookGlossary.toMap(),
         pluginTranslation = pluginTranslation.toMap(),
         novelTranslation = novelTranslation.toMap(),
         translationFavorites = translationFavorites.toList(),
@@ -574,6 +599,10 @@ object AppSettings {
         parallelOrder = settings.parallelOrder
         novelPrompts.clear()
         novelPrompts.addAll(settings.novelPrompts)
+        glossary.clear()
+        glossary.addAll(settings.glossary)
+        bookGlossary.clear()
+        bookGlossary.putAll(settings.bookGlossary)
         pluginTranslation.clear()
         pluginTranslation.putAll(settings.pluginTranslation)
         novelTranslation.clear()

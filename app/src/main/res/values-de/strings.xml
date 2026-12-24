@@ -1905,4 +1905,13 @@
     <string name="st_tr_logs_stream_title">Übersetzungsstream</string>
     <string name="st_tr_logs_stream_keep">Hält deinen KI-Übersetzungsstream stabil.</string>
     <string name="st_tr_logs_copy_raw">Rohprotokoll kopieren</string>
+    <string name="st_glossary">Glossar</string>
+    <string name="st_glossary_desc">Begriffe, die nie übersetzt werden oder immer deine Formulierung nutzen, in Romanen und Manga.</string>
+    <string name="st_glossary_book_desc">Begriffe nur für dieses Buch. Sie gehen dem globalen Glossar vor.</string>
+    <string name="st_glossary_term">Begriff</string>
+    <string name="st_glossary_replacement">Ersatz (optional)</string>
+    <string name="st_glossary_add">Begriff hinzufügen</string>
+    <string name="st_glossary_empty">Noch keine Begriffe. Füge einen Titel oder Namen hinzu, damit er unübersetzt bleibt.</string>
+    <string name="st_glossary_count_fmt">%1$d Begriffe</string>
+    <string name="st_glossary_keep">Unverändert lassen</string>
 </resources>

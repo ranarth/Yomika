@@ -1905,4 +1905,13 @@
     <string name="st_tr_logs_stream_title">Çeviri Akışı</string>
     <string name="st_tr_logs_stream_keep">Yapay zeka çeviri akışınızı sabit tutar.</string>
     <string name="st_tr_logs_copy_raw">Ham günlüğü kopyala</string>
+    <string name="st_glossary">Sözlük</string>
+    <string name="st_glossary_desc">Roman ve mangada asla çevrilmeyen veya her zaman senin ifadenle yazılan terimler.</string>
+    <string name="st_glossary_book_desc">Yalnızca bu kitaba özel terimler. Genel sözlüğe göre önceliklidirler.</string>
+    <string name="st_glossary_term">Terim</string>
+    <string name="st_glossary_replacement">Karşılık (isteğe bağlı)</string>
+    <string name="st_glossary_add">Terim ekle</string>
+    <string name="st_glossary_empty">Henüz terim yok. Çevrilmemesi için bir başlık veya isim ekle.</string>
+    <string name="st_glossary_count_fmt">%1$d terim</string>
+    <string name="st_glossary_keep">Olduğu gibi bırak</string>
 </resources>

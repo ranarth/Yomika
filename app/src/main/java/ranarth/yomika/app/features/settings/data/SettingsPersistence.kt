@@ -93,6 +93,8 @@ data class PersistedSettings(
     val parallelEnabled: Boolean = false,
     val parallelOrder: String = "TRANSLATION_FIRST",
     val novelPrompts: List<NovelPrompt> = emptyList(),
+    val glossary: List<GlossaryTerm> = emptyList(),
+    val bookGlossary: Map<String, List<GlossaryTerm>> = emptyMap(),
     val pluginTranslation: Map<String, PluginTranslation> = emptyMap(),
     val novelTranslation: Map<String, NovelTranslation> = emptyMap(),
     val translationFavorites: List<String> = emptyList(),
@@ -343,6 +345,12 @@ class SettingsStore(private val values: KeyValueStore) {
             novelPrompts = values.getString(KEY_NOVEL_PROMPTS)
                 ?.let(::decodeNovelPrompts)
                 ?: defaults.novelPrompts,
+            glossary = values.getString(KEY_GLOSSARY)
+                ?.let(::decodeGlossary)
+                ?: defaults.glossary,
+            bookGlossary = values.getString(KEY_BOOK_GLOSSARY)
+                ?.let(::decodeBookGlossary)
+                ?: defaults.bookGlossary,
             pluginTranslation = values.getString(KEY_PLUGIN_TRANSLATION)
                 ?.let(::decodeTranslationMap)
                 ?: defaults.pluginTranslation,
@@ -470,6 +478,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_PARALLEL_ENABLED to settings.parallelEnabled,
                 KEY_PARALLEL_ORDER to settings.parallelOrder,
                 KEY_NOVEL_PROMPTS to encodeNovelPrompts(settings.novelPrompts),
+                KEY_GLOSSARY to encodeGlossary(settings.glossary),
+                KEY_BOOK_GLOSSARY to encodeBookGlossary(settings.bookGlossary),
                 KEY_PLUGIN_TRANSLATION to encodeTranslationMap(settings.pluginTranslation),
                 KEY_NOVEL_TRANSLATION to encodeTranslationMap(settings.novelTranslation),
                 KEY_TRANSLATION_FAVORITES to encodeStringList(settings.translationFavorites),
@@ -596,6 +606,8 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_AUTO_BACKUP_LAST_TIMESTAMP = "BACKUP_AUTO_LAST_TIMESTAMP"
         private const val KEY_EXPORT_DIRECTORY = "EXPORT_DIRECTORY_URI"
         private const val KEY_SEARCH_INDEX_VERSION = "SEARCH_INDEX_VERSION"
+        private const val KEY_GLOSSARY = "TRANSLATION_GLOSSARY"
+        private const val KEY_BOOK_GLOSSARY = "TRANSLATION_GLOSSARY_PER_BOOK"
 
         // Length-prefixed encoding keeps arbitrary prompt text (colons,
         // newlines, separators) intact without adding a JSON dependency.
@@ -678,6 +690,34 @@ class SettingsStore(private val values: KeyValueStore) {
                     append = fields[3].toBooleanStrictOrNull() ?: false,
                 )
             }
+
+        internal fun encodeGlossary(terms: List<GlossaryTerm>): String =
+            encodeRecords(terms.map { listOf(it.source, it.target) })
+
+        internal fun decodeGlossary(raw: String): List<GlossaryTerm> =
+            decodeRecords(raw).mapNotNull { fields ->
+                if (fields.isEmpty() || fields[0].isBlank()) null
+                else GlossaryTerm(fields[0], fields.getOrElse(1) { "" })
+            }
+
+        internal fun encodeBookGlossary(map: Map<String, List<GlossaryTerm>>): String =
+            encodeRecords(
+                map.flatMap { (bookUrl, terms) ->
+                    terms.map { listOf(bookUrl, it.source, it.target) }
+                },
+            )
+
+        internal fun decodeBookGlossary(raw: String): Map<String, List<GlossaryTerm>> {
+            val result = linkedMapOf<String, MutableList<GlossaryTerm>>()
+            decodeRecords(raw).forEach { fields ->
+                if (fields.size < 2 || fields[0].isBlank() || fields[1].isBlank()) {
+                    return@forEach
+                }
+                result.getOrPut(fields[0]) { mutableListOf() } +=
+                    GlossaryTerm(fields[1], fields.getOrElse(2) { "" })
+            }
+            return result
+        }
 
         internal fun encodeTranslationMap(map: Map<String, TranslationConfig>): String =
             encodeRecords(map.map { (key, config) -> listOf(key) + translationFields(config) })

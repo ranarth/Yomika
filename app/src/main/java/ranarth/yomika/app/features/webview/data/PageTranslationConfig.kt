@@ -9,6 +9,7 @@ import ranarth.yomika.app.features.translation.data.composePrompt
 import ranarth.yomika.app.features.translation.data.pluginIdOf
 import ranarth.yomika.app.features.translation.data.resolveTranslationPair
 import ranarth.yomika.app.features.translation.data.resolveTranslationProvider
+import ranarth.yomika.translator.GlossaryEntry
 import ranarth.yomika.translator.LanguageCode
 import ranarth.yomika.translator.PromptSpec
 import ranarth.yomika.translator.ProviderId
@@ -24,6 +25,7 @@ data class PageTranslationConfig(
     val target: LanguageCode,
     val provider: ProviderId,
     val prompt: PromptSpec?,
+    val glossary: List<GlossaryEntry> = emptyList(),
 )
 
 private val English = LanguageCode.parse("en")
@@ -121,6 +123,8 @@ fun resolvePageTranslationFor(
         novelPrompt = book?.let { url ->
             AppSettings.novelPrompts.firstOrNull { it.bookUrl == url }
         },
+    )?.copy(
+        glossary = AppSettings.effectiveGlossary(book).map { it.toEntry() },
     )
 }
 

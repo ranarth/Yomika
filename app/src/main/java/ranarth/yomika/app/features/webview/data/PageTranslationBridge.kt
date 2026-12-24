@@ -133,6 +133,7 @@ class PageTranslationBridge(
                             target = current.config.target,
                             provider = current.config.provider,
                             prompt = current.config.prompt,
+                            glossary = current.config.glossary,
                         ),
                     )
                 }

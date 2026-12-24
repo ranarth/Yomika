@@ -114,6 +114,12 @@ class AppSettingsMigrationSettings(
                 changed = true
             }
         }
+        AppSettings.bookGlossary[oldBookUrl]?.let { terms ->
+            if (newBookUrl !in AppSettings.bookGlossary) {
+                AppSettings.bookGlossary[newBookUrl] = terms
+                changed = true
+            }
+        }
         // A repair sweeps many books; only a row that actually owned settings
         // pays for a durable write.
         if (changed) saveDurably()
@@ -123,6 +129,7 @@ class AppSettingsMigrationSettings(
         AppSettings.novelTranslation.remove(bookUrl)
         AppSettings.replaceNovelRules(bookUrl, null)
         AppSettings.novelPrompts.removeAll { it.bookUrl == bookUrl }
+        AppSettings.bookGlossary.remove(bookUrl)
         saveDurably()
     }
 

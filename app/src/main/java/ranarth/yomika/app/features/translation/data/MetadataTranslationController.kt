@@ -26,6 +26,7 @@ data class MetadataConfig(
     val target: LanguageCode,
     val provider: ProviderId,
     val prompt: PromptSpec?,
+    val glossary: List<ranarth.yomika.translator.GlossaryEntry> = emptyList(),
 )
 
 /** Title lane identity: composite `libraryBookKey(installId, url)` or a raw URL. */
@@ -158,6 +159,7 @@ class MetadataTranslationController(
                 target = config.target,
                 provider = config.provider,
                 prompt = config.prompt,
+                glossary = config.glossary,
             )
             val pendingKey = "titles:${config.cacheKey()}:" +
                 group.joinToString("|") { it.bookKey }
@@ -224,6 +226,7 @@ class MetadataTranslationController(
                     target = job.config.target,
                     provider = job.config.provider,
                     prompt = job.config.prompt,
+                    glossary = job.config.glossary,
                 ),
                 kind = MetadataKind.Details,
             ),
@@ -262,6 +265,7 @@ class MetadataTranslationController(
                     target = job.config.target,
                     provider = job.config.provider,
                     prompt = job.config.prompt,
+                    glossary = job.config.glossary,
                 ),
                 kind = MetadataKind.Chapters,
             ),

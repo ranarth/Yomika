@@ -25,7 +25,7 @@ internal fun MetadataConfig.cacheKey(): String = listOf(
     source?.value.orEmpty(),
     target.value,
     provider.name,
-    ChapterTranslationPlanner.promptHash(prompt),
+    ChapterTranslationPlanner.promptHash(prompt, provider, glossary),
     MetadataPipelineVersion,
 ).joinToString("|")
 
@@ -34,7 +34,7 @@ internal fun MetadataConfig.storeKey(): MetadataTranslationKey = MetadataTransla
     source = source?.value.orEmpty(),
     target = target.value,
     provider = provider.name,
-    promptHash = ChapterTranslationPlanner.promptHash(prompt),
+    promptHash = ChapterTranslationPlanner.promptHash(prompt, provider, glossary),
     pipelineVersion = MetadataPipelineVersion,
 )
 
@@ -77,5 +77,6 @@ fun metadataConfigFor(bookUrl: String): MetadataConfig? {
         target = target,
         provider = provider,
         prompt = prompt,
+        glossary = AppSettings.effectiveGlossary(bookUrl).map { it.toEntry() },
     )
 }

@@ -1891,4 +1891,13 @@
     <string name="st_tr_pair_missing_toast">Translation is on for this book, but the language pair is not set. Choose both languages in the book translator.</string>
     <string name="st_manga_engine_stopped">Manga translation engine stopped: %1$s</string>
     <string name="st_manga_engine_stage_unknown">no stage recorded</string>
+    <string name="st_glossary">Glosarium</string>
+    <string name="st_glossary_desc">Istilah yang tidak pernah diterjemahkan atau selalu memakai kata pilihanmu, di novel dan manga.</string>
+    <string name="st_glossary_book_desc">Istilah khusus buku ini. Istilah ini menang atas glosarium global.</string>
+    <string name="st_glossary_term">Istilah</string>
+    <string name="st_glossary_replacement">Pengganti (opsional)</string>
+    <string name="st_glossary_add">Tambah istilah</string>
+    <string name="st_glossary_empty">Belum ada istilah. Tambahkan judul atau nama agar tidak diterjemahkan.</string>
+    <string name="st_glossary_count_fmt">%1$d istilah</string>
+    <string name="st_glossary_keep">Biarkan apa adanya</string>
 </resources>
