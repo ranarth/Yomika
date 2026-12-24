@@ -38,6 +38,6 @@ class WebviewScriptsTest {
         assertTrue(WebviewScripts.PROBE.contains("serviceWorker"))
         assertTrue(WebviewScripts.PROBE.contains("unregister"))
         assertTrue(WebviewScripts.PROBE.contains("window.fetch"))
-        assertTrue(WebviewScripts.PROBE.contains("__miruProbe"))
+        assertTrue(WebviewScripts.PROBE.contains("__yomikaProbe"))
     }
 }

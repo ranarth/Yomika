@@ -5,7 +5,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.R
 import ranarth.yomika.core.log.MiruLog
 import ranarth.yomika.app.features.settings.data.AppSettings
@@ -61,7 +61,7 @@ class AutoBackupWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val app = applicationContext as? MiruApp ?: return Result.failure()
+        val app = applicationContext as? YomikaApp ?: return Result.failure()
         // Persisted snapshot, not the store: scheduling options must not roll
         // back edits that are still inside the 300 ms save debounce.
         val settings = AppSettings.persistedSnapshot()
@@ -94,7 +94,7 @@ class AutoBackupWorker(
     }
 
     private suspend fun runScheduledBackup(
-        app: MiruApp,
+        app: YomikaApp,
         treeUri: Uri,
         settings: PersistedSettings,
     ): Result {
@@ -209,7 +209,7 @@ class AutoBackupWorker(
         }
     }
 
-    private fun failureResult(app: MiruApp, message: String): Result =
+    private fun failureResult(app: YomikaApp, message: String): Result =
         when (AutoBackupRetryPolicy.decide(runAttemptCount)) {
             AutoBackupAttemptDecision.Retry -> {
                 MiruLog.event("backup", "auto-result", "ok" to false, "retry" to true)
@@ -249,7 +249,7 @@ class AutoBackupWorker(
     }
 
     private fun updateLastTimestamp(context: Context, at: Long) {
-        val app = context as? MiruApp ?: return
+        val app = context as? YomikaApp ?: return
         runCatching {
             val updated = AppSettings.persistedSnapshot()
                 .copy(autoBackupLastTimestamp = at)

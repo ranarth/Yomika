@@ -322,7 +322,7 @@ class BackupService(
             val readerAssets = if (options.includeSettings) collectReaderAssets() else emptyList()
             onProgress(0.15f)
 
-            val targetDb = File(cacheDir, "mirutime-db-${newId()}.db")
+            val targetDb = File(cacheDir, "$DB_TEMP_PREFIX${newId()}.db")
             snapshotTarget = targetDb
             if (targetDb.exists()) targetDb.delete()
             val db = snapshotDatabase(targetDb, options.includeHistoryOnly)
@@ -609,8 +609,11 @@ class BackupService(
                 return@forEach
             }
             when {
-                name.startsWith(BACKUP_TEMP_PREFIX) && name.endsWith(".tmp") -> file.delete()
-                name.startsWith(DB_TEMP_PREFIX) && name.hasDbTempSuffix() -> {
+                // Legacy mirutime- prefixes are pre-rebrand temps; still swept.
+                (name.startsWith(BACKUP_TEMP_PREFIX) || name.startsWith("mirutime-backup-")) &&
+                    name.endsWith(".tmp") -> file.delete()
+                (name.startsWith(DB_TEMP_PREFIX) || name.startsWith("mirutime-db-")) &&
+                    name.hasDbTempSuffix() -> {
                     val modified = file.lastModified()
                     if (modified > 0 && modified < cutoff) file.delete()
                 }
@@ -925,8 +928,8 @@ private const val MAX_ENTRY_BYTES = 2L * 1024 * 1024 * 1024
 
 internal const val PLUGIN_ROOT = "mirutime_plugins"
 internal const val PLUGINS_ENTRY = "plugins"
-internal const val BACKUP_TEMP_PREFIX = "mirutime-backup-"
-internal const val DB_TEMP_PREFIX = "mirutime-db-"
+internal const val BACKUP_TEMP_PREFIX = "yomika-backup-"
+internal const val DB_TEMP_PREFIX = "yomika-db-"
 internal const val StaleDbTempAgeMs = 6L * 60 * 60 * 1000
 internal val LOCAL_INSTALL_IDS = setOf("local-books")
 private val PLUGIN_DIRS = listOf("lua_plugins", "lua_libs")

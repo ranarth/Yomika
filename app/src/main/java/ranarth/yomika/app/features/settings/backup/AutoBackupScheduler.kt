@@ -10,7 +10,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.features.settings.data.AppSettings
 import ranarth.yomika.app.features.settings.data.PersistedSettings
 import java.util.concurrent.TimeUnit
@@ -33,7 +33,7 @@ object AutoBackupScheduler {
     private var lastAppliedKey: String? = null
 
     fun loadSettings(context: Context): PersistedSettings =
-        (context.applicationContext as MiruApp).settingsStore.load()
+        (context.applicationContext as YomikaApp).settingsStore.load()
 
     fun sync(context: Context, settings: PersistedSettings): AutoBackupStatus {
         val action = AutoBackupPolicy.decide(
@@ -82,7 +82,7 @@ object AutoBackupScheduler {
      * are still inside the persistence debounce window.
      */
     fun setBackupDirectory(context: Context, treeUri: Uri): AutoBackupStatus {
-        val app = context.applicationContext as MiruApp
+        val app = context.applicationContext as YomikaApp
         val updated = AppSettings.persistedSnapshot()
             .copy(backupDirectory = treeUri.toString())
         app.settingsStore.save(updated)
@@ -189,7 +189,7 @@ object AutoBackupScheduler {
         context: Context,
         enabled: Boolean,
     ): PersistedSettings {
-        val app = context.applicationContext as MiruApp
+        val app = context.applicationContext as YomikaApp
         val current = AppSettings.persistedSnapshot()
         if (current.autoBackup == enabled) return current
         val updated = current.copy(autoBackup = enabled)

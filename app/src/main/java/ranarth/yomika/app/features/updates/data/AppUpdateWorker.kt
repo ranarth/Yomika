@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import ranarth.yomika.app.BuildConfig
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.features.settings.data.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,7 +18,7 @@ class AppUpdateWorker(
     override suspend fun doWork(): Result {
         if (!AppSettings.persistedSnapshot().appUpdateCheck) return Result.success()
         return withContext(Dispatchers.IO) {
-            val graph = (applicationContext as MiruApp).pluginGraph
+            val graph = (applicationContext as YomikaApp).pluginGraph
             val fetch = AppReleaseFetch { url, headers, timeoutMs ->
                 graph.fetchRemote(url, headers, timeoutMs, followRedirects = true)
             }

@@ -51,7 +51,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.features.manga.MangaFeature
 import ranarth.yomika.app.features.library.data.LibraryDataProvider
 import ranarth.yomika.app.features.settings.data.AppSettings
@@ -993,7 +993,7 @@ private fun OpenAiCompatibleTestRow() {
                                 if (source.value == "en") "id" else "en",
                             )
                         }
-                        val manager = (context.applicationContext as MiruApp)
+                        val manager = (context.applicationContext as YomikaApp)
                             .translationGraph.manager
                         val outcome = manager.translateBatch(
                             BatchTranslationRequest(

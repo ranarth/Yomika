@@ -59,7 +59,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.R
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.LocalMiruLocale
@@ -114,7 +114,7 @@ fun DownloadsScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
     val locale = LocalMiruLocale.current
-    val app = context.applicationContext as MiruApp
+    val app = context.applicationContext as YomikaApp
     val engine = app.downloadEngine
     val repository = app.libraryRepository
     val storage = app.storageUsageService

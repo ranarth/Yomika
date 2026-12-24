@@ -76,7 +76,7 @@ private const val BG_STORE_SIDE = 2560
 
 // Resolving filesDir stats the disk (ContextImpl.ensurePrivateDirExists), so the
 // folder is resolved once by the identity of the application context and then
-// reused — never during composition. MiruApp warms it on IO at startup. A
+// reused — never during composition. YomikaApp warms it on IO at startup. A
 // different storage root means a different application context.
 private val presetBgDirOwner = java.util.concurrent.atomic.AtomicReference<Context?>(null)
 private val presetBgDirValue = java.util.concurrent.atomic.AtomicReference<File?>(null)

@@ -39,7 +39,7 @@ object ViewStateStore {
 }
 
 // Per-book view state (chapter filter) is keyed by bookUrl; the data layer that
-// removes a book has no Context, so it reuses the prefs MiruApp initialized at
+// removes a book has no Context, so it reuses the prefs YomikaApp initialized at
 // startup.
 fun removePersistedState(key: String) {
     ViewStateStore.remove(key)

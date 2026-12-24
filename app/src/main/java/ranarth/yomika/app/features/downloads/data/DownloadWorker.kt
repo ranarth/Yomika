@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.PowerManager
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.R
 import ranarth.yomika.core.log.MiruLog
 import kotlin.coroutines.cancellation.CancellationException
@@ -25,14 +25,14 @@ class DownloadWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
-        val app = applicationContext as? MiruApp ?: return Result.failure()
+        val app = applicationContext as? YomikaApp ?: return Result.failure()
         val engine = app.downloadEngine
         val bookId = inputData.getLong(KEY_BOOK_ID, -1L)
         if (bookId <= 0) return Result.failure()
         // A page queue can outlive the screen; keep the CPU awake so the
         // WorkManager job actually progresses through its retries in Doze.
         val wakeLock = (applicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager)
-            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MiruTime:download:$bookId")
+            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Yomika:download:$bookId")
             ?.apply {
                 setReferenceCounted(false)
                 acquire(WAKE_LOCK_TIMEOUT_MS)
@@ -169,7 +169,7 @@ class DownloadWorker(
     }
 
     private suspend fun notifySourceAction(
-        app: MiruApp,
+        app: YomikaApp,
         engine: DownloadEngine,
         bookId: Long,
         title: String,

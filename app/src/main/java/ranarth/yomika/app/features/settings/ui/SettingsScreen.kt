@@ -81,7 +81,7 @@ fun SettingsScreen(
     val locale = LocalMiruLocale.current
     val context = LocalContext.current
     val storage = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).storageUsageService
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).storageUsageService
     }
     var storageTotal by remember { mutableStateOf(0L) }
     // "…" until storage.refresh() returns: a 0 B summary would be a lie.

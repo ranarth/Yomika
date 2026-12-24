@@ -16,7 +16,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.exoplayer.ExoPlayer
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.design.loadThemePrefs
 import ranarth.yomika.app.features.reader.domain.ReadingSessionTracker
 import ranarth.yomika.app.features.video.data.VideoSourceRepository
@@ -58,7 +58,7 @@ class VideoPlayerActivity : ComponentActivity() {
     // and Dashboard aggregates include video without a new kind/schema.
     private val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val playbackSession: VideoPlaybackSession by lazy {
-        val repo = (application as MiruApp).libraryRepository
+        val repo = (application as YomikaApp).libraryRepository
         VideoPlaybackSession(
             tracker = ReadingSessionTracker(
                 resolveIds = { bookUrl, chapterIndex ->
@@ -88,7 +88,7 @@ class VideoPlayerActivity : ComponentActivity() {
         }
         request = next
 
-        val app = application as MiruApp
+        val app = application as YomikaApp
         repository = VideoSourceRepository(
             provider = app.pluginBookProvider,
             library = app.libraryRepository,

@@ -3,7 +3,7 @@ package ranarth.yomika.app.features.video.data
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,7 +18,7 @@ object VideoDownloadActions {
 /** Notification actions for the video download service. */
 class VideoDownloadActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val app = context.applicationContext as? MiruApp ?: return
+        val app = context.applicationContext as? YomikaApp ?: return
         val action = intent.action ?: return
         val pending = goAsync()
         // Manager creation and every manager call belong to the main thread.

@@ -8,7 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.provider.DocumentsContract
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.R
 import ranarth.yomika.core.log.MiruLog
 import ranarth.yomika.app.features.settings.data.AppSettings
@@ -204,7 +204,7 @@ class BackupOperationService : Service() {
     }
 
     private suspend fun runBackup(request: BackupOperationRequest): BackupResult {
-        val app = application as MiruApp
+        val app = application as YomikaApp
         val requestedUri = Uri.parse(request.uri)
         // A killed manual backup into a tree folder can leave a stale `.part`.
         // The auto worker already does this; manual tree backups did not.
@@ -266,7 +266,7 @@ class BackupOperationService : Service() {
     }
 
     private suspend fun runRestore(request: BackupOperationRequest): RestoreApplyResult {
-        val app = application as MiruApp
+        val app = application as YomikaApp
         val input = contentResolver.openInputStream(Uri.parse(request.uri))
             ?: return RestoreApplyResult(applied = false, error = "Cannot open backup file")
         return input.use { stream ->
@@ -292,7 +292,7 @@ class BackupOperationService : Service() {
 
     private fun persistManualTimestamp(auto: Boolean) {
         runCatching {
-            val app = application as MiruApp
+            val app = application as YomikaApp
             // Snapshot base: a manual backup must not roll back settings edits
             // that are still inside the debounced save window.
             val current = AppSettings.persistedSnapshot()

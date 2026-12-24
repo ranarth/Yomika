@@ -14,13 +14,15 @@ data class BackupFileInfo(
 /**
  * Pure naming/rotation rules shared by the SAF helper and unit tests.
  *
- * Only files this app creates are ever deleted: `mirutime-backup-...` and
- * `mirutime-auto-...`. Anything else in the user's tree is left alone.
+ * Only files this app creates are ever deleted: `yomika-backup-...` and
+ * `yomika-auto-...` (legacy `mirutime-...` names from before the rebrand
+ * are still recognised so old backups rotate too). Anything else in the
+ * user's tree is left alone.
  */
 object BackupRotation {
     private val FileNameFormat = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
-    private val AppBackupName = Regex("""^mirutime-(backup|auto)-\d{8}-\d{6}\.zip$""")
-    private val AppPartName = Regex("""^mirutime-(backup|auto)-\d{8}-\d{6}\.zip\.part$""")
+    private val AppBackupName = Regex("""^(?:yomika|mirutime)-(backup|auto)-\d{8}-\d{6}\.zip$""")
+    private val AppPartName = Regex("""^(?:yomika|mirutime)-(backup|auto)-\d{8}-\d{6}\.zip\.part$""")
 
     const val PartSuffix = ".part"
 
@@ -34,7 +36,7 @@ object BackupRotation {
         val timestamp = FileNameFormat.format(
             Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()),
         )
-        return "mirutime-${if (auto) "auto" else "backup"}-$timestamp.zip"
+        return "yomika-${if (auto) "auto" else "backup"}-$timestamp.zip"
     }
 
     fun partName(finalName: String): String = "$finalName$PartSuffix"

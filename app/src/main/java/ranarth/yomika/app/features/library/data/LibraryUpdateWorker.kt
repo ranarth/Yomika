@@ -3,7 +3,7 @@ package ranarth.yomika.app.features.library.data
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.core.log.MiruLog
 import ranarth.yomika.app.features.settings.data.AppSettings
 import kotlin.coroutines.cancellation.CancellationException
@@ -20,7 +20,7 @@ class LibraryUpdateWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val app = applicationContext as? MiruApp ?: return Result.failure()
+        val app = applicationContext as? YomikaApp ?: return Result.failure()
         // A disabled setting must win over work that was already queued.
         if (!AppSettings.persistedSnapshot().libraryAutoUpdate) return Result.success()
 

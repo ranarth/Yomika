@@ -19,7 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import kotlinx.coroutines.launch
 
 /**
@@ -67,7 +67,7 @@ class PlayerLabActivity : ComponentActivity() {
                 capture = "capturing…"
                 scope.launch {
                     capture = format(
-                        (application as MiruApp).pluginGraph.captureDebug(
+                        (application as YomikaApp).pluginGraph.captureDebug(
                             url.trim(),
                             click,
                             clickPlan(),
@@ -80,7 +80,7 @@ class PlayerLabActivity : ComponentActivity() {
                     "capture" -> {
                         capture = "capturing…"
                         capture = format(
-                            (application as MiruApp).pluginGraph.captureDebug(
+                            (application as YomikaApp).pluginGraph.captureDebug(
                                 auto ?: return@LaunchedEffect,
                                 autoClick,
                                 autoClicks,
@@ -91,7 +91,7 @@ class PlayerLabActivity : ComponentActivity() {
                     "manual" -> {
                         capture = "visible capture…"
                         capture = format(
-                            (application as MiruApp).pluginGraph.captureDebug(
+                            (application as YomikaApp).pluginGraph.captureDebug(
                                 auto ?: return@LaunchedEffect,
                                 clickSelector = null,
                                 clicks = emptyList(),
@@ -153,7 +153,7 @@ class PlayerLabActivity : ComponentActivity() {
                             capture = "visible capture…"
                             scope.launch {
                                 capture = format(
-                                    (application as MiruApp).pluginGraph.captureDebug(
+                                    (application as YomikaApp).pluginGraph.captureDebug(
                                         url.trim(),
                                         manual = true,
                                     ),

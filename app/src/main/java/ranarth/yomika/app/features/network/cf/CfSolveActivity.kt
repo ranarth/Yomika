@@ -7,7 +7,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.R
 import ranarth.yomika.app.features.settings.data.AppLanguage
 import ranarth.yomika.app.features.settings.data.AppSettings
@@ -39,7 +39,7 @@ class CfSolveActivity : ComponentActivity() {
             bookId = intent.getLongExtra(EXTRA_BOOK_ID, -1L),
             rawUrl = intent.getStringExtra(EXTRA_SOURCE_URL),
         )
-        val app = application as? MiruApp
+        val app = application as? YomikaApp
         if (request == null || app == null) {
             toast(R.string.cf_solve_failed)
             finish()

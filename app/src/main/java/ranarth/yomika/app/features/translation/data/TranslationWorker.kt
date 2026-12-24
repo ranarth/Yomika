@@ -3,7 +3,7 @@ package ranarth.yomika.app.features.translation.data
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.core.log.MiruLog
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -18,7 +18,7 @@ class TranslationWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
-        val app = applicationContext as? MiruApp ?: return Result.failure()
+        val app = applicationContext as? YomikaApp ?: return Result.failure()
         val bookId = inputData.getLong(KEY_BOOK_ID, -1L)
         if (bookId <= 0) return Result.failure()
         val attempt = runAttemptCount + 1

@@ -16,7 +16,7 @@ object WebviewScripts {
 
     const val HTML: String = "document.documentElement.outerHTML"
 
-    const val PROBE_JSON: String = "JSON.stringify(window.__miruProbe||null)"
+    const val PROBE_JSON: String = "JSON.stringify(window.__yomikaProbe||null)"
 
     const val LOCAL_STORAGE: String = "JSON.stringify(Object.assign({}, localStorage))"
 
@@ -57,8 +57,8 @@ object WebviewScripts {
      */
     val PROBE: String = """
         (function(){
-          if (window.__miruProbe) return;
-          var P = window.__miruProbe = {fetch:[],xhr:[],dom:[],perf:[],blob:[],sw:null};
+          if (window.__yomikaProbe) return;
+          var P = window.__yomikaProbe = {fetch:[],xhr:[],dom:[],perf:[],blob:[],sw:null};
           function push(a, x, max){ try { if (a.length < max) a.push(x); } catch(e){} }
           try {
             var sw = navigator.serviceWorker;

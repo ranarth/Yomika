@@ -24,10 +24,11 @@ class BackupOrchestrationTest {
         val manual = BackupRotation.fileName(millis, auto = false)
         val auto = BackupRotation.fileName(millis, auto = true)
 
-        assertEquals("mirutime-backup-20261023-194507.zip", manual)
-        assertEquals("mirutime-auto-20261023-194507.zip", auto)
+        assertEquals("yomika-backup-20261023-194507.zip", manual)
+        assertEquals("yomika-auto-20261023-194507.zip", auto)
         assertTrue(BackupRotation.isAppBackup(manual))
         assertTrue(BackupRotation.isAppBackup(auto))
+        assertTrue(BackupRotation.isAppBackup("mirutime-backup-20261023-194507.zip"))
         assertFalse(BackupRotation.isAppBackup("holiday.zip"))
         assertFalse(BackupRotation.isAppBackup("mirutime-backup-20261023-194507.zip.bak"))
     }

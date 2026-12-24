@@ -78,7 +78,7 @@ enum class StorageBucket { Database, Images, NovelCache, MangaCache, MangaTransl
 
 // Application settings. Every value is Compose snapshot
 // state, so screens recompose on change and values survive navigation.
-// MiruApp loads PersistedSettings synchronously before the first screen and a
+// YomikaApp loads PersistedSettings synchronously before the first screen and a
 // debounced snapshotFlow writes durable changes back through SettingsStore.
 // Selection sheets, dialogs and drafts stay in their screen's local state and
 // never enter this object.
@@ -336,7 +336,7 @@ object AppSettings {
     var exportDirectory by mutableStateOf("")
 
     // SEARCH_INDEX_VERSION: which `book_search` content this install has.
-    // MiruApp backfills the FTS index when the stored value is behind.
+    // YomikaApp backfills the FTS index when the stored value is behind.
     var searchIndexVersion by mutableIntStateOf(0)
 
     // Effective regex rules of a novel: global + its own, each list projected
@@ -449,7 +449,7 @@ object AppSettings {
         return scopes.singleOrNull() ?: RegexRuleScope.Both
     }
 
-    // Persisted fields only. Used by MiruApp's snapshotFlow writer and by tests;
+    // Persisted fields only. Used by YomikaApp's snapshotFlow writer and by tests;
     // Compose-only state (selection sheets, scroll, ...) never enters the store.
     fun persistedSnapshot(): PersistedSettings = PersistedSettings(
         appLanguage = appLanguage,

@@ -3,7 +3,7 @@ package ranarth.yomika.app.features.downloads.data
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 /** Notification actions. Work stays in the engine/WorkManager, not here. */
 class DownloadActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val app = context.applicationContext as? MiruApp ?: return
+        val app = context.applicationContext as? YomikaApp ?: return
         val bookId = intent.getLongExtra(DownloadNotificationActions.EXTRA_BOOK_ID, -1L)
         if (bookId <= 0) return
         val engine = app.downloadEngine

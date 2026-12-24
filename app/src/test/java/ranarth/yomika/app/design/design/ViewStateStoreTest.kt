@@ -17,8 +17,8 @@ class ViewStateStoreTest {
 
     @Test
     fun `view state uses the warmed ViewStateStore instance`() {
-        val persistedStateSource = source("dev/mirutime/app/design/PersistedState.kt")
-        val appSource = source("dev/mirutime/app/MiruApp.kt")
+        val persistedStateSource = source("ranarth/yomika/app/design/design/PersistedState.kt")
+        val appSource = source("ranarth/yomika/app/app/YomikaApp.kt")
 
         // ViewStateStore must own the SharedPreferences instance
         assertTrue(persistedStateSource.contains("object ViewStateStore"))
@@ -34,10 +34,10 @@ class ViewStateStoreTest {
             rememberFun.contains("context.applicationContext.getSharedPreferences"),
         )
 
-        // MiruApp must pre-warm ViewStateStore in onCreate on Dispatchers.IO
+        // YomikaApp must pre-warm ViewStateStore in onCreate on Dispatchers.IO
         assertTrue(
-            "MiruApp must initialize ViewStateStore on startup",
-            appSource.contains("ViewStateStore.init(this@MiruApp)"),
+            "YomikaApp must initialize ViewStateStore on startup",
+            appSource.contains("ViewStateStore.init(this@YomikaApp)"),
         )
     }
 }

@@ -207,7 +207,7 @@ fun DataSettingsScreen(contentPadding: PaddingValues) {
     val locale = LocalMiruLocale.current
     val context = LocalContext.current
     val storage = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).storageUsageService
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).storageUsageService
     }
     val scope = rememberCoroutineScope()
     var usage by remember { mutableStateOf(StorageUsage.Empty) }

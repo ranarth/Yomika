@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
                 databaseChecked = false
                 databaseFailure = withContext(Dispatchers.IO) {
                     runCatching {
-                        (application as MiruApp).probeLibraryDatabase()
+                        (application as YomikaApp).probeLibraryDatabase()
                     }.exceptionOrNull()
                 }
                 databaseChecked = true
@@ -222,7 +222,7 @@ class MainActivity : ComponentActivity() {
                 // The in-app browser presents the same UA the plugin client
                 // sends, or its cf_clearance is bound to a different fingerprint.
                 val userAgentFor = remember {
-                    val graph = (application as MiruApp).pluginGraph
+                    val graph = (application as YomikaApp).pluginGraph
                     graph::userAgentFor
                 }
                 CompositionLocalProvider(

@@ -120,15 +120,20 @@ class RecoverySweeper(
     }
 
     private fun isSweepableTemp(name: String): Boolean =
-        (name.startsWith(EPUB_EXPORT_PREFIX) && name.endsWith(".epub")) ||
+        ((name.startsWith(EPUB_EXPORT_PREFIX) || name.startsWith(LEGACY_EPUB_EXPORT_PREFIX)) &&
+            name.endsWith(".epub")) ||
             (name.startsWith(IMPORT_TEMP_PREFIX) && name.endsWith(".tmp")) ||
-            (name.startsWith(BACKUP_TEMP_PREFIX) && name.endsWith(".tmp"))
+            ((name.startsWith(BACKUP_TEMP_PREFIX) || name.startsWith(LEGACY_BACKUP_TEMP_PREFIX)) &&
+                name.endsWith(".tmp"))
 
     private companion object {
         const val IMPORT_STAGING_PREFIX = ".import-"
-        const val EPUB_EXPORT_PREFIX = "miru-epub-"
+        const val EPUB_EXPORT_PREFIX = "yomika-epub-"
+        // Pre-rebrand temp prefixes, still swept so old leftovers are cleaned.
+        const val LEGACY_EPUB_EXPORT_PREFIX = "miru-epub-"
         const val IMPORT_TEMP_PREFIX = "local-import-"
-        const val BACKUP_TEMP_PREFIX = "mirutime-backup-"
+        const val BACKUP_TEMP_PREFIX = "yomika-backup-"
+        const val LEGACY_BACKUP_TEMP_PREFIX = "mirutime-backup-"
         val LOCAL_INSTALL_IDS = listOf("local-books", "local-manga")
         const val DEFAULT_STALE_TEMP_MS = 24L * 60 * 60 * 1000
     }

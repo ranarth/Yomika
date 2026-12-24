@@ -131,7 +131,7 @@ internal class BookCbzExporter(
                             }
                         }
                         .iterator()
-                    val temp = File(tempDir, "miru-cbz-${chapter.index}-${System.nanoTime()}.cbz")
+                    val temp = File(tempDir, "yomika-cbz-${chapter.index}-${System.nanoTime()}.cbz")
                     try {
                         temp.outputStream().use { stream ->
                             writeCbzPages(

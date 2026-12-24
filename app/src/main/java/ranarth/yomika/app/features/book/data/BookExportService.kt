@@ -9,7 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.provider.DocumentsContract
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.R
 import ranarth.yomika.app.features.settings.data.AppLanguage
 import ranarth.yomika.app.features.settings.data.AppSettings
@@ -248,12 +248,12 @@ class BookExportService : Service() {
     }
 
     private suspend fun runEpub(request: BookExportRequest): EpubExportResult {
-        val app = application as MiruApp
+        val app = application as YomikaApp
         val target = Uri.parse(request.uri)
         // Export into a local temp file first: a failed/cancelled export must
         // not leave a half-written or empty EPUB at the SAF URI.
         val temp = runCatching {
-            File.createTempFile("miru-epub-", ".epub", cacheDir)
+            File.createTempFile("yomika-epub-", ".epub", cacheDir)
         }.getOrNull() ?: return EpubExportResult.Failure("Cannot create a temporary export file")
         // CreateDocument may hand back an EXISTING file the user agreed to
         // replace. Until the copy truncates it, its bytes are still theirs, so
@@ -296,7 +296,7 @@ class BookExportService : Service() {
     }
 
     private suspend fun runCbz(request: BookExportRequest): CbzExportResult {
-        val app = application as MiruApp
+        val app = application as YomikaApp
         return app.bookCbzExporter.export(
             bookUrl = request.bookUrl,
             target = SafCbzOutput(this, Uri.parse(request.uri)),

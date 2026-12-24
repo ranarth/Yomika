@@ -2,7 +2,7 @@ package ranarth.yomika.app.features.settings.backup
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.features.settings.data.AppSettings
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,7 +17,7 @@ import org.junit.runner.RunWith
 class AutoBackupSchedulerInstrumentedTest {
     @Test
     fun disablingAutoBackupKeepsUnpersistedEdits() {
-        val app = ApplicationProvider.getApplicationContext<MiruApp>()
+        val app = ApplicationProvider.getApplicationContext<YomikaApp>()
         val previous = AppSettings.persistedSnapshot()
         try {
             AppSettings.applyPersisted(

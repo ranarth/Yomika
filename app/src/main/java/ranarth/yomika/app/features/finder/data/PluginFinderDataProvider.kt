@@ -211,6 +211,8 @@ class PluginFinderDataProvider(
             }
             return pageResult.withMembership()
         }
+        // Legacy Kotatsu source ids (integration removed): no catalogue.
+        if (isLegacyKotatsuId(sourceId)) return CatalogPage(books = emptyList(), hasMore = false)
         OpdsSources.catalogIdOf(sourceId)?.let {
             // The catalogue screen pages OPDS through OpdsCatalogSession; this
             // branch is the one-shot path (global search, other callers): one
@@ -472,6 +474,7 @@ class PluginFinderDataProvider(
         // OPDS feeds expose no plugin filter schema; an empty schema is honest,
         // an error would block the filter sheet for a working source.
         if (OpdsSources.catalogIdOf(sourceId) != null) return Outcome.Ok(emptyList())
+        if (isLegacyKotatsuId(sourceId)) return Outcome.Ok(emptyList())
         return loadFilterSchema(sourceId, graph.source(sourceId), filterSchemas)
     }
 
@@ -494,6 +497,7 @@ class PluginFinderDataProvider(
             }
             return withMembership(books)
         }
+        if (isLegacyKotatsuId(sourceId)) return emptyList()
         OpdsSources.catalogIdOf(sourceId)?.let {
             val books = opdsQueryPage(sourceId, CatalogFilters(query = query)).books.take(40)
             recordBooks(sourceId, books)
@@ -631,6 +635,7 @@ class PluginFinderDataProvider(
     // wins, then the plugin's own metadata. Local/unknown ids have no site.
     override fun baseUrl(id: String): String {
         if (LocalSources.isLocal(id)) return ""
+        if (isLegacyKotatsuId(id)) return ""
         graph.baseUrlOverride(id)?.let { return it }
         val pluginBase = graph.installed.value
             .firstOrNull { it.id == id }
@@ -703,6 +708,7 @@ class PluginFinderDataProvider(
     override suspend fun settingsSchema(id: String): Outcome<List<PluginSetting>> {
         if (LocalSources.isLocal(id)) return Outcome.Ok(emptyList())
         if (OpdsSources.catalogIdOf(id) != null) return Outcome.Ok(emptyList())
+        if (isLegacyKotatsuId(id)) return Outcome.Ok(emptyList())
         return try {
             loadPluginSettings(
                 sourceId = id,
@@ -925,7 +931,7 @@ class PluginFinderDataProvider(
         }
     }
 
-    // Synchronous by interface contract, so the debounced writer in MiruApp
+    // Synchronous by interface contract, so the debounced writer in YomikaApp
     // persists these edits off the main thread.
     override fun savePreset(sourceId: String, preset: FilterPreset) {
         AppSettings.filterPresets[sourceId] = mergePresets(presets(sourceId), preset)
@@ -1453,9 +1459,9 @@ private val OSD_TEMPLATE_ATTRIBUTE = Regex("""\btemplate\s*=\s*["']([^"']*)["']"
 // template resolves against the document itself. The token survives the URI
 // parse, which rejects a literal `{searchTerms}`.
 internal fun resolveUrlAgainst(documentUrl: String, template: String): String {
-    val marked = template.replace(SEARCH_TERMS, "miru-search-terms")
+    val marked = template.replace(SEARCH_TERMS, "yomika-search-terms")
     val resolved = runCatching { URI(documentUrl).resolve(marked).toString() }.getOrDefault(marked)
-    return resolved.replace("miru-search-terms", SEARCH_TERMS)
+    return resolved.replace("yomika-search-terms", SEARCH_TERMS)
 }
 
 // A plugin may declare a cover as an absolute URL, a protocol-relative
@@ -1606,3 +1612,8 @@ internal fun CoreContentType.toAppType(): ContentType = when (this) {
     CoreContentType.VIDEO -> ContentType.Video
     CoreContentType.AUDIO -> ContentType.Audio
 }
+// Kotatsu integration was removed; ids persisted by older builds
+// (pinned sources, library rows) must degrade to empty results
+// instead of being treated as Lua plugin ids.
+internal fun isLegacyKotatsuId(sourceId: String?): Boolean =
+    sourceId?.startsWith("kotatsu:") == true

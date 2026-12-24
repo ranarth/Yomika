@@ -218,33 +218,33 @@ fun MiruShell(
 ) {
     val context = LocalContext.current
     val readerGraph = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).readerGraph
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).readerGraph
     }
     val pluginProvider = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).finderProvider
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).finderProvider
     }
     val pluginBookProvider = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).pluginBookProvider
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).pluginBookProvider
     }
     val opdsController = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).opdsController
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).opdsController
     }
     // Plugins read a localStorage sign-in from the same store the in-app
     // browser fills (get_localStorage).
     val localStorageSync = remember(context) {
         WebViewLocalStorageSync(
-            (context.applicationContext as ranarth.yomika.app.MiruApp).pluginGraph.keyValueStore,
+            (context.applicationContext as ranarth.yomika.app.YomikaApp).pluginGraph.keyValueStore,
         )
     }
     val opdsCatalogs by opdsController.catalogs.collectAsState()
     val downloadEngine = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).downloadEngine
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).downloadEngine
     }
     val videoDownloadManager = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).videoDownloadManager
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).videoDownloadManager
     }
     val videoRepository = remember(context) {
-        val app = context.applicationContext as ranarth.yomika.app.MiruApp
+        val app = context.applicationContext as ranarth.yomika.app.YomikaApp
         VideoSourceRepository(
             provider = app.pluginBookProvider,
             library = app.libraryRepository,
@@ -253,25 +253,25 @@ fun MiruShell(
         )
     }
     val bookEpubExporter = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).bookEpubExporter
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).bookEpubExporter
     }
     val bookCbzExporter = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).bookCbzExporter
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).bookCbzExporter
     }
     val catalogSessions = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).catalogSessions
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).catalogSessions
     }
     val migrationGraph = remember(context) {
-        (context.applicationContext as ranarth.yomika.app.MiruApp).migrationGraph
+        (context.applicationContext as ranarth.yomika.app.YomikaApp).migrationGraph
     }
     val localBooksName = stringResource(R.string.finder_local_books_title)
     val localMangaName = stringResource(R.string.finder_local_manga_title)
     // Names are cached, so the first frame already has them; collecting keeps
     // cards right after an install, uninstall or rename too.
-    val pluginNames by (context.applicationContext as ranarth.yomika.app.MiruApp)
+    val pluginNames by (context.applicationContext as ranarth.yomika.app.YomikaApp)
         .pluginGraph.pluginNames.collectAsState()
     val libraryProvider = remember(context, localBooksName, localMangaName, pluginNames) {
-        val app = context.applicationContext as ranarth.yomika.app.MiruApp
+        val app = context.applicationContext as ranarth.yomika.app.YomikaApp
         RoomLibraryDataProvider(
             library = app.libraryRepository,
             coverStore = app.coverStore,
@@ -286,7 +286,7 @@ fun MiruShell(
                     localBooks = localBooksName,
                     localManga = localMangaName,
                     opdsCatalogName = { catalogId ->
-                        (context.applicationContext as ranarth.yomika.app.MiruApp)
+                        (context.applicationContext as ranarth.yomika.app.YomikaApp)
                             .opdsController.catalogs.value
                             .firstOrNull { it.id == catalogId }
                             ?.name
@@ -296,7 +296,7 @@ fun MiruShell(
         )
     }
     val dashboardProvider = remember(context, localBooksName, localMangaName, pluginNames) {
-        val app = context.applicationContext as ranarth.yomika.app.MiruApp
+        val app = context.applicationContext as ranarth.yomika.app.YomikaApp
         RoomDashboardDataProvider(
             library = app.libraryRepository,
             coverStore = app.coverStore,
@@ -307,7 +307,7 @@ fun MiruShell(
                     localBooks = localBooksName,
                     localManga = localMangaName,
                     opdsCatalogName = { catalogId ->
-                        (context.applicationContext as ranarth.yomika.app.MiruApp)
+                        (context.applicationContext as ranarth.yomika.app.YomikaApp)
                             .opdsController.catalogs.value
                             .firstOrNull { it.id == catalogId }
                             ?.name
@@ -319,7 +319,7 @@ fun MiruShell(
     val updateService = remember(context) {
         LibraryUpdateService(
             provider = BookRefreshPortAdapter(pluginBookProvider),
-            library = (context.applicationContext as ranarth.yomika.app.MiruApp).libraryRepository,
+            library = (context.applicationContext as ranarth.yomika.app.YomikaApp).libraryRepository,
         )
     }
     val shellScope = rememberCoroutineScope()
@@ -408,7 +408,7 @@ fun MiruShell(
                 FinderSearchCache.clear()
                 dataRevision++
                 restoreRevision++
-                (context.applicationContext as ranarth.yomika.app.MiruApp)
+                (context.applicationContext as ranarth.yomika.app.YomikaApp)
                     .refreshCoversAfterRestore()
                 MiruLog.event("nav", "data-revision", "rev" to dataRevision, "reason" to "restore")
             }
@@ -874,7 +874,7 @@ fun MiruShell(
                         navController.navigate(WebViewRoute.build(url, ""))
                     },
                     onSolveCf = { url ->
-                        val graph = (context.applicationContext as ranarth.yomika.app.MiruApp)
+                        val graph = (context.applicationContext as ranarth.yomika.app.YomikaApp)
                             .pluginGraph
                         val target = cfTarget(url, null)
                         target != null && solveCfChallenge(
@@ -897,7 +897,7 @@ fun MiruShell(
                 ),
             ) { entry ->
                 val sourceId = entry.arguments?.getString("sourceId")?.let(Uri::decode).orEmpty()
-                val installed by (context.applicationContext as ranarth.yomika.app.MiruApp)
+                val installed by (context.applicationContext as ranarth.yomika.app.YomikaApp)
                     .pluginGraph.installed.collectAsState()
                 val sourceName = installed.firstOrNull { it.id == sourceId }?.name
                 SourceCatalogScreen(
@@ -924,7 +924,7 @@ fun MiruShell(
                     onBackAction = { catalogBackAction = it },
                     onRefreshAction = { catalogRefreshAction = it },
                     onSolveCf = { challenge ->
-                        val graph = (context.applicationContext as ranarth.yomika.app.MiruApp)
+                        val graph = (context.applicationContext as ranarth.yomika.app.YomikaApp)
                             .pluginGraph
                         val target = cfTarget(
                             url = challenge.url ?: graph.baseUrlOverride(sourceId),
@@ -963,7 +963,7 @@ fun MiruShell(
                 val sourceId = entry.arguments?.getString("sourceId")?.let(Uri::decode).orEmpty()
                 // Read the current manager on navigation: a provider or key
                 // change rebuilds it and the next browser session picks it up.
-                val translationManager = (context.applicationContext as ranarth.yomika.app.MiruApp)
+                val translationManager = (context.applicationContext as ranarth.yomika.app.YomikaApp)
                     .translationGraph
                     .manager
                 WebViewScreen(
@@ -1015,7 +1015,7 @@ fun MiruShell(
                         )
                     },
                     onSolveCf = { url ->
-                        val graph = (context.applicationContext as ranarth.yomika.app.MiruApp)
+                        val graph = (context.applicationContext as ranarth.yomika.app.YomikaApp)
                             .pluginGraph
                         val target = cfTarget(url, null)
                         target != null && solveCfChallenge(
@@ -1165,7 +1165,7 @@ fun MiruShell(
                         )
                     },
                     onSolveChallenge = { url, host ->
-                        val graph = (context.applicationContext as ranarth.yomika.app.MiruApp)
+                        val graph = (context.applicationContext as ranarth.yomika.app.YomikaApp)
                             .pluginGraph
                         val target = cfTarget(url, host)
                         target != null && solveCfChallenge(
@@ -1199,7 +1199,7 @@ fun MiruShell(
                         navController.navigate(WebViewRoute.build(url, ""))
                     },
                     onSolveCf = { url ->
-                        val graph = (context.applicationContext as ranarth.yomika.app.MiruApp)
+                        val graph = (context.applicationContext as ranarth.yomika.app.YomikaApp)
                             .pluginGraph
                         val target = cfTarget(url, null)
                         target != null && solveCfChallenge(

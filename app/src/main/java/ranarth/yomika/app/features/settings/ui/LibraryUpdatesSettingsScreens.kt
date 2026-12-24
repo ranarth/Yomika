@@ -27,7 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
 import ranarth.yomika.app.BuildConfig
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.R
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.AppBottomSheet
@@ -159,7 +159,7 @@ fun UpdatesSettingsScreen(contentPadding: PaddingValues) {
     var intervalSheet by remember { mutableStateOf(false) }
     var checkOpen by remember { mutableStateOf(false) }
     val appUpdateFetch = remember(context) {
-        val graph = (context.applicationContext as MiruApp).pluginGraph
+        val graph = (context.applicationContext as YomikaApp).pluginGraph
         AppReleaseFetch { url, headers, timeoutMs ->
             graph.fetchRemote(url, headers, timeoutMs, followRedirects = true)
         }

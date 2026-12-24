@@ -10,7 +10,7 @@ import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import androidx.media3.exoplayer.scheduler.Scheduler
 import ranarth.yomika.app.MainActivity
-import ranarth.yomika.app.MiruApp
+import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.R
 import ranarth.yomika.app.features.video.data.VideoDownloadActionReceiver
 import ranarth.yomika.app.features.video.data.VideoDownloadActions
@@ -29,7 +29,7 @@ class VideoDownloadService : DownloadService(
     R.string.video_dl_channel_desc,
 ) {
     override fun getDownloadManager() =
-        (application as MiruApp).videoDownloadManager.downloadManager
+        (application as YomikaApp).videoDownloadManager.downloadManager
 
     override fun onCreate() {
         super.onCreate()
