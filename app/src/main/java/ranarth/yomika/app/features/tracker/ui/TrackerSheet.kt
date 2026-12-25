@@ -299,23 +299,28 @@ fun TrackerSheet(
                             color = Color.White,
                         )
                     }
+                    // No clip on this column: clipping the clickable area
+                    // cut the first glyph / top of long bold titles. The
+                    // start/top padding keeps text clear of the badge and
+                    // drag handle instead.
                     Column(
                         Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(MiruRadius.Inner))
                             .clickable(
                                 enabled = state.connected && !searching,
                                 role = Role.Button,
                             ) {
                                 query = malTitle
                                 searching = true
-                            },
+                            }
+                            .padding(start = 4.dp, top = 2.dp, bottom = 2.dp),
                     ) {
                         Text(
                             if (searching || !state.connected) bookTitle else malTitle,
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
+                                lineHeight = 18.sp,
                             ),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
@@ -409,25 +414,6 @@ fun TrackerSheet(
                                     }
                                     statusPickerOpen = false
                                 },
-                            )
-                        }
-                        if (existing != null) {
-                            Text(
-                                stringResource(R.string.trk_unlink),
-                                style = TextStyle(
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                ),
-                                color = extra.muted,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
-                                    .align(Alignment.CenterHorizontally)
-                                    .clip(RoundedCornerShape(50))
-                                    .clickable(role = Role.Button) {
-                                        TrackerStore.removeEntry(bookUrl)
-                                        onClose()
-                                    }
-                                    .padding(horizontal = MiruSpace.M, vertical = 2.dp),
                             )
                         }
                     }

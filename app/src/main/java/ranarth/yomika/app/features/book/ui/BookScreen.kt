@@ -2853,7 +2853,7 @@ private fun EditTitleSheet(
 }
 
 // Book header card: cover left, texts right, the shelf chip pinned to the
-// bottom of the text column, then a hairline and the genre/tag pool — one
+// bottom of the text column, then the genre/tag pool directly below — one
 // plate instead of three loose blocks (card + shelf row + chip strip). The
 // title is tap → global search, long-press → copy to the clipboard.
 @OptIn(ExperimentalFoundationApi::class)
@@ -3080,8 +3080,8 @@ private fun AnnounceCard(
         }
         val shownGenres = genres.distinct()
         if (shownGenres.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(MiruSpace.M))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            // Genre row sits directly under the cover/status header with
+            // no divider above or below it.
             Spacer(modifier = Modifier.height(MiruSpace.S))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
                 // Translated names can collide even when the sources differ:
@@ -3091,8 +3091,6 @@ private fun AnnounceCard(
         }
         if (!catalogEntry) {
             Spacer(modifier = Modifier.height(MiruSpace.M))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(MiruSpace.S))
             val shelfButton: @Composable (Modifier) -> Unit = { modifier ->
                 MiruCompactButton(
                     icon = Icons.Filled.DriveFileMove,
