@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +37,8 @@ import ranarth.yomika.uikit.MiruActionRow
 import ranarth.yomika.uikit.MiruRowDivider
 import ranarth.yomika.uikit.SettingsPage
 import ranarth.yomika.app.features.updates.data.AppRelease
+import ranarth.yomika.app.features.updates.data.AppUpdateResult
+import ranarth.yomika.app.features.updates.ui.AppUpdateDialog
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -75,6 +78,7 @@ fun AboutSettingsScreen(contentPadding: PaddingValues) {
     }
     val scope = rememberCoroutineScope()
     var exportingLogs by remember { mutableStateOf(false) }
+    var previewingUpdate by remember { mutableStateOf(false) }
     val exportLogs = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/plain"),
     ) { uri ->
@@ -138,6 +142,13 @@ fun AboutSettingsScreen(contentPadding: PaddingValues) {
                     subtitle = stringResource(R.string.st_about_report_desc),
                     onClick = { open(AppRelease.NewIssueUrl) },
                 )
+                MiruRowDivider()
+                MiruActionRow(
+                    icon = Icons.Filled.Refresh,
+                    title = stringResource(R.string.st_about_preview_update),
+                    subtitle = stringResource(R.string.st_about_preview_update_desc),
+                    onClick = { previewingUpdate = true },
+                )
             }
         }
         item(key = "support") {
@@ -179,5 +190,20 @@ fun AboutSettingsScreen(contentPadding: PaddingValues) {
                 )
             }
         }
+    }
+    if (previewingUpdate) {
+        // Visual preview only: sample data, and Update just closes instead
+        // of opening a release, so it is safe to tap while testing.
+        AppUpdateDialog(
+            update = AppUpdateResult.Available(
+                version = "v9.9.9 (preview)",
+                url = AppRelease.ReleasesUrl,
+                name = "Preview",
+                body = resources.getString(R.string.st_about_preview_update_notes),
+                sizeBytes = 66_700_000L,
+            ),
+            onCancel = { previewingUpdate = false },
+            onUpdate = { previewingUpdate = false },
+        )
     }
 }
