@@ -168,7 +168,7 @@ class MainActivity : ComponentActivity() {
                 if (AppLanguage.needsRecreate(current, appLanguage)) recreate()
             }
             var themeMode by rememberSaveable {
-                mutableStateOf(savedMode?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.Paper)
+                mutableStateOf(ThemeMode.fromSaved(savedMode) ?: ThemeMode.SoftSepiaFolio)
             }
             var customBg by rememberSaveable { mutableStateOf(savedBg) }
             // Saved backgrounds (local copies, see ThemeStorage.kt). The
@@ -182,9 +182,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(themeRevision) {
                 if (themeRevision == 0L) return@LaunchedEffect
                 val (mode, bg) = loadThemePrefs(applicationContext)
-                themeMode = mode
-                    ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-                    ?: ThemeMode.Paper
+                themeMode = ThemeMode.fromSaved(mode) ?: ThemeMode.SoftSepiaFolio
                 customBg = bg
                 bgLibrary = withContext(Dispatchers.IO) { loadBgLibrary(applicationContext, bg) }
             }
@@ -282,7 +280,7 @@ class MainActivity : ComponentActivity() {
                                 customBg = null
                                 // Only the active Custom theme loses its picture;
                                 // any other theme the user is on stays.
-                                if (themeMode == ThemeMode.Custom) themeMode = ThemeMode.Paper
+                                if (themeMode == ThemeMode.Custom) themeMode = ThemeMode.SoftSepiaFolio
                                 persist()
                             }
                         },
@@ -294,7 +292,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun DatabaseLoadingScreen() {
-    MiruTheme(mode = ThemeMode.Paper) {
+    MiruTheme(mode = ThemeMode.SoftSepiaFolio) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
@@ -314,7 +312,7 @@ private fun DatabaseUnavailableScreen(
         MiruFileLogger.logFile()?.absolutePath
             ?: MiruFileLogger.currentDirectory()?.absolutePath
     }
-    MiruTheme(mode = ThemeMode.Paper) {
+    MiruTheme(mode = ThemeMode.SoftSepiaFolio) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

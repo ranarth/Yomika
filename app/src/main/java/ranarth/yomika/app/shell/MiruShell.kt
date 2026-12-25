@@ -474,10 +474,15 @@ fun MiruShell(
     // plates. Over a photo the screen behind them is transparent (the art
     // shows through); on classic themes it is the plain background.
     val hasBg = themeMode == ThemeMode.Custom && customBg != null
+    val bgBrush = LocalMiruExtraColors.current.backgroundBrush
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .then(if (!hasBg && bgBrush != null) Modifier.background(bgBrush) else Modifier),
+    ) {
     Scaffold(
-        containerColor = if (hasBg) {
+        containerColor = if (hasBg || bgBrush != null) {
             Color.Transparent
         } else {
             MaterialTheme.colorScheme.background

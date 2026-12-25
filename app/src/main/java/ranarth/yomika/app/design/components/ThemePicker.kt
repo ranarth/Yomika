@@ -432,9 +432,14 @@ private fun ThemeTile(
 @Composable
 private fun MiniLibrary() {
     val extra = LocalMiruExtraColors.current
+    val bgMod = extra.backgroundBrush?.let { Modifier.background(it) }
+        ?: Modifier.background(MaterialTheme.colorScheme.background)
     Surface(
         shape = RoundedCornerShape(MiruRadius.BadgeLarge),
         color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier
+            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
+            .then(bgMod),
     ) {
         Row(
             modifier = Modifier.padding(8.dp),

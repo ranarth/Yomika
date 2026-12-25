@@ -96,9 +96,8 @@ class VideoPlayerActivity : ComponentActivity() {
             offlineStream = app.videoDownloadManager::completedStream,
             resolveEmbed = { book, embed, headers -> app.pluginGraph.resolveEmbed(book, embed, headers) },
         )
-        val theme = loadThemePrefs(applicationContext).first
-            ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-            ?: ThemeMode.Night
+        val theme = ThemeMode.fromSaved(loadThemePrefs(applicationContext).first)
+            ?: ThemeMode.WarmCharcoal
 
         setContent {
             MiruTheme(mode = theme, locale = uiLocale()) {
