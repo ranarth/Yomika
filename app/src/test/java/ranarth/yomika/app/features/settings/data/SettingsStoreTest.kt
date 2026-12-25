@@ -89,7 +89,7 @@ class SettingsStoreTest {
     fun roundTripSurvivesANewStoreInstance() {
         val values = InMemoryKeyValueStore()
         val settings = PersistedSettings(
-            appLanguage = "ru",
+            appLanguage = "es",
             downloadKeepMangaCache = false,
             downloadPagesAfterView = true,
             gridColumns = 5,

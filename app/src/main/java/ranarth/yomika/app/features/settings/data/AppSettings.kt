@@ -551,7 +551,7 @@ object AppSettings {
     // Startup path: call before any screen reads settings. Values missing
     // from the store keep the current defaults.
     fun applyPersisted(settings: PersistedSettings) {
-        appLanguage = settings.appLanguage
+        appLanguage = AppLanguage.normalize(settings.appLanguage)
         downloadKeepMangaCache = settings.downloadKeepMangaCache
         downloadPagesAfterView = settings.downloadPagesAfterView
         videoVariantByBook.clear()
@@ -679,7 +679,7 @@ object SettingsLanguages {
     // that silently falls back to English would be a dead choice.
     // "in" is Android's resource qualifier for Indonesian (`values-in`):
     // Locale normalizes it to "id", and the platform maps that back to the folder.
-    val app = listOf("en", "ru", "es", "pt", "in", "vi", "fr", "de", "it", "tr", "ar")
+    val app = listOf("en", "es", "pt", "in", "vi", "fr", "de", "it", "tr", "ar")
     val translation = listOf(
         "en", "zh", "ja", "ko", "ru", "uk", "es", "fr", "de", "it", "pt", "tr",
         "ar", "vi", "th", "id", "ms", "pl", "hi", "bn", "fil", "nl", "cs", "el",

@@ -63,7 +63,7 @@ object SettingsRoutes {
     }
 }
 
-// Localized language name written in that language ("Русский", "Deutsch").
+// Localized language name written in that language ("Español", "Deutsch").
 fun nativeLanguageName(code: String): String {
     val tag = if (code == "in") "id" else code
     val locale = Locale.forLanguageTag(tag)
@@ -76,7 +76,7 @@ fun nativeLanguageName(code: String): String {
 // locale, so it ignores the in-app override.
 fun uiLocale(): Locale = AppLanguage.localeFor(AppSettings.appLanguage) ?: Locale.getDefault()
 
-// Language name in the UI language ("Russian" / "Русский") for the
+// Language name in the UI language ("Spanish" / "Español") for the
 // translation pickers, where the user reads names in their own language.
 fun uiLanguageName(code: String): String {
     val tag = if (code == "in") "id" else code

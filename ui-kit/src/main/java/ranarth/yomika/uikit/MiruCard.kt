@@ -59,7 +59,7 @@ fun MiruCard(
             border = miruCardBorder(),
             tonalElevation = 0.dp,
         ) {
-            Column(modifier = Modifier.padding(contentPadding), content = content)
+            Column(modifier = Modifier.clip(shape).padding(contentPadding), content = content)
         }
     } else {
         Surface(
@@ -73,7 +73,7 @@ fun MiruCard(
             border = miruCardBorder(),
             tonalElevation = 0.dp,
         ) {
-            Column(modifier = Modifier.padding(contentPadding), content = content)
+            Column(modifier = Modifier.clip(shape).padding(contentPadding), content = content)
         }
     }
 }

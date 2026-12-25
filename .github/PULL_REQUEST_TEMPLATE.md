@@ -23,7 +23,7 @@
 
 - [ ] Regression test added for a bug fix
 - [ ] Affected modes checked (split / parallel / TTS) if the reader changed
-- [ ] User-facing strings added to `values/strings.xml` and `values-ru/strings.xml`
+- [ ] User-facing strings added to `values/strings.xml` and every `values-<locale>/strings.xml`
 - [ ] Screenshots attached for UI changes
 - [ ] No secrets, keys, tokens or cookies in the diff or logs
 

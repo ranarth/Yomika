@@ -14,8 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -25,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -32,50 +31,71 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.util.Locale
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 
-// Theme modes. Paper/Night/Sepia carry the prototype token values verbatim;
-// every color comes from a theme token. Nord/Catppuccin/Mocha mirror NoveLA's
-// signature dark palettes (same hex roles). System follows the OS with
-// Material dynamic color on Android 12+ and falls back to Paper/Night below.
+// 24 Google Stitch themes focused on reading comfort (5 soft light, 5 earthy,
+// 6 dreamy, 6 soft dark, 2 iOS-inspired glassmorphism) + Custom & System.
 enum class ThemeMode(
     @StringRes val titleRes: Int,
     @StringRes val hintRes: Int,
 ) {
-    Paper(R.string.theme_paper, R.string.theme_paper_hint),
-    Night(R.string.theme_night, R.string.theme_night_hint),
-    Sepia(R.string.theme_sepia, R.string.theme_sepia_hint),
-    Nord(R.string.theme_nord, R.string.theme_nord_hint),
-    Catppuccin(R.string.theme_catppuccin, R.string.theme_catppuccin_hint),
-    Mocha(R.string.theme_mocha, R.string.theme_mocha_hint),
-    Tachiyomi(R.string.theme_tachiyomi, R.string.theme_tachiyomi_hint),
-    GreenApple(R.string.theme_green_apple, R.string.theme_green_apple_hint),
-    Lavender(R.string.theme_lavender, R.string.theme_lavender_hint),
-    MidnightDusk(R.string.theme_midnight_dusk, R.string.theme_midnight_dusk_hint),
-    StrawberryDaiquiri(R.string.theme_strawberry_daiquiri, R.string.theme_strawberry_daiquiri_hint),
-    Tako(R.string.theme_tako, R.string.theme_tako_hint),
-    TealTurquoise(R.string.theme_teal_turquoise, R.string.theme_teal_turquoise_hint),
-    TidalWave(R.string.theme_tidal_wave, R.string.theme_tidal_wave_hint),
-    Yotsuba(R.string.theme_yotsuba, R.string.theme_yotsuba_hint),
-    Monochrome(R.string.theme_monochrome, R.string.theme_monochrome_hint),
-    YinYang(R.string.theme_yinyang, R.string.theme_yinyang_hint),
-    Cloudflare(R.string.theme_cloudflare, R.string.theme_cloudflare_hint),
-    CottonCandy(R.string.theme_cottoncandy, R.string.theme_cottoncandy_hint),
-    Doom(R.string.theme_doom, R.string.theme_doom_hint),
-    Matrix(R.string.theme_matrix, R.string.theme_matrix_hint),
-    Sapphire(R.string.theme_sapphire, R.string.theme_sapphire_hint),
+    SoftSepiaFolio(R.string.theme_soft_sepia_folio, R.string.theme_soft_sepia_folio_hint),
+    MatchaCream(R.string.theme_matcha_cream, R.string.theme_matcha_cream_hint),
+    SakuraMilk(R.string.theme_sakura_milk, R.string.theme_sakura_milk_hint),
+    LavenderCloud(R.string.theme_lavender_cloud, R.string.theme_lavender_cloud_hint),
+    MorningSky(R.string.theme_morning_sky, R.string.theme_morning_sky_hint),
+    EucalyptusSage(R.string.theme_eucalyptus_sage, R.string.theme_eucalyptus_sage_hint),
+    TerracottaClay(R.string.theme_terracotta_clay, R.string.theme_terracotta_clay_hint),
+    ApricotClay(R.string.theme_apricot_clay, R.string.theme_apricot_clay_hint),
+    MossyLichen(R.string.theme_mossy_lichen, R.string.theme_mossy_lichen_hint),
+    DeepPineForest(R.string.theme_deep_pine_forest, R.string.theme_deep_pine_forest_hint),
+    MoonlightLilac(R.string.theme_moonlight_lilac, R.string.theme_moonlight_lilac_hint),
+    RosewoodVelvet(R.string.theme_rosewood_velvet, R.string.theme_rosewood_velvet_hint),
+    AuroraEmerald(R.string.theme_aurora_emerald, R.string.theme_aurora_emerald_hint),
+    ButtercreamSun(R.string.theme_buttercream_sun, R.string.theme_buttercream_sun_hint),
+    CeruleanLagoon(R.string.theme_cerulean_lagoon, R.string.theme_cerulean_lagoon_hint),
+    MidnightOrchid(R.string.theme_midnight_orchid, R.string.theme_midnight_orchid_hint),
+    WarmCharcoal(R.string.theme_warm_charcoal, R.string.theme_warm_charcoal_hint),
+    MidnightNavy(R.string.theme_midnight_navy, R.string.theme_midnight_navy_hint),
+    DeepOceanTeal(R.string.theme_deep_ocean_teal, R.string.theme_deep_ocean_teal_hint),
+    NordicSlate(R.string.theme_nordic_slate, R.string.theme_nordic_slate_hint),
+    CrimsonVelvet(R.string.theme_crimson_velvet, R.string.theme_crimson_velvet_hint),
+    DeepVioletInk(R.string.theme_deep_violet_ink, R.string.theme_deep_violet_ink_hint),
+    IosDarkGlass(R.string.theme_ios_dark_glass, R.string.theme_ios_dark_glass_hint),
+    IosFrostedGlass(R.string.theme_ios_frosted_glass, R.string.theme_ios_frosted_glass_hint),
     // Custom carries a user background image (file or link, persisted as a
-    // URI string) on top of the Night palette; without one it is plain Night.
+    // URI string) on top of a dark palette; without one it is WarmCharcoal.
     Custom(R.string.theme_custom_bg, R.string.theme_custom_hint),
-    System(R.string.theme_system, R.string.theme_system_hint),
+    System(R.string.theme_system, R.string.theme_system_hint);
+
+    companion object {
+        fun fromSaved(name: String?): ThemeMode? {
+            if (name == null) return null
+            entries.firstOrNull { it.name == name }?.let { return it }
+            return when (name) {
+                "Paper", "Sepia" -> SoftSepiaFolio
+                "Night", "Monochrome", "YinYang" -> WarmCharcoal
+                "Nord" -> NordicSlate
+                "Catppuccin", "Lavender" -> MoonlightLilac
+                "Mocha", "Yotsuba" -> TerracottaClay
+                "Tachiyomi", "TidalWave", "Sapphire" -> MidnightNavy
+                "GreenApple", "Matrix" -> DeepPineForest
+                "MidnightDusk", "StrawberryDaiquiri", "Doom" -> CrimsonVelvet
+                "Tako", "Cloudflare" -> DeepVioletInk
+                "TealTurquoise" -> DeepOceanTeal
+                "CottonCandy" -> RosewoodVelvet
+                else -> null
+            }
+        }
+    }
 }
 
 @Composable
@@ -109,6 +129,8 @@ data class MiruExtraColors(
     val photoTop: PhotoZoneInk = DarkPhotoZone,
     val photoMid: PhotoZoneInk = DarkPhotoZone,
     val photoBottom: PhotoZoneInk = DarkPhotoZone,
+    // Optional gradient backdrop for glassmorphism themes.
+    val backgroundBrush: Brush? = null,
 )
 
 // Cover tokens: gradient end and pill stay semi-transparent per user rule
@@ -270,6 +292,7 @@ fun OnImageFrost(
             Box(
                 Modifier
                     .matchParentSize()
+                    .clip(shape)
                     .background(tone, shape)
                     .blur(blur),
             )
@@ -301,12 +324,41 @@ fun miruCardSurface(): Color {
     return if (LocalMiruOnImage.current) surface.copy(alpha = PlateAlpha) else surface
 }
 
+// Floating surfaces (modal/dialog/sheet, selection plate, menu) sit OVER
+// scrolling text: the glass card tint (58% alpha) let chapter titles read
+// straight through them. Same tint, near-opaque, so they stay frosted in
+// colour but the content behind no longer shows. In-page cards keep the
+// translucent miruCardSurface() the user approved (Settings).
+const val ModalSurfaceAlpha = 0.97f
+
 @Composable
-fun miruCardElevation(): Dp = if (LocalMiruOnImage.current) 4.dp else 2.dp
+fun miruModalSurface(): Color {
+    val surface = miruCardSurface()
+    return if (surface.alpha < ModalSurfaceAlpha) {
+        surface.copy(alpha = ModalSurfaceAlpha)
+    } else {
+        surface
+    }
+}
+
+// Glass (translucent surface): NO elevation/shadow at all. A dark platform
+// shadow behind a semi-transparent plate shows THROUGH it as a dirty grey
+// frame with a square-ish white centre (iOS Frosted Glass bug) — separation
+// comes from the soft translucent border below instead.
+@Composable
+fun miruCardElevation(): Dp = when {
+    miruCardSurface().alpha < 1f -> 0.dp
+    LocalMiruOnImage.current -> 4.dp
+    else -> 2.dp
+}
 
 @Composable
 fun Modifier.miruCardShadow(shape: Shape): Modifier =
-    this.shadow(if (LocalMiruOnImage.current) 4.dp else 2.dp, shape, clip = false)
+    if (miruCardSurface().alpha < 1f) {
+        this
+    } else {
+        this.shadow(if (LocalMiruOnImage.current) 4.dp else 2.dp, shape, clip = false)
+    }
 
 // One look for every theme: floating plates (header, tab bar, cards) lift off
 // the background with a soft shadow. On a photo the 92% plate carries the
@@ -314,7 +366,14 @@ fun Modifier.miruCardShadow(shape: Shape): Modifier =
 // a 2dp lift and the hairline below.
 @Composable
 fun miruPlateBorder(): BorderStroke? =
-    if (LocalMiruOnImage.current) {
+    if (MaterialTheme.colorScheme.surface.alpha < 1f) {
+        // Glass: soft translucent stroke, brighter on light frost.
+        val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+        BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = if (light) 0.65f else 0.30f),
+        )
+    } else if (LocalMiruOnImage.current) {
         BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.20f))
     } else {
         val edge = MaterialTheme.colorScheme.outlineVariant
@@ -323,7 +382,13 @@ fun miruPlateBorder(): BorderStroke? =
 
 @Composable
 fun miruCardBorder(): BorderStroke =
-    if (LocalMiruOnImage.current) {
+    if (MaterialTheme.colorScheme.surface.alpha < 1f) {
+        val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+        BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = if (light) 0.65f else 0.30f),
+        )
+    } else if (LocalMiruOnImage.current) {
         BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
     } else {
         val edge = MaterialTheme.colorScheme.outlineVariant
@@ -331,643 +396,396 @@ fun miruCardBorder(): BorderStroke =
         BorderStroke(1.dp, edge.copy(alpha = edge.alpha * factor))
     }
 
-private val PaperScheme = lightColorScheme(
-    background = Color(0xFFF5F3ED),
-    surface = Color(0xFFFBFAF6),
-    surfaceVariant = Color(0xFFEFEDE6),
-    surfaceContainerLow = Color(0xFFEFEDE6),
-    onBackground = Color(0xFF242622),
-    onSurface = Color(0xFF242622),
-    onSurfaceVariant = Color(0xFF424640),
-    outline = Color(0xFFDEDED5),
-    outlineVariant = Color(0xFFDEDED5),
-    primary = Color(0xFF53604B),
-    onPrimary = Color(0xFFFBFAF6),
-    primaryContainer = Color(0xFFE6E9DF),
-    onPrimaryContainer = Color(0xFF53604B),
-    secondary = Color(0xFFA17C4D),
-    error = Color(0xFFA65A4C),
-)
-
-private val PaperExtra = MiruExtraColors(
-    muted = Color(0xFF64675F),
-    warm = Color(0xFF53604B),
-    accent = Color(0xFF7A5F36),
-    onAccent = Color(0xFFFBFAF6),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val NightScheme = darkColorScheme(
-    background = Color(0xFF171916),
-    surface = Color(0xFF20231F),
-    surfaceVariant = Color(0xFF292C27),
-    surfaceContainerLow = Color(0xFF292C27),
-    onBackground = Color(0xFFE9E9E1),
-    onSurface = Color(0xFFE9E9E1),
-    onSurfaceVariant = Color(0xFFD0D2C9),
-    outline = Color(0xFF383C35),
-    outlineVariant = Color(0xFF4A4F46),
-    primary = Color(0xFFB2BCA8),
-    onPrimary = Color(0xFF171916),
-    primaryContainer = Color(0xFF30372E),
-    onPrimaryContainer = Color(0xFFB2BCA8),
-    secondary = Color(0xFFD2AD7C),
-    error = Color(0xFFDB8C7E),
-)
-
-private val NightExtra = MiruExtraColors(
-    muted = Color(0xFFA4A79E),
-    warm = Color(0xFFB2BCA8),
-    accent = Color(0xFFD2AD7C),
-    onAccent = Color(0xFF171916),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val SepiaScheme = lightColorScheme(
-    background = Color(0xFFEDE5D6),
-    surface = Color(0xFFF6F0E4),
-    surfaceVariant = Color(0xFFE9DFCC),
-    surfaceContainerLow = Color(0xFFE9DFCC),
-    onBackground = Color(0xFF302D27),
-    onSurface = Color(0xFF302D27),
-    onSurfaceVariant = Color(0xFF4A4439),
-    outline = Color(0xFFD8CEBB),
-    outlineVariant = Color(0xFFC3B69F),
-    primary = Color(0xFF6D6952),
-    onPrimary = Color(0xFFF6F0E4),
-    primaryContainer = Color(0xFFE2DAC5),
-    onPrimaryContainer = Color(0xFF6D6952),
-    secondary = Color(0xFF9A7446),
-    error = Color(0xFFA65A4C),
-)
-
-private val SepiaExtra = MiruExtraColors(
-    muted = Color(0xFF6E6557),
-    warm = Color(0xFF6D6952),
-    accent = Color(0xFF83613A),
-    onAccent = Color(0xFFF6F0E4),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-// Nord/Catppuccin/Mocha mirror NoveLA's signature dark palettes (same hex
-// roles, subset our UI reads).
-private val NordScheme = darkColorScheme(
-    background = Color(0xFF242933),
-    surface = Color(0xFF2E3440),
-    surfaceVariant = Color(0xFF414C5C),
-    surfaceContainerLow = Color(0xFF38404F),
-    onBackground = Color(0xFFECEFF4),
-    onSurface = Color(0xFFECEFF4),
-    onSurfaceVariant = Color(0xFFECEFF4),
-    outline = Color(0xFF6D717B),
-    outlineVariant = Color(0xFF90939A),
-    primary = Color(0xFF88C0D0),
-    onPrimary = Color(0xFF2E3440),
-    primaryContainer = Color(0xFF2A5060),
-    onPrimaryContainer = Color(0xFFB8E0EA),
-    secondary = Color(0xFF81A1C1),
-    error = Color(0xFFBF616A),
-)
-
-private val NordExtra = MiruExtraColors(
-    muted = Color(0xFF9AA5B8),
-    warm = Color(0xFF88C0D0),
-    accent = Color(0xFF81A1C1),
-    onAccent = Color(0xFF2E3440),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val CatppuccinScheme = darkColorScheme(
-    background = Color(0xFF141420),
-    surface = Color(0xFF1E1E2E),
-    surfaceVariant = Color(0xFF313244),
-    surfaceContainerLow = Color(0xFF28283D),
-    onBackground = Color(0xFFCDD6F4),
-    onSurface = Color(0xFFCDD6F4),
-    onSurfaceVariant = Color(0xFFCDD6F4),
-    outline = Color(0xFFCBA6F7),
-    outlineVariant = Color(0xFF585B70),
-    primary = Color(0xFFCBA6F7),
-    onPrimary = Color(0xFF11111B),
-    primaryContainer = Color(0xFF4A2080),
-    onPrimaryContainer = Color(0xFFE8D0FF),
-    secondary = Color(0xFF89B4FA),
-    error = Color(0xFFF38BA8),
-)
-
-private val CatppuccinExtra = MiruExtraColors(
-    muted = Color(0xFFA6ADC8),
-    warm = Color(0xFFCBA6F7),
-    accent = Color(0xFF89B4FA),
-    onAccent = Color(0xFF001E4A),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val MochaScheme = darkColorScheme(
-    background = Color(0xFF140E09),
-    surface = Color(0xFF201711),
-    surfaceVariant = Color(0xFF52443C),
-    surfaceContainerLow = Color(0xFF2B2018),
-    onBackground = Color(0xFFEFDFD6),
-    onSurface = Color(0xFFF0DFD6),
-    onSurfaceVariant = Color(0xFFD7C3B8),
-    outline = Color(0xFF9F8D83),
-    outlineVariant = Color(0xFF52443C),
-    primary = Color(0xFFFFB77F),
-    onPrimary = Color(0xFF4E2600),
-    primaryContainer = Color(0xFF6C3A08),
-    onPrimaryContainer = Color(0xFFFFDCC3),
-    secondary = Color(0xFFF6BC70),
-    error = Color(0xFFFFB4AB),
-)
-
-private val MochaExtra = MiruExtraColors(
-    muted = Color(0xFFB8A99E),
-    warm = Color(0xFFFFB77F),
-    accent = Color(0xFFF6BC70),
-    onAccent = Color(0xFF462B00),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-// Remaining NoveLA mirrors: signature dark palettes, same hex roles
-// (subset our UI reads). Extras derive accent/warm from theme roles; muted
-// is a dim tone of each theme.
-private val TachiyomiScheme = darkColorScheme(
-    background = Color(0xFF0B0C0E),
-    surface = Color(0xFF15171A),
-    surfaceVariant = Color(0xFF252930),
-    surfaceContainerLow = Color(0xFF1E2126),
-    onBackground = Color(0xFFEBEEF1),
-    onSurface = Color(0xFFEBEEF1),
-    onSurfaceVariant = Color(0xBFE1E6EB),
-    outline = Color(0xFF4B535E),
-    outlineVariant = Color(0xFF3A414A),
-    primary = Color(0xFF0088FF),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF003A7A),
-    onPrimaryContainer = Color(0xFFB0D0F0),
-    secondary = Color(0xFF0088FF),
-    error = Color(0xFFCF6679),
-)
-
-private val TachiyomiExtra = MiruExtraColors(
-    muted = Color(0xFF8A939E),
-    warm = Color(0xFF0088FF),
-    accent = Color(0xFF0088FF),
-    onAccent = Color(0xFF001E3D),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val GreenAppleScheme = darkColorScheme(
-    background = Color(0xFF0B100C),
-    surface = Color(0xFF151D16),
-    surfaceVariant = Color(0xFF3F493F),
-    surfaceContainerLow = Color(0xFF1E2820),
-    onBackground = Color(0xFFDFE4DB),
-    onSurface = Color(0xFFDFE4DB),
-    onSurfaceVariant = Color(0xFFBECABC),
-    outline = Color(0xFF889487),
-    outlineVariant = Color(0xFF3F493F),
-    primary = Color(0xFF7ADB8F),
-    onPrimary = Color(0xFF003917),
-    primaryContainer = Color(0xFF005320),
-    onPrimaryContainer = Color(0xFF80FF9A),
-    secondary = Color(0xFF7ADB8F),
-    error = Color(0xFFFFB4AB),
-)
-
-private val GreenAppleExtra = MiruExtraColors(
-    muted = Color(0xFF93A295),
-    warm = Color(0xFF7ADB8F),
-    accent = Color(0xFF7ADB8F),
-    onAccent = Color(0xFF003917),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val LavenderScheme = darkColorScheme(
-    background = Color(0xFF0D0D20),
-    surface = Color(0xFF171633),
-    surfaceVariant = Color(0xFF3D2F6B),
-    surfaceContainerLow = Color(0xFF211F42),
-    onBackground = Color(0xFFE7E0EC),
-    onSurface = Color(0xFFE7E0EC),
-    onSurfaceVariant = Color(0xFFCBC3D6),
-    outline = Color(0xFF958E9F),
-    outlineVariant = Color(0xFF4A4453),
-    primary = Color(0xFFA177FF),
-    onPrimary = Color(0xFF3D0090),
-    primaryContainer = Color(0xFF3E2080),
-    onPrimaryContainer = Color(0xFFE8D0FF),
-    secondary = Color(0xFFA177FF),
-    error = Color(0xFFFFB4AB),
-)
-
-private val LavenderExtra = MiruExtraColors(
-    muted = Color(0xFFA89DBD),
-    warm = Color(0xFFA177FF),
-    accent = Color(0xFFA177FF),
-    onAccent = Color(0xFF2A1656),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val MidnightDuskScheme = darkColorScheme(
-    background = Color(0xFF121018),
-    surface = Color(0xFF1C1824),
-    surfaceVariant = Color(0xFF281624),
-    surfaceContainerLow = Color(0xFF271F30),
-    onBackground = Color(0xFFE5E1E5),
-    onSurface = Color(0xFFE5E1E5),
-    onSurfaceVariant = Color(0xFFD6C1C4),
-    outline = Color(0xFF9F8C8F),
-    outlineVariant = Color(0xFF3D1A28),
-    primary = Color(0xFFF02475),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF8A0035),
-    onPrimaryContainer = Color(0xFFFFD9E1),
-    secondary = Color(0xFFF02475),
-)
-
-private val MidnightDuskExtra = MiruExtraColors(
-    muted = Color(0xFFAB9DA0),
-    warm = Color(0xFFF02475),
-    accent = Color(0xFFF02475),
-    onAccent = Color(0xFF0D0B10),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val StrawberryDaiquiriScheme = darkColorScheme(
-    background = Color(0xFF181313),
-    surface = Color(0xFF241D1D),
-    surfaceVariant = Color(0xFF322727),
-    surfaceContainerLow = Color(0xFF302626),
-    onBackground = Color(0xFFF7DCDD),
-    onSurface = Color(0xFFF7DCDD),
-    onSurfaceVariant = Color(0xFFE1BEC0),
-    outline = Color(0xFFA9898B),
-    outlineVariant = Color(0xFF594042),
-    primary = Color(0xFFFFB2B8),
-    onPrimary = Color(0xFF67001D),
-    primaryContainer = Color(0xFFA00030),
-    onPrimaryContainer = Color(0xFFFFD0D8),
-    secondary = Color(0xFFED4A65),
-    error = Color(0xFFFFB4AB),
-)
-
-private val StrawberryDaiquiriExtra = MiruExtraColors(
-    muted = Color(0xFFB29597),
-    warm = Color(0xFFFFB2B8),
-    accent = Color(0xFFED4A65),
-    onAccent = Color(0xFF201A1A),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val TakoScheme = darkColorScheme(
-    background = Color(0xFF191924),
-    surface = Color(0xFF232332),
-    surfaceVariant = Color(0xFF2A2A3C),
-    surfaceContainerLow = Color(0xFF2D2D40),
-    onBackground = Color(0xFFE3E0F2),
-    onSurface = Color(0xFFE3E0F2),
-    onSurfaceVariant = Color(0xFFCBC4CE),
-    outline = Color(0xFF958F99),
-    outlineVariant = Color(0xFF3D3848),
-    primary = Color(0xFFF3B375),
-    onPrimary = Color(0xFF38294E),
-    primaryContainer = Color(0xFF5C3D1E),
-    onPrimaryContainer = Color(0xFFFFD9B0),
-    secondary = Color(0xFFC8A0D8),
-    error = Color(0xFFFFB4AB),
-)
-
-private val TakoExtra = MiruExtraColors(
-    muted = Color(0xFFA79DA8),
-    warm = Color(0xFFF3B375),
-    accent = Color(0xFFC8A0D8),
-    onAccent = Color(0xFF2D1040),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val TealTurquoiseScheme = darkColorScheme(
-    background = Color(0xFF16181B),
-    surface = Color(0xFF202428),
-    surfaceVariant = Color(0xFF233133),
-    surfaceContainerLow = Color(0xFF283035),
-    onBackground = Color(0xFFDFDEDA),
-    onSurface = Color(0xFFDFDEDA),
-    onSurfaceVariant = Color(0xFFDFDEDA),
-    outline = Color(0xFF899391),
-    outlineVariant = Color(0xFF2A4040),
-    primary = Color(0xFF40E0D0),
-    onPrimary = Color(0xFF004D48),
-    primaryContainer = Color(0xFF004D48),
-    onPrimaryContainer = Color(0xFF80F0E8),
-    secondary = Color(0xFF40E0D0),
-)
-
-private val TealTurquoiseExtra = MiruExtraColors(
-    muted = Color(0xFF9BA6A2),
-    warm = Color(0xFF40E0D0),
-    accent = Color(0xFF40E0D0),
-    onAccent = Color(0xFF000000),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val TidalWaveScheme = darkColorScheme(
-    background = Color(0xFF00142B),
-    surface = Color(0xFF062242),
-    surfaceVariant = Color(0xFF082B4B),
-    surfaceContainerLow = Color(0xFF0D2E54),
-    onBackground = Color(0xFFD5E3FF),
-    onSurface = Color(0xFFD5E3FF),
-    onSurfaceVariant = Color(0xFFBFC8CC),
-    outline = Color(0xFF8A9296),
-    outlineVariant = Color(0xFF1A3A5C),
-    primary = Color(0xFF5ED4FC),
-    onPrimary = Color(0xFF003544),
-    primaryContainer = Color(0xFF004D61),
-    onPrimaryContainer = Color(0xFFB8EAFF),
-    secondary = Color(0xFF5ED4FC),
-)
-
-private val TidalWaveExtra = MiruExtraColors(
-    muted = Color(0xFF93A0A6),
-    warm = Color(0xFF5ED4FC),
-    accent = Color(0xFF5ED4FC),
-    onAccent = Color(0xFF003544),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val YotsubaScheme = darkColorScheme(
-    background = Color(0xFF191311),
-    surface = Color(0xFF251D1A),
-    surfaceVariant = Color(0xFF332723),
-    surfaceContainerLow = Color(0xFF312622),
-    onBackground = Color(0xFFEDE0DD),
-    onSurface = Color(0xFFEDE0DD),
-    onSurfaceVariant = Color(0xFFD8C2BC),
-    outline = Color(0xFFA08C87),
-    outlineVariant = Color(0xFF4A3028),
-    primary = Color(0xFFFFB59D),
-    onPrimary = Color(0xFF5F1600),
-    primaryContainer = Color(0xFF862200),
-    onPrimaryContainer = Color(0xFFFFDBCF),
-    secondary = Color(0xFFFFB59D),
-)
-
-private val YotsubaExtra = MiruExtraColors(
-    muted = Color(0xFFAC978F),
-    warm = Color(0xFFFFB59D),
-    accent = Color(0xFFFFB59D),
-    onAccent = Color(0xFF5F1600),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val MonochromeScheme = darkColorScheme(
-    background = Color(0xFF000000),
-    surface = Color(0xFF000000),
-    surfaceVariant = Color(0xFF000000),
-    surfaceContainerLow = Color(0xFF000000),
-    onBackground = Color(0xFFFFFFFF),
-    onSurface = Color(0xFFFFFFFF),
-    onSurfaceVariant = Color(0xFFFFFFFF),
-    outline = Color(0xFFFFFFFF),
-    outlineVariant = Color(0xFFFFFFFF),
-    primary = Color(0xFFFFFFFF),
-    onPrimary = Color(0xFF000000),
-    primaryContainer = Color(0xFFFFFFFF),
-    onPrimaryContainer = Color(0xFF000000),
-    secondary = Color(0xFFFFFFFF),
-    error = Color(0xFFFFFFFF),
-)
-
-private val MonochromeExtra = MiruExtraColors(
-    muted = Color(0xFF9A9A9A),
-    warm = Color(0xFFFFFFFF),
-    accent = Color(0xFFFFFFFF),
-    onAccent = Color(0xFF000000),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val YinYangScheme = darkColorScheme(
-    background = Color(0xFF141414),
-    surface = Color(0xFF1F1F1F),
-    surfaceVariant = Color(0xFF313131),
-    surfaceContainerLow = Color(0xFF2A2A2A),
-    onBackground = Color(0xFFE6E6E6),
-    onSurface = Color(0xFFE6E6E6),
-    onSurfaceVariant = Color(0xFFD1D1D1),
-    outline = Color(0xFF999999),
-    outlineVariant = Color(0xFF444444),
-    primary = Color(0xFFFFFFFF),
-    onPrimary = Color(0xFF5A5A5A),
-    primaryContainer = Color(0xFFFFFFFF),
-    onPrimaryContainer = Color(0xFF000000),
-    secondary = Color(0xFFFFFFFF),
-)
-
-private val YinYangExtra = MiruExtraColors(
-    muted = Color(0xFF9A9A9A),
-    warm = Color(0xFFFFFFFF),
-    accent = Color(0xFFFFFFFF),
-    onAccent = Color(0xFF5A5A5A),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val CloudflareScheme = darkColorScheme(
-    background = Color(0xFF131318),
-    surface = Color(0xFF1D1D25),
-    surfaceVariant = Color(0xFF3F3F46),
-    surfaceContainerLow = Color(0xFF272731),
-    onBackground = Color(0xFFEFF2F5),
-    onSurface = Color(0xFFEFF2F5),
-    onSurfaceVariant = Color(0xFFD0CDD4),
-    outline = Color(0xFF8A7060),
-    outlineVariant = Color(0xFF3A3028),
-    primary = Color(0xFFF38020),
-    onPrimary = Color(0xFF2A1800),
-    primaryContainer = Color(0xFF6A3500),
-    onPrimaryContainer = Color(0xFFFFE0C0),
-    secondary = Color(0xFFF5A623),
-)
-
-private val CloudflareExtra = MiruExtraColors(
-    muted = Color(0xFF9E928A),
-    warm = Color(0xFFF38020),
-    accent = Color(0xFFF5A623),
-    onAccent = Color(0xFF2A1800),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val CottonCandyScheme = darkColorScheme(
-    background = Color(0xFF140D0E),
-    surface = Color(0xFF201617),
-    surfaceVariant = Color(0xFF524343),
-    surfaceContainerLow = Color(0xFF2B1E20),
-    onBackground = Color(0xFFF0DEDE),
-    onSurface = Color(0xFFF0DEDF),
-    onSurfaceVariant = Color(0xFFD7C1C1),
-    outline = Color(0xFFA08C8C),
-    outlineVariant = Color(0xFF524343),
-    primary = Color(0xFFFFB3B4),
-    onPrimary = Color(0xFF561D21),
-    primaryContainer = Color(0xFF733336),
-    onPrimaryContainer = Color(0xFFFFDAD9),
-    secondary = Color(0xFF80D4D8),
-    error = Color(0xFFFFB4AB),
-)
-
-private val CottonCandyExtra = MiruExtraColors(
-    muted = Color(0xFFA89393),
-    warm = Color(0xFFFFB3B4),
-    accent = Color(0xFF80D4D8),
-    onAccent = Color(0xFF003739),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val DoomScheme = darkColorScheme(
-    background = Color(0xFF121212),
-    surface = Color(0xFF1D1D1D),
-    surfaceVariant = Color(0xFF303030),
-    surfaceContainerLow = Color(0xFF272727),
-    onBackground = Color(0xFFFFFFFF),
-    onSurface = Color(0xFFFFFFFF),
-    onSurfaceVariant = Color(0xFFD0CCCC),
-    outline = Color(0xFF8A4040),
-    outlineVariant = Color(0xFF3D2020),
-    primary = Color(0xFFFF0000),
-    onPrimary = Color(0xFFFAFAFA),
-    primaryContainer = Color(0xFF5C0000),
-    onPrimaryContainer = Color(0xFFFFB3B3),
-    secondary = Color(0xFFCC2200),
-)
-
-private val DoomExtra = MiruExtraColors(
-    muted = Color(0xFF9C9A9A),
-    warm = Color(0xFFFF0000),
-    accent = Color(0xFFCC2200),
-    onAccent = Color(0xFFFAFAFA),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val MatrixScheme = darkColorScheme(
-    background = Color(0xFF0A0D0A),
-    surface = Color(0xFF141914),
-    surfaceVariant = Color(0xFF212121),
-    surfaceContainerLow = Color(0xFF1C231C),
-    onBackground = Color(0xFFFFFFFF),
-    onSurface = Color(0xFFFFFFFF),
-    onSurfaceVariant = Color(0xFFD0D0D0),
-    outline = Color(0xFF006600),
-    outlineVariant = Color(0xFF002200),
-    primary = Color(0xFF00FF00),
-    onPrimary = Color(0xFF001A00),
-    primaryContainer = Color(0xFF003300),
-    onPrimaryContainer = Color(0xFF80FF80),
-    secondary = Color(0xFF00CC00),
-)
-
-private val MatrixExtra = MiruExtraColors(
-    muted = Color(0xFF8F9C8F),
-    warm = Color(0xFF00FF00),
-    accent = Color(0xFF00CC00),
-    onAccent = Color(0xFF001A00),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-private val SapphireScheme = darkColorScheme(
-    background = Color(0xFF14171C),
-    surface = Color(0xFF1E2229),
-    surfaceVariant = Color(0xFF424242),
-    surfaceContainerLow = Color(0xFF272D36),
-    onBackground = Color(0xFFFFFFFF),
-    onSurface = Color(0xFFFFFFFF),
-    onSurfaceVariant = Color(0xFFD0D0D0),
-    outline = Color(0xFF607080),
-    outlineVariant = Color(0xFF2A3848),
-    primary = Color(0xFF1E88E5),
-    onPrimary = Color(0xFF002244),
-    primaryContainer = Color(0xFF003A7A),
-    onPrimaryContainer = Color(0xFFC0E0FF),
-    secondary = Color(0xFF42A5F5),
-)
-
-private val SapphireExtra = MiruExtraColors(
-    muted = Color(0xFF93A0AC),
-    warm = Color(0xFF1E88E5),
-    accent = Color(0xFF42A5F5),
-    onAccent = Color(0xFF002244),
-    scrim = CardScrim,
-    onScrim = CardOnScrim,
-    scrimMuted = CardScrimMuted,
-    pillBg = CardPillBg,
-)
-
-val LocalMiruExtraColors = staticCompositionLocalOf { PaperExtra }
-
 private data class ThemeColors(val scheme: ColorScheme, val extra: MiruExtraColors)
+
+private fun stitchTheme(
+    isDark: Boolean,
+    background: Color,
+    surface: Color,
+    textPrimary: Color,
+    textSecondary: Color,
+    border: Color,
+    accent: Color,
+    surfaceVariant: Color? = null,
+    surfaceContainerLow: Color? = null,
+    backgroundBrush: Brush? = null,
+): ThemeColors {
+    val opaqueSurface = if (surface.alpha < 1f) surface.copy(alpha = 1f) else surface
+    val resolvedSurfaceVariant = surfaceVariant ?: if (isDark) {
+        lerp(opaqueSurface, border.copy(alpha = 1f), 0.35f)
+    } else {
+        lerp(background, border.copy(alpha = 1f), 0.45f)
+    }
+    val resolvedContainerLow = surfaceContainerLow ?: if (surface.alpha < 1f) {
+        surface
+    } else {
+        lerp(background, opaqueSurface, 0.5f)
+    }
+    val onAccent = contrastInkFor(
+        accent,
+        preferred = listOf(background, opaqueSurface, Color.White, Color(0xFF18202C)),
+    )
+    val primaryContainer = lerp(opaqueSurface, accent, if (isDark) 0.28f else 0.16f)
+    val onPrimaryContainer = contrastInkFor(
+        primaryContainer,
+        preferred = listOf(textPrimary, accent, Color.White, Color(0xFF18202C)),
+    )
+    val error = if (isDark) Color(0xFFEA8B84) else Color(0xFFB33A3A)
+    // Every container role is derived here: leaving them to the Material
+    // defaults put opaque white (light) / purple-grey (dark) rectangles
+    // inside glass cards. Glass keeps the surface tint, only alpha steps up.
+    val glass = surface.alpha < 1f
+    fun container(alpha: Float, opaque: Color): Color =
+        if (glass) surface.copy(alpha = alpha) else opaque
+    val containerLowest = container(0.35f, background)
+    val containerLow = resolvedContainerLow
+    val containerMid = container(0.68f, lerp(background, opaqueSurface, 0.75f))
+    val containerHigh = container(0.80f, opaqueSurface)
+    val containerHighest = container(0.90f, lerp(opaqueSurface, border.copy(alpha = 1f), 0.25f))
+    val surfaceBright = container(0.90f, if (isDark) containerHighest else opaqueSurface)
+    val surfaceDim = container(0.45f, background)
+
+    val scheme = if (isDark) {
+        darkColorScheme(
+            background = background,
+            surface = surface,
+            surfaceVariant = resolvedSurfaceVariant,
+            surfaceContainerLowest = containerLowest,
+            surfaceContainerLow = containerLow,
+            surfaceContainer = containerMid,
+            surfaceContainerHigh = containerHigh,
+            surfaceContainerHighest = containerHighest,
+            surfaceBright = surfaceBright,
+            surfaceDim = surfaceDim,
+            inverseSurface = textPrimary,
+            inverseOnSurface = background,
+            inversePrimary = accent,
+            secondaryContainer = primaryContainer,
+            onSecondaryContainer = onPrimaryContainer,
+            tertiary = accent,
+            onTertiary = onAccent,
+            tertiaryContainer = primaryContainer,
+            onTertiaryContainer = onPrimaryContainer,
+            scrim = Color.Black,
+            onBackground = textPrimary,
+            onSurface = textPrimary,
+            onSurfaceVariant = textSecondary,
+            outline = border,
+            outlineVariant = border,
+            primary = accent,
+            onPrimary = onAccent,
+            primaryContainer = primaryContainer,
+            onPrimaryContainer = onPrimaryContainer,
+            secondary = accent,
+            onSecondary = onAccent,
+            error = error,
+        )
+    } else {
+        lightColorScheme(
+            background = background,
+            surface = surface,
+            surfaceVariant = resolvedSurfaceVariant,
+            surfaceContainerLowest = containerLowest,
+            surfaceContainerLow = containerLow,
+            surfaceContainer = containerMid,
+            surfaceContainerHigh = containerHigh,
+            surfaceContainerHighest = containerHighest,
+            surfaceBright = surfaceBright,
+            surfaceDim = surfaceDim,
+            inverseSurface = textPrimary,
+            inverseOnSurface = background,
+            inversePrimary = accent,
+            secondaryContainer = primaryContainer,
+            onSecondaryContainer = onPrimaryContainer,
+            tertiary = accent,
+            onTertiary = onAccent,
+            tertiaryContainer = primaryContainer,
+            onTertiaryContainer = onPrimaryContainer,
+            scrim = Color.Black,
+            onBackground = textPrimary,
+            onSurface = textPrimary,
+            onSurfaceVariant = textSecondary,
+            outline = border,
+            outlineVariant = border,
+            primary = accent,
+            onPrimary = onAccent,
+            primaryContainer = primaryContainer,
+            onPrimaryContainer = onPrimaryContainer,
+            secondary = accent,
+            onSecondary = onAccent,
+            error = error,
+        )
+    }
+    val extra = MiruExtraColors(
+        muted = textSecondary,
+        warm = accent,
+        accent = accent,
+        onAccent = onAccent,
+        scrim = CardScrim,
+        onScrim = CardOnScrim,
+        scrimMuted = CardScrimMuted,
+        pillBg = CardPillBg,
+        backgroundBrush = backgroundBrush,
+    )
+    return ThemeColors(scheme, extra)
+}
+
+// 1. Soft Light (5 themes)
+private val SoftSepiaFolioTheme = stitchTheme(
+    isDark = false,
+    background = Color(0xFFF0E6D4),
+    surface = Color(0xFFF8F1E3),
+    textPrimary = Color(0xFF2B2116),
+    textSecondary = Color(0xFF6B5B4A),
+    border = Color(0xFFDDD0B8),
+    accent = Color(0xFF8A5220),
+)
+
+private val MatchaCreamTheme = stitchTheme(
+    isDark = false,
+    background = Color(0xFFE9F0E4),
+    surface = Color(0xFFF5F8F2),
+    textPrimary = Color(0xFF1D291E),
+    textSecondary = Color(0xFF566858),
+    border = Color(0xFFD2DFCA),
+    accent = Color(0xFF356B3D),
+)
+
+private val SakuraMilkTheme = stitchTheme(
+    isDark = false,
+    background = Color(0xFFF8EAEF),
+    surface = Color(0xFFFCF5F8),
+    textPrimary = Color(0xFF2E1D23),
+    textSecondary = Color(0xFF7B5F69),
+    border = Color(0xFFE8D0D9),
+    accent = Color(0xFFA84667),
+)
+
+private val LavenderCloudTheme = stitchTheme(
+    isDark = false,
+    background = Color(0xFFEEEBF8),
+    surface = Color(0xFFF7F5FC),
+    textPrimary = Color(0xFF221D30),
+    textSecondary = Color(0xFF655E7D),
+    border = Color(0xFFDAD3EE),
+    accent = Color(0xFF664DA6),
+)
+
+private val MorningSkyTheme = stitchTheme(
+    isDark = false,
+    background = Color(0xFFE8F0F7),
+    surface = Color(0xFFF4F8FC),
+    textPrimary = Color(0xFF1A2530),
+    textSecondary = Color(0xFF546678),
+    border = Color(0xFFCEDCE8),
+    accent = Color(0xFF2E6699),
+)
+
+// 2. Earthy (5 themes)
+private val EucalyptusSageTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF182320),
+    surface = Color(0xFF21302B),
+    textPrimary = Color(0xFFE4EFEA),
+    textSecondary = Color(0xFF97B0A6),
+    border = Color(0xFF30453E),
+    accent = Color(0xFF6FBF9F),
+)
+
+private val TerracottaClayTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF2A1A16),
+    surface = Color(0xFF38231E),
+    textPrimary = Color(0xFFF5EAE6),
+    textSecondary = Color(0xFFC29E95),
+    border = Color(0xFF4F332C),
+    accent = Color(0xFFE0866B),
+)
+
+private val ApricotClayTheme = stitchTheme(
+    isDark = false,
+    background = Color(0xFFF8EAE2),
+    surface = Color(0xFFFDF5F0),
+    textPrimary = Color(0xFF2E1E17),
+    textSecondary = Color(0xFF7A5E52),
+    border = Color(0xFFE8D2C6),
+    accent = Color(0xFFBF5330),
+)
+
+private val MossyLichenTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF1E2216),
+    surface = Color(0xFF282E1E),
+    textPrimary = Color(0xFFECEFE3),
+    textSecondary = Color(0xFFA5AD92),
+    border = Color(0xFF3B432C),
+    accent = Color(0xFFA9C462),
+)
+
+private val DeepPineForestTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF14241A),
+    surface = Color(0xFF1C3224),
+    textPrimary = Color(0xFFE5F2E9),
+    textSecondary = Color(0xFF8FB39B),
+    border = Color(0xFF2A4735),
+    accent = Color(0xFF67C284),
+)
+
+// 3. Dreamy (6 themes)
+private val MoonlightLilacTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF1D1A2B),
+    surface = Color(0xFF27233A),
+    textPrimary = Color(0xFFEFEBF8),
+    textSecondary = Color(0xFFA89EC4),
+    border = Color(0xFF3A3454),
+    accent = Color(0xFFB094F0),
+)
+
+private val RosewoodVelvetTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF291A20),
+    surface = Color(0xFF36222B),
+    textPrimary = Color(0xFFF5E9EE),
+    textSecondary = Color(0xFFBF9AA8),
+    border = Color(0xFF4D323E),
+    accent = Color(0xFFE88AA8),
+)
+
+private val AuroraEmeraldTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF122422),
+    surface = Color(0xFF19322F),
+    textPrimary = Color(0xFFE2F3F0),
+    textSecondary = Color(0xFF8CB8B2),
+    border = Color(0xFF274A46),
+    accent = Color(0xFF52D6B8),
+)
+
+private val ButtercreamSunTheme = stitchTheme(
+    isDark = false,
+    background = Color(0xFFF7F1DC),
+    surface = Color(0xFFFCF8EC),
+    textPrimary = Color(0xFF2B2414),
+    textSecondary = Color(0xFF736548),
+    border = Color(0xFFE6DBC0),
+    accent = Color(0xFF9E6E18),
+)
+
+private val CeruleanLagoonTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF132030),
+    surface = Color(0xFF1B2D42),
+    textPrimary = Color(0xFFE6F0FA),
+    textSecondary = Color(0xFF93ACC7),
+    border = Color(0xFF2A4361),
+    accent = Color(0xFF64B5F6),
+)
+
+private val MidnightOrchidTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF221629),
+    surface = Color(0xFF2E1E38),
+    textPrimary = Color(0xFFF2E8F7),
+    textSecondary = Color(0xFFB399C2),
+    border = Color(0xFF442E52),
+    accent = Color(0xFFD48CE6),
+)
+
+// 4. Soft Dark (6 themes)
+private val WarmCharcoalTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF1B1A18),
+    surface = Color(0xFF262421),
+    textPrimary = Color(0xFFEDEAE4),
+    textSecondary = Color(0xFFA6A096),
+    border = Color(0xFF383530),
+    accent = Color(0xFFD1B17E),
+)
+
+private val MidnightNavyTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF141B29),
+    surface = Color(0xFF1D273B),
+    textPrimary = Color(0xFFE6ECF7),
+    textSecondary = Color(0xFF94A3BF),
+    border = Color(0xFF2C3B57),
+    accent = Color(0xFF7AA2F7),
+)
+
+private val DeepOceanTealTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF112224),
+    surface = Color(0xFF183033),
+    textPrimary = Color(0xFFE2F0F2),
+    textSecondary = Color(0xFF8EB0B5),
+    border = Color(0xFF26474C),
+    accent = Color(0xFF4FC3C7),
+)
+
+private val NordicSlateTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF1B1F24),
+    surface = Color(0xFF252B32),
+    textPrimary = Color(0xFFEAEFF5),
+    textSecondary = Color(0xFF9AA5B2),
+    border = Color(0xFF363F4A),
+    accent = Color(0xFFA4B8CC),
+)
+
+private val CrimsonVelvetTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF261619),
+    surface = Color(0xFF341E22),
+    textPrimary = Color(0xFFF5E9EB),
+    textSecondary = Color(0xFFBD99A0),
+    border = Color(0xFF4A2D33),
+    accent = Color(0xFFE07A88),
+)
+
+private val DeepVioletInkTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF191528),
+    surface = Color(0xFF231E38),
+    textPrimary = Color(0xFFECE9F8),
+    textSecondary = Color(0xFF9E97BF),
+    border = Color(0xFF352E54),
+    accent = Color(0xFF9985F2),
+)
+
+// 5. Glass (2 themes)
+private val IosDarkGlassTheme = stitchTheme(
+    isDark = true,
+    background = Color(0xFF161B26),
+    surface = Color(0x94283042),
+    textPrimary = Color(0xFFEDF2FA),
+    textSecondary = Color(0xFFA0AEC2),
+    border = Color(0x24FFFFFF),
+    accent = Color(0xFF7AA8FF),
+    surfaceVariant = Color(0xB82E374D),
+    surfaceContainerLow = Color(0xD9222938),
+    backgroundBrush = Brush.linearGradient(
+        colors = listOf(Color(0xFF161B26), Color(0xFF1E1B2E), Color(0xFF18242C)),
+    ),
+)
+
+private val IosFrostedGlassTheme = stitchTheme(
+    isDark = false,
+    background = Color(0xFFDCE6F2),
+    surface = Color(0x94FFFFFF),
+    textPrimary = Color(0xFF18202C),
+    textSecondary = Color(0xFF4F5B6B),
+    border = Color(0xA6FFFFFF),
+    accent = Color(0xFF3B6FD8),
+    surfaceVariant = Color(0xB8E6EDF7),
+    surfaceContainerLow = Color(0xD9F4F7FB),
+    backgroundBrush = Brush.linearGradient(
+        colors = listOf(Color(0xFFDCE6F2), Color(0xFFE8E2F4), Color(0xFFF2E6EA)),
+    ),
+)
+
+val LocalMiruExtraColors = staticCompositionLocalOf { SoftSepiaFolioTheme.extra }
 
 // === Photo theme: derived from the picture, verified against the plates ===
 // Photo theme contrast rules:
@@ -1007,7 +825,7 @@ private fun photoThemeColors(p: BgPalette): ThemeColors {
         .ensureContrastOn(listOf(primaryContainer), ContrastFloor.Strong)
     val error = Color(0xFFDB8C7E).ensureContrastOn(backs, ContrastFloor.Body)
 
-    val scheme = NightScheme.copy(
+    val scheme = WarmCharcoalTheme.scheme.copy(
         background = background,
         onBackground = onSurface,
         surface = surface,
@@ -1028,7 +846,7 @@ private fun photoThemeColors(p: BgPalette): ThemeColors {
         onSecondary = onPrimary,
         error = error,
     )
-    val extra = NightExtra.copy(
+    val extra = WarmCharcoalTheme.extra.copy(
         accent = primary,
         onAccent = onPrimary,
         warm = primary,
@@ -1050,50 +868,43 @@ private fun themeColorsFor(mode: ThemeMode, bgPalette: BgPalette? = null): Theme
     // Custom with a decoded image palette: the whole theme is built from
     // the picture M3-dynamic-color style — the vibrant seed re-tints the
     // primary/accent roles AND the dark/muted swatches carry the surface
-    // family and dividers. Every role falls back to its Night value on a
+    // family and dividers. Every role falls back to its WarmCharcoal value on a
     // missing/bad swatch (never a crash, never unreadable).
     if (mode == ThemeMode.Custom && bgPalette != null) return photoThemeColors(bgPalette)
     return when (mode) {
-        ThemeMode.Paper -> ThemeColors(PaperScheme, PaperExtra)
-        ThemeMode.Night -> ThemeColors(NightScheme, NightExtra)
-        ThemeMode.Sepia -> ThemeColors(SepiaScheme, SepiaExtra)
-        ThemeMode.Nord -> ThemeColors(NordScheme, NordExtra)
-        ThemeMode.Catppuccin -> ThemeColors(CatppuccinScheme, CatppuccinExtra)
-        ThemeMode.Mocha -> ThemeColors(MochaScheme, MochaExtra)
-        ThemeMode.Tachiyomi -> ThemeColors(TachiyomiScheme, TachiyomiExtra)
-        ThemeMode.GreenApple -> ThemeColors(GreenAppleScheme, GreenAppleExtra)
-        ThemeMode.Lavender -> ThemeColors(LavenderScheme, LavenderExtra)
-        ThemeMode.MidnightDusk -> ThemeColors(MidnightDuskScheme, MidnightDuskExtra)
-        ThemeMode.StrawberryDaiquiri -> ThemeColors(StrawberryDaiquiriScheme, StrawberryDaiquiriExtra)
-        ThemeMode.Tako -> ThemeColors(TakoScheme, TakoExtra)
-        ThemeMode.TealTurquoise -> ThemeColors(TealTurquoiseScheme, TealTurquoiseExtra)
-        ThemeMode.TidalWave -> ThemeColors(TidalWaveScheme, TidalWaveExtra)
-        ThemeMode.Yotsuba -> ThemeColors(YotsubaScheme, YotsubaExtra)
-        ThemeMode.Monochrome -> ThemeColors(MonochromeScheme, MonochromeExtra)
-        ThemeMode.YinYang -> ThemeColors(YinYangScheme, YinYangExtra)
-        ThemeMode.Cloudflare -> ThemeColors(CloudflareScheme, CloudflareExtra)
-        ThemeMode.CottonCandy -> ThemeColors(CottonCandyScheme, CottonCandyExtra)
-        ThemeMode.Doom -> ThemeColors(DoomScheme, DoomExtra)
-        ThemeMode.Matrix -> ThemeColors(MatrixScheme, MatrixExtra)
-        ThemeMode.Sapphire -> ThemeColors(SapphireScheme, SapphireExtra)
-        // Custom rides the Night palette; the image (if any) is drawn
+        ThemeMode.SoftSepiaFolio -> SoftSepiaFolioTheme
+        ThemeMode.MatchaCream -> MatchaCreamTheme
+        ThemeMode.SakuraMilk -> SakuraMilkTheme
+        ThemeMode.LavenderCloud -> LavenderCloudTheme
+        ThemeMode.MorningSky -> MorningSkyTheme
+        ThemeMode.EucalyptusSage -> EucalyptusSageTheme
+        ThemeMode.TerracottaClay -> TerracottaClayTheme
+        ThemeMode.ApricotClay -> ApricotClayTheme
+        ThemeMode.MossyLichen -> MossyLichenTheme
+        ThemeMode.DeepPineForest -> DeepPineForestTheme
+        ThemeMode.MoonlightLilac -> MoonlightLilacTheme
+        ThemeMode.RosewoodVelvet -> RosewoodVelvetTheme
+        ThemeMode.AuroraEmerald -> AuroraEmeraldTheme
+        ThemeMode.ButtercreamSun -> ButtercreamSunTheme
+        ThemeMode.CeruleanLagoon -> CeruleanLagoonTheme
+        ThemeMode.MidnightOrchid -> MidnightOrchidTheme
+        ThemeMode.WarmCharcoal -> WarmCharcoalTheme
+        ThemeMode.MidnightNavy -> MidnightNavyTheme
+        ThemeMode.DeepOceanTeal -> DeepOceanTealTheme
+        ThemeMode.NordicSlate -> NordicSlateTheme
+        ThemeMode.CrimsonVelvet -> CrimsonVelvetTheme
+        ThemeMode.DeepVioletInk -> DeepVioletInkTheme
+        ThemeMode.IosDarkGlass -> IosDarkGlassTheme
+        ThemeMode.IosFrostedGlass -> IosFrostedGlassTheme
+        // Custom rides the WarmCharcoal palette; the image (if any) is drawn
         // separately behind the content.
-        ThemeMode.Custom -> ThemeColors(NightScheme, NightExtra)
-        ThemeMode.System -> {
-            val dark = isSystemInDarkTheme()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val context = LocalContext.current
-                if (dark) {
-                    ThemeColors(dynamicDarkColorScheme(context), NightExtra)
-                } else {
-                    ThemeColors(dynamicLightColorScheme(context), PaperExtra)
-                }
-            } else if (dark) {
-                ThemeColors(NightScheme, NightExtra)
-            } else {
-                ThemeColors(PaperScheme, PaperExtra)
-            }
-        }
+        ThemeMode.Custom -> WarmCharcoalTheme
+        // System (the default for new installs) is the iOS glass pair:
+        // phone in light mode -> Frosted Glass, phone in dark mode ->
+        // Dark Glass. An explicit theme pick is stored and never routed
+        // through here.
+        ThemeMode.System ->
+            if (isSystemInDarkTheme()) IosDarkGlassTheme else IosFrostedGlassTheme
     }
 }
 
@@ -1116,9 +927,13 @@ fun MiruTheme(
     val colors = themeColorsFor(mode, bgPalette)
     val veilBrush = remember(bgPalette) { photoVeilBrush(bgPalette?.veilBands) }
     val bgBitmap = if (background is ThemeBackground.Image) backgroundBitmap else null
+    // Theme and background are independent: a background image can sit
+    // behind ANY theme. Only Custom derives its palette/ink from the photo
+    // (onImage); other themes keep their own colors over a theme-tinted veil.
+    val onImage = bgBitmap != null && mode == ThemeMode.Custom
     CompositionLocalProvider(
         LocalMiruExtraColors provides colors.extra,
-        LocalMiruOnImage provides (bgBitmap != null),
+        LocalMiruOnImage provides onImage,
         LocalMiruLocale provides locale,
     ) {
         MaterialTheme(
@@ -1159,7 +974,18 @@ fun MiruTheme(
                     Box(
                         Modifier
                             .matchParentSize()
-                            .background(veilBrush),
+                            .background(
+                                if (onImage) {
+                                    veilBrush
+                                } else {
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            colors.scheme.background.copy(alpha = 0.62f),
+                                            colors.scheme.background.copy(alpha = 0.62f),
+                                        ),
+                                    )
+                                },
+                            ),
                     )
                 }
                 content()

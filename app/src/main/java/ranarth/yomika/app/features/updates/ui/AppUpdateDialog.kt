@@ -47,7 +47,7 @@ import ranarth.yomika.uikit.MiruSize
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.miruCardBorder
 import ranarth.yomika.uikit.miruCardElevation
-import ranarth.yomika.uikit.miruCardSurface
+import ranarth.yomika.uikit.miruModalSurface
 
 /**
  * Stitch update modal: app icon top-left, version badge top-right, title,
@@ -85,7 +85,7 @@ fun AppUpdateDialog(
                 .fillMaxWidth()
                 .padding(horizontal = MiruSpace.Xl),
             shape = RoundedCornerShape(MiruRadius.Dialog),
-            color = miruCardSurface(),
+            color = miruModalSurface(),
             shadowElevation = miruCardElevation(),
             border = miruCardBorder(),
             tonalElevation = 0.dp,

@@ -16,6 +16,14 @@ import java.util.Locale
 object AppLanguage {
     const val System = "system"
 
+    /**
+     * Stored choices for locales that no longer ship resources (e.g. the
+     * removed Russian UI) fall back to following the system instead of
+     * sticking on a picker entry that does not exist.
+     */
+    fun normalize(code: String): String =
+        if (code == System || code in SettingsLanguages.app) code else System
+
     /** Null means "follow the system locale". Unknown tags also fall back. */
     fun localeFor(code: String): Locale? {
         if (code.isBlank() || code == System) return null

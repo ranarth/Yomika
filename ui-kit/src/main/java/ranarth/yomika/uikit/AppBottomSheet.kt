@@ -193,8 +193,8 @@ fun AppBottomSheet(
         sheetState = sheetState,
         sheetMaxWidth = MiruSize.ContentMaxWidth,
         shape = RoundedCornerShape(MiruRadius.Sheet),
-        containerColor = miruCardSurface(),
-        // miruCardSurface() is not a scheme role on the photo theme (alpha
+        containerColor = miruModalSurface(),
+        // miruModalSurface() is not a scheme role on the photo theme (alpha
         // < 1), so contentColorFor() would return Unspecified and every
         // colourless Text in the sheet would fall back to black. Pin the
         // plate ink explicitly: one owner for every sheet.
@@ -304,7 +304,7 @@ fun AppBottomSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = hPad)
-                                .fadeScrollEdges(scroll, miruCardSurface())
+                                .fadeScrollEdges(scroll, miruModalSurface())
                                 .verticalScroll(scroll),
                         ) {
                             content()

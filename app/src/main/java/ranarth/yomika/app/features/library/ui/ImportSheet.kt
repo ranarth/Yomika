@@ -43,7 +43,7 @@ import ranarth.yomika.uikit.MiruRadius
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.MiruButton
 import ranarth.yomika.uikit.MiruButtonStyle
-import ranarth.yomika.uikit.miruCardSurface
+import ranarth.yomika.uikit.miruModalSurface
 import ranarth.yomika.app.features.library.data.PickedImportFile
 import ranarth.yomika.app.features.library.data.ImportFailureReason
 
@@ -136,7 +136,7 @@ fun ImportSheet(
     Dialog(onDismissRequest = { if (!busy) onClose() }) {
         Surface(
             shape = RoundedCornerShape(MiruRadius.Xl),
-            color = miruCardSurface(),
+            color = miruModalSurface(),
             modifier = Modifier.fillMaxWidth(),
         ) {
         Column(modifier = Modifier.padding(MiruSpace.L)) {

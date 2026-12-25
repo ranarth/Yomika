@@ -225,7 +225,9 @@ class SettingsStore(private val values: KeyValueStore) {
     fun load(): PersistedSettings {
         val defaults = PersistedSettings()
         val loaded = PersistedSettings(
-            appLanguage = values.getString(KEY_APP_LANGUAGE) ?: defaults.appLanguage,
+            appLanguage = AppLanguage.normalize(
+                values.getString(KEY_APP_LANGUAGE) ?: defaults.appLanguage,
+            ),
             downloadKeepMangaCache = values.getBoolean(KEY_DOWNLOAD_KEEP_MANGA_CACHE)
                 ?: defaults.downloadKeepMangaCache,
             downloadPagesAfterView = values.getBoolean(KEY_DOWNLOAD_PAGES_AFTER_VIEW)

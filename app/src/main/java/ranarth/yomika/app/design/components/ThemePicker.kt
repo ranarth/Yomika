@@ -130,8 +130,8 @@ fun ThemePickerRails(
     val presetList = presets?.let(::dedupePresets)
     val backgrounds = remember(bgLibrary) { dedupeBackgroundPaths(bgLibrary) }
     val activeThemeIndex = ClassicThemes.indexOf(selected)
-    val activePresetIndex = remember(presets, customBg, selected) {
-        if (selected != ThemeMode.Custom || customBg == null) {
+    val activePresetIndex = remember(presets, customBg) {
+        if (customBg == null) {
             -1
         } else {
             presets?.let(::dedupePresets)
@@ -139,8 +139,8 @@ fun ThemePickerRails(
                 ?: -1
         }
     }
-    val activeBgIndex = remember(backgrounds, customBg, selected) {
-        if (selected != ThemeMode.Custom || customBg == null) {
+    val activeBgIndex = remember(backgrounds, customBg) {
+        if (customBg == null) {
             -1
         } else {
             backgrounds.indexOf(customBg).takeIf { it >= 0 }?.plus(1) ?: -1
@@ -268,12 +268,12 @@ fun ThemePickerRails(
                         preset = preset,
                         label = stringResource(UiKitR.string.theme_preset_item_fmt, index + 1),
                         previewRevision = previewRevision,
-                        activeSavedPath = if (selected == ThemeMode.Custom) customBg else null,
+                        activeSavedPath = customBg,
                         busy = importingUrl == preset.url,
                         onClick = {
-                            if (selected == ThemeMode.Custom && index == activePresetIndex) {
+                            if (index == activePresetIndex) {
+                                // Toggle background off; theme stays as-is.
                                 onCustomBg(null)
-                                onSelect(ClassicThemes.first())
                                 return@PresetTile
                             }
                             if (importingUrl != null) return@PresetTile
@@ -288,8 +288,8 @@ fun ThemePickerRails(
                                     // the stale decodes before the revision bump.
                                     invalidatePresetCaches(local)
                                     previewRevision++
+                                    // Background only; keep the active theme.
                                     onCustomBg(local)
-                                    onSelect(ThemeMode.Custom)
                                 } else {
                                     importFailed = true
                                 }
@@ -346,14 +346,12 @@ fun ThemePickerRails(
                 BackgroundTile(
                     source = source,
                     label = stringResource(UiKitR.string.theme_custom_item_fmt, index + 1),
-                    selected = selected == ThemeMode.Custom && source == customBg,
+                    selected = source == customBg,
                     onClick = {
-                        if (selected == ThemeMode.Custom && source == customBg) {
+                        if (source == customBg) {
                             onCustomBg(null)
-                            onSelect(ClassicThemes.first())
                         } else {
                             onCustomBg(source)
-                            onSelect(ThemeMode.Custom)
                         }
                     },
                     onRemove = { pendingDelete = source },
@@ -366,7 +364,6 @@ fun ThemePickerRails(
             onClose = { addOpen = false },
             onPick = {
                 onCustomBg(it)
-                onSelect(ThemeMode.Custom)
                 addOpen = false
             },
         )
@@ -432,9 +429,14 @@ private fun ThemeTile(
 @Composable
 private fun MiniLibrary() {
     val extra = LocalMiruExtraColors.current
+    val bgMod = extra.backgroundBrush?.let { Modifier.background(it) }
+        ?: Modifier.background(MaterialTheme.colorScheme.background)
     Surface(
         shape = RoundedCornerShape(MiruRadius.BadgeLarge),
         color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier
+            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
+            .then(bgMod),
     ) {
         Row(
             modifier = Modifier.padding(8.dp),

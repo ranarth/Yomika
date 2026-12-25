@@ -190,7 +190,7 @@ class TtsOverlayController(
                 val settings by controller.settings.collectAsState()
                 val playerText by controller.playerText.collectAsState()
                 val info by chapter.collectAsState()
-                MiruTheme(if (isSystemInDarkTheme()) ThemeMode.Night else ThemeMode.Paper) {
+                MiruTheme(if (isSystemInDarkTheme()) ThemeMode.WarmCharcoal else ThemeMode.SoftSepiaFolio) {
                     OverlayContent(
                         state = state,
                         settings = settings,

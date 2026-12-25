@@ -215,14 +215,14 @@ class PresetBackgroundsTest {
     @Test
     fun `preset and local labels are separate strings in both locales`() {
         val en = resource("ui-kit/src/main/res/values/strings.xml")
-        val ru = resource("ui-kit/src/main/res/values-ru/strings.xml")
+        val id = resource("ui-kit/src/main/res/values-in/strings.xml")
 
         assertTrue(en.contains("name=\"theme_preset_item_fmt\""))
         assertTrue(en.contains("name=\"theme_custom_item_fmt\""))
-        assertTrue(ru.contains("name=\"theme_preset_item_fmt\""))
-        assertTrue(ru.contains("name=\"theme_custom_item_fmt\""))
+        assertTrue(id.contains("name=\"theme_preset_item_fmt\""))
+        assertTrue(id.contains("name=\"theme_custom_item_fmt\""))
         assertEquals(false, en.contains("name=\"theme_preset_item_fmt\">Background"))
-        assertEquals(false, ru.contains("name=\"theme_preset_item_fmt\">Фон"))
+        assertEquals(false, id.contains("name=\"theme_preset_item_fmt\">Latar"))
     }
 
     @Test
