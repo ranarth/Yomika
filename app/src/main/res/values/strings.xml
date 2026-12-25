@@ -1994,7 +1994,7 @@
     <string name="trk_disconnect">Disconnect</string>
     <string name="trk_login_mal">Log in to MyAnimeList</string>
     <string name="trk_account">Account: %1$s</string>
-    <string name="trk_info">Progress, score, and reading dates are synced with your MyAnimeList manga list.</string>
+    <string name="trk_info">Progress, score, and reading dates sync with your connected tracker lists.</string>
     <string name="trk_client_missing">MyAnimeList login is not configured in this build yet (missing MAL client ID).</string>
     <string name="trk_login_failed">MyAnimeList login failed: %1$s</string>
     <string name="trk_status_reading">Reading</string>
@@ -2022,4 +2022,23 @@
     <string name="trk_mal_score">MAL score %1$s</string>
     <string name="trk_status">Status</string>
     <string name="trk_never">Never</string>
+    <string name="trk_select_tracker">Select tracker</string>
+    <string name="trk_login_service">Log in to %1$s</string>
+    <string name="trk_synced_as_service">%1$s · Synced as %2$s</string>
+    <string name="trk_not_linked_service">Not linked yet — tap the title to search %1$s</string>
+    <string name="trk_search_hint_service">Type a title to match on %1$s</string>
+    <string name="trk_no_results_service">No matches on %1$s</string>
+    <string name="trk_client_setup">%1$s login needs your own registered app first. Register it, then paste the client ID%2$s here.</string>
+    <string name="trk_client_and_secret"> and secret</string>
+    <string name="trk_client_id">Client ID</string>
+    <string name="trk_client_secret">Client secret</string>
+    <string name="trk_redirect_uri">Redirect URI: %1$s</string>
+    <string name="trk_register_app">Register app</string>
+    <string name="trk_username">Username</string>
+    <string name="trk_password">Password</string>
+    <string name="trk_login">Log in</string>
+    <string name="trk_token">Access token</string>
+    <string name="trk_token_hint">Create a personal access token in %1$s settings, then paste it here.</string>
+    <string name="trk_linked_title">Linked: %1$s</string>
+    <string name="trk_save_continue">Save &amp; continue</string>
 </resources>

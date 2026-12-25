@@ -165,13 +165,14 @@ fun SettingsScreen(
                 SettingsMenuRow(
                     icon = Icons.Filled.Sync,
                     title = stringResource(R.string.st_tracker),
-                    subtitle = if (trackerState.connected) {
+                    subtitle = if (trackerState.connectedCount > 0) {
                         stringResource(
-                            R.string.st_tracker_summary_connected,
-                            trackerState.username,
+                            R.string.trk_connected_count,
+                            trackerState.connectedCount,
+                            9,
                         )
                     } else {
-                        stringResource(R.string.st_tracker_summary_off)
+                        stringResource(R.string.trk_not_connected)
                     },
                     onClick = { onOpen(SettingsRoutes.Tracker) },
                 )

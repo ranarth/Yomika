@@ -56,7 +56,8 @@ import ranarth.yomika.app.design.themePrefsChanges
 import ranarth.yomika.app.features.settings.data.AppLanguage
 import ranarth.yomika.app.features.settings.data.AppSettings
 import ranarth.yomika.app.features.settings.ui.uiLocale
-import ranarth.yomika.app.features.tracker.data.MalApi
+import ranarth.yomika.app.features.tracker.data.TrackerClients
+import ranarth.yomika.app.features.tracker.data.TrackerService
 import ranarth.yomika.app.features.webview.ui.LocalWebUserAgent
 import ranarth.yomika.app.shell.MiruShell
 import kotlinx.coroutines.Dispatchers
@@ -99,11 +100,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openFromIntent(intent: android.content.Intent?) {
-        // MyAnimeList OAuth return.
+        // Tracker OAuth return (yomika://<service>-auth).
         val data = intent?.data
-        if (data != null && data.scheme == "yomika" && data.host == "myanimelist-auth") {
+        val trackerService = if (data?.scheme == "yomika") {
+            TrackerService.fromAuthHost(data.host)
+        } else {
+            null
+        }
+        if (data != null && trackerService != null) {
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                MalApi.handleAuthRedirect(data)
+                TrackerClients.client(trackerService)?.handleAuthRedirect(data)
             }
             return
         }

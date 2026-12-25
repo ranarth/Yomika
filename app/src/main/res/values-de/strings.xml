@@ -2016,4 +2016,23 @@
     <string name="trk_mal_score">MAL score %1$s</string>
     <string name="trk_status">Status</string>
     <string name="trk_never">Never</string>
+    <string name="trk_select_tracker">Tracker auswählen</string>
+    <string name="trk_login_service">Bei %1$s anmelden</string>
+    <string name="trk_synced_as_service">%1$s · Synchronisiert als %2$s</string>
+    <string name="trk_not_linked_service">Noch nicht verknüpft — Titel antippen, um auf %1$s zu suchen</string>
+    <string name="trk_search_hint_service">Titel eingeben, um auf %1$s zuzuordnen</string>
+    <string name="trk_no_results_service">Keine Treffer auf %1$s</string>
+    <string name="trk_client_setup">Die Anmeldung bei %1$s braucht zuerst deine eigene registrierte App. Registriere sie und füge hier die Client-ID%2$s ein.</string>
+    <string name="trk_client_and_secret"> und das Secret</string>
+    <string name="trk_client_id">Client-ID</string>
+    <string name="trk_client_secret">Client-Secret</string>
+    <string name="trk_redirect_uri">Redirect-URI: %1$s</string>
+    <string name="trk_register_app">App registrieren</string>
+    <string name="trk_username">Benutzername</string>
+    <string name="trk_password">Passwort</string>
+    <string name="trk_login">Anmelden</string>
+    <string name="trk_token">Zugriffstoken</string>
+    <string name="trk_token_hint">Erstelle ein persönliches Zugriffstoken in den %1$s-Einstellungen und füge es hier ein.</string>
+    <string name="trk_linked_title">Verknüpft: %1$s</string>
+    <string name="trk_save_continue">Speichern &amp; weiter</string>
 </resources>

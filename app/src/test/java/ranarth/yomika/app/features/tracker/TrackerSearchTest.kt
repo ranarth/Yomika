@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import ranarth.yomika.app.features.tracker.data.MalSearchResult
+import ranarth.yomika.app.features.tracker.data.TrackSearchResult
 import ranarth.yomika.app.features.tracker.data.TrackerSearch
 
 class TrackerSearchTest {
@@ -59,8 +59,8 @@ class TrackerSearchTest {
         assertTrue(TrackerSearch.authorQueries("").isEmpty())
     }
 
-    private fun result(id: Long, title: String, authors: String) =
-        MalSearchResult(
+    private fun result(id: String, title: String, authors: String) =
+        TrackSearchResult(
             id = id, title = title, pictureUrl = null, mediaType = "manhwa",
             publishingStatus = "currently_publishing", mean = null,
             synopsis = "", authors = authors, startDate = "",
@@ -71,22 +71,22 @@ class TrackerSearchTest {
     @Test
     fun `author candidates filter unrelated and rank title overlap`() {
         val results = listOf(
-            result(1, "Other Work", "Someone Else"),
-            result(2, "Doom Breaker Gaiden", "Cheongdam"),
-            result(3, "Doom Breaker", "Cheongdam, Hae-Min"),
+            result("1", "Other Work", "Someone Else"),
+            result("2", "Doom Breaker Gaiden", "Cheongdam"),
+            result("3", "Doom Breaker", "Cheongdam, Hae-Min"),
         )
         val candidates = TrackerSearch.authorCandidates(
             results, "Cheongdam", "Reincarnation of the Suicidal Battle God (Doom Breaker)",
         )
-        assertEquals(listOf(2L, 3L).sorted(), candidates.map { it.id }.sorted())
+        assertEquals(listOf("2", "3"), candidates.map { it.id }.sorted())
         assertEquals(2, candidates.size)
     }
 
     @Test
     fun `rank by author moves credited results first`() {
         val results = listOf(
-            result(1, "Same Title", "Someone Else"),
-            result(2, "Same Title", "Cheongdam"),
+            result("1", "Same Title", "Someone Else"),
+            result("2", "Same Title", "Cheongdam"),
         )
         assertEquals(
             listOf(2L, 1L),

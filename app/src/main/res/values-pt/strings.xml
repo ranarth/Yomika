@@ -2029,4 +2029,23 @@
     <string name="trk_mal_score">MAL score %1$s</string>
     <string name="trk_status">Status</string>
     <string name="trk_never">Never</string>
+    <string name="trk_select_tracker">Selecionar rastreador</string>
+    <string name="trk_login_service">Entrar no %1$s</string>
+    <string name="trk_synced_as_service">%1$s · Sincronizado como %2$s</string>
+    <string name="trk_not_linked_service">Ainda não vinculado — toque no título para buscar no %1$s</string>
+    <string name="trk_search_hint_service">Digite um título para corresponder no %1$s</string>
+    <string name="trk_no_results_service">Nenhum resultado no %1$s</string>
+    <string name="trk_client_setup">O login no %1$s precisa primeiro do seu próprio app registrado. Registre-o e cole o ID do cliente%2$s aqui.</string>
+    <string name="trk_client_and_secret"> e o segredo</string>
+    <string name="trk_client_id">ID do cliente</string>
+    <string name="trk_client_secret">Segredo do cliente</string>
+    <string name="trk_redirect_uri">URI de redirecionamento: %1$s</string>
+    <string name="trk_register_app">Registrar app</string>
+    <string name="trk_username">Nome de usuário</string>
+    <string name="trk_password">Senha</string>
+    <string name="trk_login">Entrar</string>
+    <string name="trk_token">Token de acesso</string>
+    <string name="trk_token_hint">Crie um token de acesso pessoal nas configurações do %1$s e cole aqui.</string>
+    <string name="trk_linked_title">Vinculado: %1$s</string>
+    <string name="trk_save_continue">Salvar e continuar</string>
 </resources>

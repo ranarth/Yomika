@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ranarth.yomika.app.features.tracker.data.TrackStatus
+import ranarth.yomika.app.features.tracker.data.TrackerAuthKind
+import ranarth.yomika.app.features.tracker.data.TrackerService
 
 class TrackerContractTest {
 
@@ -37,10 +39,40 @@ class TrackerContractTest {
         val tracker = book.indexOf("R.string.st_tracker", editTitle)
         val changeCover = book.indexOf("book_action_change_cover", editTitle)
         assertTrue(editTitle >= 0 && tracker in (editTitle + 1) until changeCover)
-        // OAuth return deep link.
-        assertTrue(
-            read("app/src/main/AndroidManifest.xml")
-                .contains("android:host=\"myanimelist-auth\""),
+        // OAuth return deep links for every browser-OAuth service.
+        val manifest = read("app/src/main/AndroidManifest.xml")
+        TrackerService.entries
+            .filter { it.authKind == TrackerAuthKind.BrowserOAuth }
+            .forEach { service ->
+                assertTrue(
+                    service.displayName,
+                    manifest.contains("android:host=\"${service.authHost}\""),
+                )
+            }
+        // Book Detail shortcut opens Select tracker, not a MAL login.
+        val sheet = read(
+            "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerSheet.kt",
+        )
+        assertTrue(sheet.contains("trk_select_tracker"))
+        assertTrue(sheet.contains("TrackerService.entries"))
+    }
+
+    @Test
+    fun `all nine Mihon services are present`() {
+        assertEquals(9, TrackerService.entries.size)
+        assertEquals(
+            setOf(
+                "MangaBaka", "MyAnimeList", "AniList", "Kitsu",
+                "MangaUpdates", "Shikimori", "Bangumi", "Hikka", "Comick",
+            ),
+            TrackerService.entries.map { it.displayName }.toSet(),
+        )
+        // Password services need no app registration.
+        assertEquals(
+            setOf("Kitsu", "MangaUpdates"),
+            TrackerService.entries
+                .filter { it.authKind == TrackerAuthKind.Password }
+                .map { it.displayName }.toSet(),
         )
     }
 }

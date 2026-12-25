@@ -38,8 +38,10 @@ enum class TrackStatus(val malValue: String) {
 
 data class TrackEntry(
     val bookUrl: String,
-    val malId: Long,
-    val malTitle: String,
+    val service: TrackerService = TrackerService.MyAnimeList,
+    /** Service-side id (numeric for most, slug/uuid for some). */
+    val remoteId: String,
+    val remoteTitle: String,
     val status: TrackStatus = TrackStatus.Reading,
     val chapter: Int = 0,
     // Local score may be decimal (e.g. 8.5); MAL only accepts integers,
@@ -47,10 +49,13 @@ data class TrackEntry(
     val score: Double = 0.0,
     val startDate: String = "",
     val finishDate: String = "",
-)
+) {
+    /** Storage key: one entry per book per service. */
+    val key: String get() = "${service.id}|$bookUrl"
+}
 
-data class MalSearchResult(
-    val id: Long,
+data class TrackSearchResult(
+    val id: String,
     val title: String,
     val pictureUrl: String?,
     val mediaType: String,
@@ -141,13 +146,28 @@ object TrackerScore {
 }
 
 data class TrackerState(
-    val username: String = "",
-    val connected: Boolean = false,
+    val accounts: Map<TrackerService, TrackerAccount> = emptyMap(),
     val updateAfterReading: Boolean = true,
     val updateWhenMarkedRead: Boolean = true,
+    /** Keyed by [TrackEntry.key] (service + book). */
     val entries: Map<String, TrackEntry> = emptyMap(),
     val lastError: String = "",
-)
+) {
+    fun account(service: TrackerService): TrackerAccount =
+        accounts[service] ?: TrackerAccount()
+
+    fun entryFor(bookUrl: String, service: TrackerService): TrackEntry? =
+        entries["${service.id}|$bookUrl"]
+
+    fun entriesForBook(bookUrl: String): List<TrackEntry> =
+        entries.values.filter { it.bookUrl == bookUrl }
+
+    val connectedCount: Int get() = accounts.values.count { it.connected }
+
+    // MyAnimeList convenience for existing surfaces.
+    val username: String get() = account(TrackerService.MyAnimeList).username
+    val connected: Boolean get() = account(TrackerService.MyAnimeList).connected
+}
 
 /**
  * MyAnimeList tracker (Mihon-style flow, Yomika implementation).
@@ -176,8 +196,12 @@ object TrackerStore {
             .getSharedPreferences("yomika_tracker", Context.MODE_PRIVATE)
         prefs = p
         _state.value = TrackerState(
-            username = p.getString(KEY_USERNAME, "").orEmpty(),
-            connected = !p.getString(KEY_ACCESS, "").isNullOrBlank(),
+            accounts = TrackerService.entries.associateWith { service ->
+                TrackerAccount(
+                    username = p.getString(usernameKey(service), "").orEmpty(),
+                    connected = !p.getString(accessKey(service), "").isNullOrBlank(),
+                )
+            },
             updateAfterReading = p.getBoolean(KEY_AFTER_READING, true),
             updateWhenMarkedRead = p.getBoolean(KEY_WHEN_MARKED, true),
             entries = decodeEntries(p.getString(KEY_ENTRIES, "").orEmpty()),
@@ -198,39 +222,120 @@ object TrackerStore {
         update { it.copy(updateWhenMarkedRead = value) }
     }
 
-    fun entryFor(bookUrl: String): TrackEntry? = _state.value.entries[bookUrl]
+    fun entryFor(bookUrl: String, service: TrackerService): TrackEntry? =
+        _state.value.entryFor(bookUrl, service)
 
     fun saveEntry(entry: TrackEntry) {
-        val entries = _state.value.entries + (entry.bookUrl to entry)
+        val entries = _state.value.entries + (entry.key to entry)
         prefs?.edit()?.putString(KEY_ENTRIES, encodeEntries(entries))?.apply()
         update { it.copy(entries = entries) }
     }
 
-    fun removeEntry(bookUrl: String) {
-        val entries = _state.value.entries - bookUrl
+    fun removeEntry(bookUrl: String, service: TrackerService) {
+        val entries = _state.value.entries - "${service.id}|$bookUrl"
         prefs?.edit()?.putString(KEY_ENTRIES, encodeEntries(entries))?.apply()
         update { it.copy(entries = entries) }
     }
 
-    fun disconnect() {
+    fun disconnect(service: TrackerService = TrackerService.MyAnimeList) {
         prefs?.edit()
-            ?.remove(KEY_ACCESS)?.remove(KEY_REFRESH)?.remove(KEY_USERNAME)
-            ?.remove(KEY_VERIFIER)?.remove(KEY_STATE)
+            ?.remove(accessKey(service))?.remove(refreshKey(service))
+            ?.remove(usernameKey(service))
+            ?.remove(verifierKey(service))?.remove(stateKey(service))
             ?.apply()
-        update { it.copy(username = "", connected = false, lastError = "") }
+        update {
+            it.copy(
+                accounts = it.accounts + (service to TrackerAccount()),
+                lastError = "",
+            )
+        }
     }
 
-    internal fun accessToken(): String = prefs?.getString(KEY_ACCESS, "").orEmpty()
-    internal fun refreshToken(): String = prefs?.getString(KEY_REFRESH, "").orEmpty()
+    internal fun accessToken(
+        service: TrackerService = TrackerService.MyAnimeList,
+    ): String = prefs?.getString(accessKey(service), "").orEmpty()
 
-    internal fun saveTokens(access: String, refresh: String, username: String) {
+    internal fun refreshToken(
+        service: TrackerService = TrackerService.MyAnimeList,
+    ): String = prefs?.getString(refreshKey(service), "").orEmpty()
+
+    internal fun saveTokens(
+        access: String,
+        refresh: String,
+        username: String,
+        service: TrackerService = TrackerService.MyAnimeList,
+    ) {
         prefs?.edit()
-            ?.putString(KEY_ACCESS, access)
-            ?.putString(KEY_REFRESH, refresh)
-            ?.putString(KEY_USERNAME, username)
-            ?.remove(KEY_VERIFIER)?.remove(KEY_STATE)
+            ?.putString(accessKey(service), access)
+            ?.putString(refreshKey(service), refresh)
+            ?.putString(usernameKey(service), username)
+            ?.remove(verifierKey(service))?.remove(stateKey(service))
             ?.apply()
-        update { it.copy(username = username, connected = true, lastError = "") }
+        update {
+            it.copy(
+                accounts = it.accounts + (service to TrackerAccount(username, true)),
+                lastError = "",
+            )
+        }
+    }
+
+    /** User-supplied OAuth client id/secret (never in backup). */
+    internal fun clientIdFor(service: TrackerService): String =
+        prefs?.getString("${service.id}_client_id", "").orEmpty()
+            .ifBlank { buildClientId(service) }
+
+    internal fun clientSecretFor(service: TrackerService): String =
+        prefs?.getString("${service.id}_client_secret", "").orEmpty()
+            .ifBlank { buildClientSecret(service) }
+
+    fun saveClientConfig(service: TrackerService, clientId: String, secret: String) {
+        prefs?.edit()
+            ?.putString("${service.id}_client_id", clientId.trim())
+            ?.putString("${service.id}_client_secret", secret.trim())
+            ?.apply()
+    }
+
+    fun hasClientConfig(service: TrackerService): Boolean =
+        clientIdFor(service).isNotBlank() &&
+            (!service.needsClientSecret || clientSecretFor(service).isNotBlank())
+
+    private fun buildClientId(service: TrackerService): String = when (service) {
+        TrackerService.MyAnimeList -> clientId
+        TrackerService.AniList -> BuildConfig.ANILIST_CLIENT_ID.trim()
+        TrackerService.Shikimori -> BuildConfig.SHIKIMORI_CLIENT_ID.trim()
+        TrackerService.Bangumi -> BuildConfig.BANGUMI_CLIENT_ID.trim()
+        TrackerService.Hikka -> BuildConfig.HIKKA_CLIENT_ID.trim()
+        TrackerService.Comick -> BuildConfig.COMICK_CLIENT_ID.trim()
+        TrackerService.MangaBaka -> BuildConfig.MANGABAKA_CLIENT_ID.trim()
+        else -> ""
+    }
+
+    private fun buildClientSecret(service: TrackerService): String = when (service) {
+        TrackerService.Shikimori -> BuildConfig.SHIKIMORI_CLIENT_SECRET.trim()
+        TrackerService.Bangumi -> BuildConfig.BANGUMI_CLIENT_SECRET.trim()
+        TrackerService.Hikka -> BuildConfig.HIKKA_CLIENT_SECRET.trim()
+        TrackerService.Comick -> BuildConfig.COMICK_CLIENT_SECRET.trim()
+        else -> ""
+    }
+
+    // MAL keeps its original key names so existing logins survive.
+    private fun accessKey(service: TrackerService) = "${service.id}_access_token"
+    private fun refreshKey(service: TrackerService) = "${service.id}_refresh_token"
+    private fun usernameKey(service: TrackerService) = "${service.id}_username"
+    private fun verifierKey(service: TrackerService) = "${service.id}_code_verifier"
+    private fun stateKey(service: TrackerService) = "${service.id}_oauth_state"
+
+    internal fun savePendingAuth(service: TrackerService, verifier: String, state: String) {
+        prefs?.edit()
+            ?.putString(verifierKey(service), verifier)
+            ?.putString(stateKey(service), state)
+            ?.apply()
+    }
+
+    internal fun pendingAuth(service: TrackerService, state: String?): String? {
+        val savedState = prefs?.getString(stateKey(service), "").orEmpty()
+        if (savedState.isNotBlank() && savedState != state) return null
+        return prefs?.getString(verifierKey(service), "")?.takeIf { it.isNotBlank() }
     }
 
     internal fun saveError(message: String) = update { it.copy(lastError = message) }
@@ -240,7 +345,7 @@ object TrackerStore {
         if (!clientIdConfigured) return null
         val verifier = randomToken(64)
         val state = randomToken(24)
-        prefs?.edit()?.putString(KEY_VERIFIER, verifier)?.putString(KEY_STATE, state)?.apply()
+        savePendingAuth(TrackerService.MyAnimeList, verifier, state)
         return Uri.parse("https://myanimelist.net/v1/oauth2/authorize").buildUpon()
             .appendQueryParameter("response_type", "code")
             .appendQueryParameter("client_id", clientId)
@@ -250,13 +355,10 @@ object TrackerStore {
             .build().toString()
     }
 
-    internal fun pendingVerifier(state: String?): String? {
-        val savedState = prefs?.getString(KEY_STATE, "").orEmpty()
-        if (savedState.isBlank() || savedState != state) return null
-        return prefs?.getString(KEY_VERIFIER, "")?.takeIf { it.isNotBlank() }
-    }
+    internal fun pendingVerifier(state: String?): String? =
+        pendingAuth(TrackerService.MyAnimeList, state)
 
-    private fun randomToken(length: Int): String {
+    internal fun randomToken(length: Int): String {
         val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
         val random = SecureRandom()
         return buildString(length) {
@@ -269,8 +371,10 @@ object TrackerStore {
         entries.values.forEach { e ->
             array.put(
                 JSONObject()
-                    .put("bookUrl", e.bookUrl).put("malId", e.malId)
-                    .put("malTitle", e.malTitle).put("status", e.status.malValue)
+                    .put("bookUrl", e.bookUrl).put("service", e.service.id)
+                    .put("remoteId", e.remoteId)
+                    .put("remoteTitle", e.remoteTitle)
+                    .put("status", e.status.malValue)
                     .put("chapter", e.chapter).put("score", e.score)
                     .put("startDate", e.startDate).put("finishDate", e.finishDate),
             )
@@ -287,8 +391,12 @@ object TrackerStore {
                     val o = array.getJSONObject(i)
                     val entry = TrackEntry(
                         bookUrl = o.optString("bookUrl"),
-                        malId = o.optLong("malId"),
-                        malTitle = o.optString("malTitle"),
+                        // Legacy entries have no service: they are MAL.
+                        service = TrackerService.fromId(o.optString("service")),
+                        remoteId = o.optString("remoteId")
+                            .ifBlank { o.optLong("malId").takeIf { it > 0 }?.toString().orEmpty() },
+                        remoteTitle = o.optString("remoteTitle")
+                            .ifBlank { o.optString("malTitle") },
                         status = TrackStatus.fromMal(o.optString("status")),
                         chapter = o.optInt("chapter"),
                         // optDouble also reads legacy integer scores (8 -> 8.0).
@@ -296,19 +404,14 @@ object TrackerStore {
                         startDate = o.optString("startDate"),
                         finishDate = o.optString("finishDate"),
                     )
-                    if (entry.bookUrl.isNotBlank() && entry.malId > 0) {
-                        put(entry.bookUrl, entry)
+                    if (entry.bookUrl.isNotBlank() && entry.remoteId.isNotBlank()) {
+                        put(entry.key, entry)
                     }
                 }
             }
         }.getOrDefault(emptyMap())
     }
 
-    private const val KEY_ACCESS = "mal_access_token"
-    private const val KEY_REFRESH = "mal_refresh_token"
-    private const val KEY_USERNAME = "mal_username"
-    private const val KEY_VERIFIER = "mal_code_verifier"
-    private const val KEY_STATE = "mal_oauth_state"
     private const val KEY_AFTER_READING = "update_after_reading"
     private const val KEY_WHEN_MARKED = "update_when_marked_read"
     private const val KEY_ENTRIES = "entries"
@@ -342,7 +445,7 @@ object MalApi {
         username
     }.onFailure { TrackerStore.saveError(it.message.orEmpty()) }
 
-    suspend fun search(query: String): List<MalSearchResult> {
+    suspend fun search(query: String): List<TrackSearchResult> {
         val q = query.trim().take(64)
         require(q.isNotBlank()) { "empty query" }
         val url = Uri.parse("https://api.myanimelist.net/v2/manga").buildUpon()
@@ -372,8 +475,8 @@ object MalApi {
                     }.filter { it.isNotBlank() }.joinToString(", ")
                 }.orEmpty()
                 add(
-                    MalSearchResult(
-                        id = node.optLong("id"),
+                    TrackSearchResult(
+                        id = node.optLong("id").toString(),
                         title = node.optString("title"),
                         pictureUrl = node.optJSONObject("main_picture")
                             ?.optString("medium")?.takeIf { it.isNotBlank() },
@@ -392,44 +495,7 @@ object MalApi {
                     ),
                 )
             }
-        }.filter { it.id > 0 }
-    }
-
-    /**
-     * Tracker search for any plugin's Book Detail: exact title first, then
-     * [TrackerSearch.titleFallbacks] (bracketed alias, normalized, shorter
-     * titles), then works by the Book Detail [author]. An exact-search
-     * failure (offline, auth) propagates instead of being masked by
-     * fallback attempts; a failing fallback query is skipped.
-     */
-    suspend fun searchWithFallback(
-        title: String,
-        author: String,
-    ): MalSearchOutcome {
-        val exact = search(title)
-        if (exact.isNotEmpty()) {
-            return MalSearchOutcome(
-                TrackerSearch.rankByAuthor(exact, author),
-                title.trim(),
-            )
-        }
-        for (query in TrackerSearch.titleFallbacks(title)) {
-            val results = runCatching { search(query) }.getOrNull().orEmpty()
-            if (results.isNotEmpty()) {
-                return MalSearchOutcome(
-                    TrackerSearch.rankByAuthor(results, author),
-                    query,
-                )
-            }
-        }
-        for (authorQuery in TrackerSearch.authorQueries(author)) {
-            val raw = runCatching { search(authorQuery) }.getOrNull().orEmpty()
-            val candidates = TrackerSearch.authorCandidates(raw, authorQuery, title)
-            if (candidates.isNotEmpty()) {
-                return MalSearchOutcome(candidates, authorQuery, viaAuthor = true)
-            }
-        }
-        return MalSearchOutcome(emptyList(), title.trim())
+        }.filter { it.id.isNotBlank() && it.id != "0" }
     }
 
     suspend fun updateListStatus(entry: TrackEntry) {
@@ -444,7 +510,7 @@ object MalApi {
         }
         authedRequest(
             Request.Builder()
-                .url("https://api.myanimelist.net/v2/manga/${entry.malId}/my_list_status")
+                .url("https://api.myanimelist.net/v2/manga/${entry.remoteId}/my_list_status")
                 .put(form.build()),
         )
     }
@@ -554,27 +620,31 @@ object TrackerSync {
 
     fun onChapterRead(bookUrl: String, chapterIndex: Int, source: Source) {
         val state = TrackerStore.state.value
-        if (!state.connected) return
         val enabled = when (source) {
             Source.AfterReading -> state.updateAfterReading
             Source.MarkedRead -> state.updateWhenMarkedRead
         }
         if (!enabled) return
-        val entry = state.entries[bookUrl] ?: return
-        // Progress only moves forward, like Mihon.
-        if (chapterIndex <= entry.chapter) return
-        val updated = entry.copy(
-            chapter = chapterIndex,
-            status = if (entry.status == TrackStatus.PlanToRead) {
-                TrackStatus.Reading
-            } else {
-                entry.status
-            },
-        )
-        TrackerStore.saveEntry(updated)
-        scope.launch {
-            runCatching { MalApi.updateListStatus(updated) }
-                .onFailure { TrackerStore.saveError(it.message.orEmpty()) }
-        }
+        // Every linked, connected service syncs; progress only moves
+        // forward, like Mihon.
+        state.entriesForBook(bookUrl)
+            .filter { state.account(it.service).connected }
+            .filter { chapterIndex > it.chapter }
+            .forEach { entry ->
+                val updated = entry.copy(
+                    chapter = chapterIndex,
+                    status = if (entry.status == TrackStatus.PlanToRead) {
+                        TrackStatus.Reading
+                    } else {
+                        entry.status
+                    },
+                )
+                TrackerStore.saveEntry(updated)
+                val client = TrackerClients.client(entry.service) ?: return@forEach
+                scope.launch {
+                    runCatching { client.updateListStatus(updated) }
+                        .onFailure { TrackerStore.saveError(it.message.orEmpty()) }
+                }
+            }
     }
 }

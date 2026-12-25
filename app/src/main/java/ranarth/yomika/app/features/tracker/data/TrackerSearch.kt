@@ -8,7 +8,7 @@ import java.text.Normalizer
  * (extra parenthetical aliases, punctuation, trailing descriptors), so a
  * full-title miss retries progressively simpler queries and finally the
  * author name from the Book Detail metadata. Pure logic, unit-tested;
- * [MalApi.searchWithFallback] executes the plan.
+ * [TrackerClient.searchWithFallback] executes the plan.
  */
 object TrackerSearch {
 
@@ -104,15 +104,15 @@ object TrackerSearch {
     }
 
     /**
-     * Keeps only results actually credited to [author] (MAL title search
+     * Keeps only results actually credited to [author] (title search
      * can return unrelated hits for a name) and ranks them by title-token
      * overlap with the plugin [bookTitle], best candidate first.
      */
     fun authorCandidates(
-        results: List<MalSearchResult>,
+        results: List<TrackSearchResult>,
         author: String,
         bookTitle: String,
-    ): List<MalSearchResult> {
+    ): List<TrackSearchResult> {
         val authorTokens = normalize(author).split(' ')
             .filter { it.length >= 2 }.toSet()
         if (authorTokens.isEmpty()) return emptyList()
@@ -132,9 +132,9 @@ object TrackerSearch {
 
     /** Author-matching results first, original order otherwise preserved. */
     fun rankByAuthor(
-        results: List<MalSearchResult>,
+        results: List<TrackSearchResult>,
         author: String,
-    ): List<MalSearchResult> {
+    ): List<TrackSearchResult> {
         if (authorQueries(author).isEmpty()) return results
         val matching = authorCandidates(results, author, "")
         if (matching.isEmpty()) return results
@@ -143,9 +143,9 @@ object TrackerSearch {
     }
 }
 
-/** Outcome of [MalApi.searchWithFallback]; [matchedQuery] is what hit. */
-data class MalSearchOutcome(
-    val results: List<MalSearchResult>,
+/** Outcome of tracker search-with-fallback; [matchedQuery] is what hit. */
+data class TrackerSearchOutcome(
+    val results: List<TrackSearchResult>,
     val matchedQuery: String,
     val viaAuthor: Boolean = false,
 )

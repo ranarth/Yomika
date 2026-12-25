@@ -2071,4 +2071,23 @@
     <string name="trk_mal_score">MAL score %1$s</string>
     <string name="trk_status">Status</string>
     <string name="trk_never">Never</string>
+    <string name="trk_select_tracker">اختر المتعقب</string>
+    <string name="trk_login_service">تسجيل الدخول إلى %1$s</string>
+    <string name="trk_synced_as_service">%1$s · متزامن باسم %2$s</string>
+    <string name="trk_not_linked_service">غير مرتبط بعد — انقر على العنوان للبحث في %1$s</string>
+    <string name="trk_search_hint_service">اكتب عنوانًا للمطابقة في %1$s</string>
+    <string name="trk_no_results_service">لا توجد نتائج في %1$s</string>
+    <string name="trk_client_setup">يحتاج تسجيل الدخول إلى %1$s إلى تطبيق مسجل خاص بك أولاً. سجّله ثم الصق معرف العميل%2$s هنا.</string>
+    <string name="trk_client_and_secret"> والسر</string>
+    <string name="trk_client_id">معرف العميل</string>
+    <string name="trk_client_secret">سر العميل</string>
+    <string name="trk_redirect_uri">URI إعادة التوجيه: %1$s</string>
+    <string name="trk_register_app">تسجيل التطبيق</string>
+    <string name="trk_username">اسم المستخدم</string>
+    <string name="trk_password">كلمة المرور</string>
+    <string name="trk_login">تسجيل الدخول</string>
+    <string name="trk_token">رمز الوصول</string>
+    <string name="trk_token_hint">أنشئ رمز وصول شخصي في إعدادات %1$s ثم الصقه هنا.</string>
+    <string name="trk_linked_title">مرتبط: %1$s</string>
+    <string name="trk_save_continue">حفظ ومتابعة</string>
 </resources>

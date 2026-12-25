@@ -58,6 +58,20 @@ android {
             ?: System.getenv("MAL_CLIENT_ID")
             ?: "b54d9ae4577050e99b2447fce1e2dd1d"
         buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
+        // Other tracker OAuth clients: user registers their own app and
+        // either pastes id/secret in Tracker settings (stored on device)
+        // or a build supplies them via gradle property / env. No secrets
+        // are committed.
+        listOf(
+            "ANILIST_CLIENT_ID", "SHIKIMORI_CLIENT_ID", "SHIKIMORI_CLIENT_SECRET",
+            "BANGUMI_CLIENT_ID", "BANGUMI_CLIENT_SECRET",
+            "HIKKA_CLIENT_ID", "HIKKA_CLIENT_SECRET",
+            "COMICK_CLIENT_ID", "COMICK_CLIENT_SECRET", "MANGABAKA_CLIENT_ID",
+        ).forEach { name ->
+            val value = providers.gradleProperty(name).orNull
+                ?: System.getenv(name) ?: ""
+            buildConfigField("String", name, "\"$value\"")
+        }
     }
 
     // Manga translation ships as its own APK: the engine is arm64-only and the

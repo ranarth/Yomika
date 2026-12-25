@@ -1,7 +1,5 @@
 package ranarth.yomika.app.features.tracker.ui
 
-import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -70,8 +68,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import ranarth.yomika.app.R
-import ranarth.yomika.app.features.tracker.data.MalApi
-import ranarth.yomika.app.features.tracker.data.MalSearchResult
+import ranarth.yomika.app.features.tracker.data.TrackSearchResult
+import ranarth.yomika.app.features.tracker.data.TrackerClients
+import ranarth.yomika.app.features.tracker.data.TrackerService
+import ranarth.yomika.app.features.tracker.data.searchWithFallback
 import ranarth.yomika.app.features.tracker.data.TrackEntry
 import ranarth.yomika.app.features.tracker.data.TrackStatus
 import ranarth.yomika.app.features.tracker.data.TrackerScore
@@ -97,7 +97,10 @@ import java.time.ZoneOffset
 // picker under the grid, Cancel / ✓ Save & Update pills. Colors follow
 // the active theme; only the MAL badge keeps its brand blue. Tap the
 // title to search/match on MyAnimeList (Mihon flow).
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Book Detail Tracker shortcut: Select tracker first (all nine Mihon
+ * services with linked/login state), then the picked service's dialog.
+ */
 @Composable
 fun TrackerSheet(
     bookUrl: String,
@@ -106,22 +109,196 @@ fun TrackerSheet(
     readChapter: Int,
     onClose: () -> Unit,
 ) {
+    var service by remember { mutableStateOf<TrackerService?>(null) }
+    val picked = service
+    if (picked == null) {
+        SelectTrackerDialog(
+            bookUrl = bookUrl,
+            bookTitle = bookTitle,
+            onPick = { service = it },
+            onClose = onClose,
+        )
+    } else {
+        ServiceTrackerDialog(
+            service = picked,
+            bookUrl = bookUrl,
+            bookTitle = bookTitle,
+            bookAuthor = bookAuthor,
+            readChapter = readChapter,
+            onBack = { service = null },
+            onClose = onClose,
+        )
+    }
+}
+
+@Composable
+private fun SelectTrackerDialog(
+    bookUrl: String,
+    bookTitle: String,
+    onPick: (TrackerService) -> Unit,
+    onClose: () -> Unit,
+) {
     val state by TrackerStore.state.collectAsState()
-    val existing = state.entries[bookUrl]
+    val extra = LocalMiruExtraColors.current
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MiruSpace.L),
+            shape = RoundedCornerShape(MiruRadius.Dialog),
+            color = miruModalSurface(),
+            shadowElevation = miruCardElevation(),
+            border = miruCardBorder(),
+            tonalElevation = 0.dp,
+        ) {
+            Column(
+                modifier = Modifier.padding(
+                    start = MiruSpace.L, end = MiruSpace.L,
+                    top = MiruSpace.M, bottom = MiruSpace.L,
+                ),
+                verticalArrangement = Arrangement.spacedBy(MiruSpace.S),
+            ) {
+                Box(
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.outlineVariant),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.trk_select_tracker),
+                            style = TextStyle(
+                                fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            bookTitle,
+                            style = TextStyle(fontSize = 12.sp),
+                            color = extra.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClick = onClose),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.st_cancel),
+                            tint = extra.muted,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                }
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+                    modifier = Modifier
+                        .heightIn(max = 520.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    TrackerService.entries.forEach { service ->
+                        val account = state.account(service)
+                        val entry = state.entryFor(bookUrl, service)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(MiruRadius.Xl))
+                                .background(
+                                    MaterialTheme.colorScheme.surfaceContainerLow,
+                                )
+                                .clickable(role = Role.Button) { onPick(service) }
+                                .padding(MiruSpace.M),
+                        ) {
+                            ServiceBadge(service.badge, Color(service.brandColor))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    service.displayName,
+                                    style = MaterialTheme.typography.bodyMedium
+                                        .copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    when {
+                                        entry != null -> stringResource(
+                                            R.string.trk_linked_title,
+                                            entry.remoteTitle,
+                                        )
+                                        account.connected ->
+                                            account.username.ifBlank {
+                                                stringResource(R.string.trk_connected)
+                                            }
+                                        else -> stringResource(
+                                            R.string.trk_not_connected,
+                                        )
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = extra.muted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (entry != null) {
+                                Icon(
+                                    Icons.Filled.CheckCircle,
+                                    contentDescription = null,
+                                    tint = Color(0xFF4CAF50),
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ServiceTrackerDialog(
+    service: TrackerService,
+    bookUrl: String,
+    bookTitle: String,
+    bookAuthor: String = "",
+    readChapter: Int,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val state by TrackerStore.state.collectAsState()
+    val account = state.account(service)
+    val client = TrackerClients.client(service)
+    val existing = state.entryFor(bookUrl, service)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val extra = LocalMiruExtraColors.current
 
     var searching by remember { mutableStateOf(existing == null) }
     var query by remember { mutableStateOf(bookTitle) }
-    var results by remember { mutableStateOf<List<MalSearchResult>>(emptyList()) }
+    var results by remember { mutableStateOf<List<TrackSearchResult>>(emptyList()) }
     var searchBusy by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
     var fallbackNote by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf<MalSearchResult?>(null) }
+    var selected by remember { mutableStateOf<TrackSearchResult?>(null) }
 
-    var malId by remember { mutableStateOf(existing?.malId ?: 0L) }
-    var malTitle by remember { mutableStateOf(existing?.malTitle ?: bookTitle) }
+    var remoteId by remember { mutableStateOf(existing?.remoteId.orEmpty()) }
+    var remoteTitle by remember { mutableStateOf(existing?.remoteTitle ?: bookTitle) }
+    var showConnect by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf(existing?.status ?: TrackStatus.Reading) }
     var statusPickerOpen by remember { mutableStateOf(false) }
     var chapterText by remember {
@@ -148,7 +325,10 @@ fun TrackerSheet(
         scope.launch {
             // Exact title, then normalized/shorter titles, then the Book
             // Detail author — same fallback for every plugin.
-            runCatching { MalApi.searchWithFallback(searchedQuery, bookAuthor) }
+            runCatching {
+                        client?.searchWithFallback(searchedQuery, bookAuthor)
+                            ?: error("unsupported")
+                    }
                 .onSuccess { outcome ->
                     results = outcome.results
                     searched = true
@@ -171,19 +351,19 @@ fun TrackerSheet(
 
     // Mihon-style: an unlinked book searches immediately on open.
     LaunchedEffect(Unit) {
-        if (state.connected && existing == null) runSearch()
+        if (account.connected && existing == null) runSearch()
     }
 
-    fun applyResult(result: MalSearchResult) {
+    fun applyResult(result: TrackSearchResult) {
         selected = result
-        malId = result.id
-        malTitle = result.title
+        remoteId = result.id
+        remoteTitle = result.title
         result.listStatus?.let { status = it }
         if (result.listChapter > 0) chapterText = result.listChapter.toString()
         if (result.listScore > 0) {
             // MAL reports the rounded integer; keep our local decimal for
             // the same entry instead of overwriting 8.5 with 9.
-            val local = if (existing?.malId == result.id) existing.score else 0.0
+            val local = if (existing?.remoteId == result.id) existing.score else 0.0
             scoreText = TrackerScore.format(
                 TrackerScore.mergeRemote(local, result.listScore),
             )
@@ -193,27 +373,21 @@ fun TrackerSheet(
     }
 
     fun cancel() {
-        if (searching && existing != null) searching = false else onClose()
+        if (searching && existing != null) searching = false else onBack()
     }
 
     fun primaryAction() {
         when {
-            !state.connected -> {
-                val url = TrackerStore.beginLogin()
-                if (url == null) {
-                    error = context.getString(R.string.trk_client_missing)
-                } else {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                }
-            }
+            !account.connected -> showConnect = true
             searching -> searching = false
             else -> {
                 saving = true
                 error = ""
                 val entry = TrackEntry(
                     bookUrl = bookUrl,
-                    malId = malId,
-                    malTitle = malTitle,
+                    service = service,
+                    remoteId = remoteId,
+                    remoteTitle = remoteTitle,
                     status = status,
                     chapter = (chapterText.toIntOrNull() ?: 0).coerceAtLeast(0),
                     score = TrackerScore.parse(scoreText),
@@ -221,7 +395,9 @@ fun TrackerSheet(
                     finishDate = finishDate,
                 )
                 scope.launch {
-                    runCatching { MalApi.updateListStatus(entry) }
+                    runCatching {
+                            client?.updateListStatus(entry) ?: error("unsupported")
+                        }
                         .onSuccess {
                             TrackerStore.saveEntry(entry)
                             Toast.makeText(
@@ -287,11 +463,11 @@ fun TrackerSheet(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
-                            .background(Color(0xFF2E51A2)),
+                            .background(Color(service.brandColor)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            "MAL",
+                            service.badge,
                             style = TextStyle(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold,
@@ -307,16 +483,16 @@ fun TrackerSheet(
                         Modifier
                             .weight(1f)
                             .clickable(
-                                enabled = state.connected && !searching,
+                                enabled = account.connected && !searching,
                                 role = Role.Button,
                             ) {
-                                query = malTitle
+                                query = remoteTitle
                                 searching = true
                             }
                             .padding(start = 4.dp, top = 2.dp, bottom = 2.dp),
                     ) {
                         Text(
-                            if (searching || !state.connected) bookTitle else malTitle,
+                            if (searching || !account.connected) bookTitle else remoteTitle,
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
@@ -328,11 +504,18 @@ fun TrackerSheet(
                         )
                         Text(
                             when {
-                                !state.connected ->
+                                !account.connected ->
                                     stringResource(R.string.trk_not_connected)
-                                searching || malId > 0 ->
-                                    stringResource(R.string.trk_synced_as, state.username)
-                                else -> stringResource(R.string.trk_not_linked)
+                                searching || remoteId.isNotBlank() ->
+                                    stringResource(
+                                        R.string.trk_synced_as_service,
+                                        service.displayName,
+                                        account.username,
+                                    )
+                                else -> stringResource(
+                                    R.string.trk_not_linked_service,
+                                    service.displayName,
+                                )
                             },
                             style = TextStyle(
                                 fontSize = 11.sp,
@@ -360,16 +543,18 @@ fun TrackerSheet(
                 }
 
                 when {
-                    !state.connected -> {
-                        if (!TrackerStore.clientIdConfigured) {
-                            Text(
-                                stringResource(R.string.trk_client_missing),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
+                    !account.connected -> {
+                        Text(
+                            stringResource(
+                                R.string.trk_not_linked_service,
+                                service.displayName,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = extra.muted,
+                        )
                     }
                     searching -> SearchContent(
+                        service = service,
                         query = query,
                         onQueryChange = { query = it },
                         onSearch = ::runSearch,
@@ -443,22 +628,33 @@ fun TrackerSheet(
                     )
                     TrackerPillButton(
                         label = when {
-                            !state.connected -> stringResource(R.string.trk_login_mal)
+                            !account.connected -> stringResource(
+                                R.string.trk_login_service, service.displayName,
+                            )
                             searching -> stringResource(R.string.trk_track)
                             else -> stringResource(R.string.trk_save_update)
                         },
                         primary = true,
                         enabled = !saving &&
-                            (!state.connected ||
-                                if (searching) selected != null else malId > 0),
+                            (!account.connected ||
+                                if (searching) selected != null
+                                else remoteId.isNotBlank()),
                         busy = saving,
-                        showCheck = state.connected,
+                        showCheck = account.connected,
                         onClick = ::primaryAction,
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
         }
+    }
+
+    if (showConnect) {
+        TrackerConnectDialog(
+            service = service,
+            onDismiss = { showConnect = false },
+            onConnected = { showConnect = false },
+        )
     }
 
     dateTarget?.let { target ->
@@ -873,15 +1069,16 @@ private fun TrackerPillButton(
 
 @Composable
 private fun SearchContent(
+    service: TrackerService,
     query: String,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     searchBusy: Boolean,
     searched: Boolean,
     fallbackNote: String,
-    results: List<MalSearchResult>,
+    results: List<TrackSearchResult>,
     selectedId: Long?,
-    onPick: (MalSearchResult) -> Unit,
+    onPick: (TrackSearchResult) -> Unit,
 ) {
     val extra = LocalMiruExtraColors.current
     Column(verticalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
@@ -889,7 +1086,9 @@ private fun SearchContent(
             value = query,
             onValueChange = onQueryChange,
             label = stringResource(R.string.trk_search_title),
-            placeholder = stringResource(R.string.trk_search_hint),
+            placeholder = stringResource(
+                R.string.trk_search_hint_service, service.displayName,
+            ),
             leadingIcon = {
                 Icon(Icons.Filled.Search, contentDescription = null, tint = extra.muted)
             },
@@ -920,7 +1119,9 @@ private fun SearchContent(
                 color = extra.muted,
             )
             searched && results.isEmpty() -> Text(
-                stringResource(R.string.trk_no_results),
+                stringResource(
+                    R.string.trk_no_results_service, service.displayName,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = extra.muted,
             )
@@ -946,7 +1147,7 @@ private fun SearchContent(
 
 @Composable
 private fun SearchResultCard(
-    result: MalSearchResult,
+    result: TrackSearchResult,
     selected: Boolean,
     onClick: () -> Unit,
 ) {

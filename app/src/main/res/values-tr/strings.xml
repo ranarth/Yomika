@@ -2016,4 +2016,23 @@
     <string name="trk_mal_score">MAL score %1$s</string>
     <string name="trk_status">Status</string>
     <string name="trk_never">Never</string>
+    <string name="trk_select_tracker">Takipçi seç</string>
+    <string name="trk_login_service">%1$s hesabına giriş yap</string>
+    <string name="trk_synced_as_service">%1$s · %2$s olarak eşitlendi</string>
+    <string name="trk_not_linked_service">Henüz bağlı değil — %1$s üzerinde aramak için başlığa dokun</string>
+    <string name="trk_search_hint_service">%1$s üzerinde eşleştirmek için başlık yaz</string>
+    <string name="trk_no_results_service">%1$s üzerinde sonuç yok</string>
+    <string name="trk_client_setup">%1$s girişi önce kendi kayıtlı uygulamanı gerektirir. Kaydet, sonra istemci kimliğini%2$s buraya yapıştır.</string>
+    <string name="trk_client_and_secret"> ve gizli anahtarı</string>
+    <string name="trk_client_id">İstemci kimliği</string>
+    <string name="trk_client_secret">İstemci gizli anahtarı</string>
+    <string name="trk_redirect_uri">Yönlendirme URI: %1$s</string>
+    <string name="trk_register_app">Uygulamayı kaydet</string>
+    <string name="trk_username">Kullanıcı adı</string>
+    <string name="trk_password">Parola</string>
+    <string name="trk_login">Giriş yap</string>
+    <string name="trk_token">Erişim belirteci</string>
+    <string name="trk_token_hint">%1$s ayarlarında kişisel erişim belirteci oluştur ve buraya yapıştır.</string>
+    <string name="trk_linked_title">Bağlı: %1$s</string>
+    <string name="trk_save_continue">Kaydet ve devam et</string>
 </resources>

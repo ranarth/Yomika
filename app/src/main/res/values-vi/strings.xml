@@ -2002,4 +2002,23 @@
     <string name="trk_mal_score">MAL score %1$s</string>
     <string name="trk_status">Status</string>
     <string name="trk_never">Never</string>
+    <string name="trk_select_tracker">Chọn trình theo dõi</string>
+    <string name="trk_login_service">Đăng nhập %1$s</string>
+    <string name="trk_synced_as_service">%1$s · Đã đồng bộ với tên %2$s</string>
+    <string name="trk_not_linked_service">Chưa liên kết — chạm vào tiêu đề để tìm trên %1$s</string>
+    <string name="trk_search_hint_service">Nhập tiêu đề để khớp trên %1$s</string>
+    <string name="trk_no_results_service">Không có kết quả trên %1$s</string>
+    <string name="trk_client_setup">Đăng nhập %1$s cần ứng dụng đã đăng ký của riêng bạn trước. Hãy đăng ký rồi dán ID máy khách%2$s vào đây.</string>
+    <string name="trk_client_and_secret"> và khóa bí mật</string>
+    <string name="trk_client_id">ID máy khách</string>
+    <string name="trk_client_secret">Khóa bí mật máy khách</string>
+    <string name="trk_redirect_uri">URI chuyển hướng: %1$s</string>
+    <string name="trk_register_app">Đăng ký ứng dụng</string>
+    <string name="trk_username">Tên người dùng</string>
+    <string name="trk_password">Mật khẩu</string>
+    <string name="trk_login">Đăng nhập</string>
+    <string name="trk_token">Mã truy cập</string>
+    <string name="trk_token_hint">Tạo mã truy cập cá nhân trong cài đặt %1$s rồi dán vào đây.</string>
+    <string name="trk_linked_title">Đã liên kết: %1$s</string>
+    <string name="trk_save_continue">Lưu và tiếp tục</string>
 </resources>

@@ -1,7 +1,5 @@
 package ranarth.yomika.app.features.tracker.ui
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,13 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ranarth.yomika.app.R
 import ranarth.yomika.app.features.settings.ui.SettingsSectionCard
-import ranarth.yomika.app.features.tracker.data.MalApi
+import ranarth.yomika.app.features.tracker.data.TrackerClients
+import ranarth.yomika.app.features.tracker.data.TrackerService
 import ranarth.yomika.app.features.tracker.data.TrackerStore
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.MiruButton
@@ -52,27 +50,17 @@ import ranarth.yomika.uikit.SettingsSwitchRow
 import ranarth.yomika.uikit.SettingsValueRow
 import kotlinx.coroutines.launch
 
-// Stitch "Tracker Settings (All Trackers)": sync toggles first, then the
-// service list. MyAnimeList is the wired service; the rest render as in
-// the mockup but stay disabled until implemented.
-private data class TrackerService(val badge: String, val name: String, val color: Color)
-
-private val otherServices = listOf(
-    TrackerService("AL", "AniList", Color(0xFF02A9FF)),
-    TrackerService("KT", "Kitsu", Color(0xFFF75239)),
-    TrackerService("MU", "MangaUpdates", Color(0xFFF5A623)),
-    TrackerService("SH", "Shikimori", Color(0xFF4C4C4C)),
-    TrackerService("BG", "Bangumi", Color(0xFFF09199)),
-)
-
+// Stitch "Tracker Settings (All Trackers)": sync toggles first, then all
+// nine Mihon services with connect/disconnect per service.
 @Composable
 fun TrackerSettingsScreen(contentPadding: PaddingValues) {
     val state by TrackerStore.state.collectAsState()
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var refreshing by remember { mutableStateOf(false) }
+    var refreshing by remember { mutableStateOf<TrackerService?>(null) }
+    var connectService by remember { mutableStateOf<TrackerService?>(null) }
     var error by remember { mutableStateOf("") }
     val extra = LocalMiruExtraColors.current
+    val services = TrackerService.entries
 
     SettingsPage(contentPadding) {
         item(key = "tracker-sync") {
@@ -100,142 +88,111 @@ fun TrackerSettingsScreen(contentPadding: PaddingValues) {
         item(key = "tracker-services") {
             SettingsSectionCard(
                 title = stringResource(R.string.trk_trackers),
-                description = if (state.connected) {
-                    stringResource(R.string.trk_connected_count, 1, otherServices.size + 1)
+                description = if (state.connectedCount > 0) {
+                    stringResource(
+                        R.string.trk_connected_count,
+                        state.connectedCount,
+                        services.size,
+                    )
                 } else {
-                    stringResource(R.string.trk_available, otherServices.size + 1)
+                    stringResource(R.string.trk_available, services.size)
                 },
             ) {
-                // MyAnimeList row (Stitch): badge, name, account, refresh,
-                // connected check; connect/disconnect below.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    ServiceBadge("MAL", Color(0xFF2E51A2))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "MyAnimeList",
-                            style = MaterialTheme.typography.bodyMedium
-                                .copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            if (state.connected) {
-                                state.username.ifBlank {
-                                    stringResource(R.string.trk_connected)
-                                }
-                            } else {
-                                stringResource(R.string.trk_not_connected)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = extra.muted,
-                        )
-                    }
-                    if (state.connected) {
-                        IconButton(
-                            onClick = {
-                                refreshing = true
-                                error = ""
-                                scope.launch {
-                                    runCatching { MalApi.refreshUsername() }
-                                        .onFailure { error = it.message.orEmpty() }
-                                    refreshing = false
-                                }
-                            },
-                            enabled = !refreshing,
-                        ) {
-                            if (refreshing) {
-                                CircularProgressIndicator(Modifier.size(20.dp))
-                            } else {
-                                Icon(
-                                    Icons.Filled.Refresh,
-                                    contentDescription = stringResource(R.string.trk_connected),
-                                    tint = extra.muted,
-                                )
-                            }
+                services.forEachIndexed { index, service ->
+                    if (index > 0) Spacer(Modifier.height(MiruSpace.M))
+                    val account = state.account(service)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        ServiceBadge(service.badge, Color(service.brandColor))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                service.displayName,
+                                style = MaterialTheme.typography.bodyMedium
+                                    .copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                if (account.connected) {
+                                    account.username.ifBlank {
+                                        stringResource(R.string.trk_connected)
+                                    }
+                                } else {
+                                    stringResource(R.string.trk_not_connected)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = extra.muted,
+                            )
                         }
-                        Icon(
-                            Icons.Filled.Check,
-                            contentDescription = stringResource(R.string.trk_connected),
-                            tint = Color(0xFF4CAF50),
-                        )
-                    }
-                }
-                Spacer(Modifier.height(MiruSpace.M))
-                if (state.connected) {
-                    Text(
-                        stringResource(R.string.trk_account, state.username),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = extra.muted,
-                    )
-                    Spacer(Modifier.height(MiruSpace.S))
-                    MiruButton(
-                        onClick = { TrackerStore.disconnect() },
-                        style = MiruButtonStyle.Secondary,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.trk_disconnect)) }
-                } else {
-                    MiruButton(
-                        onClick = {
-                            val url = TrackerStore.beginLogin()
-                            if (url == null) {
-                                error = context.getString(R.string.trk_client_missing)
-                            } else {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse(url)),
-                                )
+                        if (account.connected) {
+                            IconButton(
+                                onClick = {
+                                    refreshing = service
+                                    error = ""
+                                    scope.launch {
+                                        runCatching {
+                                            TrackerClients.client(service)
+                                                ?.refreshUsername()
+                                                ?: error("unsupported")
+                                        }.onFailure { error = it.message.orEmpty() }
+                                        refreshing = null
+                                    }
+                                },
+                                enabled = refreshing == null,
+                            ) {
+                                if (refreshing == service) {
+                                    CircularProgressIndicator(Modifier.size(20.dp))
+                                } else {
+                                    Icon(
+                                        Icons.Filled.Refresh,
+                                        contentDescription = stringResource(
+                                            R.string.trk_connected,
+                                        ),
+                                        tint = extra.muted,
+                                    )
+                                }
                             }
-                        },
-                        style = MiruButtonStyle.Primary,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.trk_login_mal)) }
-                    if (!TrackerStore.clientIdConfigured) {
-                        Spacer(Modifier.height(MiruSpace.S))
-                        Text(
-                            stringResource(R.string.trk_client_missing),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = stringResource(
+                                    R.string.trk_connected,
+                                ),
+                                tint = Color(0xFF4CAF50),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(MiruSpace.S))
+                    if (account.connected) {
+                        MiruButton(
+                            onClick = { TrackerStore.disconnect(service) },
+                            style = MiruButtonStyle.Secondary,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(stringResource(R.string.trk_disconnect)) }
+                    } else {
+                        MiruButton(
+                            onClick = { connectService = service },
+                            style = MiruButtonStyle.Primary,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                stringResource(
+                                    R.string.trk_login_service,
+                                    service.displayName,
+                                ),
+                            )
+                        }
                     }
                 }
                 val shownError = error.ifBlank { state.lastError }
                 if (shownError.isNotBlank()) {
                     Spacer(Modifier.height(MiruSpace.S))
                     Text(
-                        stringResource(R.string.trk_login_failed, shownError),
+                        shownError,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                }
-                otherServices.forEach { service ->
-                    Spacer(Modifier.height(MiruSpace.M))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        ServiceBadge(service.badge, service.color)
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                service.name,
-                                style = MaterialTheme.typography.bodyMedium
-                                    .copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                stringResource(R.string.trk_not_connected),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = extra.muted,
-                            )
-                        }
-                        MiruButton(
-                            onClick = {},
-                            style = MiruButtonStyle.Secondary,
-                            enabled = false,
-                        ) { Text(stringResource(R.string.trk_connect)) }
-                    }
                 }
             }
         }
@@ -257,6 +214,14 @@ fun TrackerSettingsScreen(contentPadding: PaddingValues) {
                 )
             }
         }
+    }
+
+    connectService?.let { service ->
+        TrackerConnectDialog(
+            service = service,
+            onDismiss = { connectService = null },
+            onConnected = { connectService = null },
+        )
     }
 }
 

@@ -1974,7 +1974,7 @@
     <string name="trk_disconnect">Putuskan</string>
     <string name="trk_login_mal">Masuk ke MyAnimeList</string>
     <string name="trk_account">Akun: %1$s</string>
-    <string name="trk_info">Progres, skor, dan tanggal membaca disinkronkan dengan daftar manga MyAnimeList kamu.</string>
+    <string name="trk_info">Progres, skor, dan tanggal baca tersinkron dengan daftar tracker yang terhubung.</string>
     <string name="trk_client_missing">Login MyAnimeList belum dikonfigurasi di build ini (client ID MAL belum ada).</string>
     <string name="trk_login_failed">Login MyAnimeList gagal: %1$s</string>
     <string name="trk_status_reading">Reading</string>
@@ -2002,4 +2002,23 @@
     <string name="trk_mal_score">Skor MAL %1$s</string>
     <string name="trk_status">Status</string>
     <string name="trk_never">Tidak pernah</string>
+    <string name="trk_select_tracker">Pilih tracker</string>
+    <string name="trk_login_service">Masuk ke %1$s</string>
+    <string name="trk_synced_as_service">%1$s · Tersinkron sebagai %2$s</string>
+    <string name="trk_not_linked_service">Belum terhubung — ketuk judul untuk mencari di %1$s</string>
+    <string name="trk_search_hint_service">Ketik judul untuk dicocokkan di %1$s</string>
+    <string name="trk_no_results_service">Tidak ada hasil di %1$s</string>
+    <string name="trk_client_setup">Login %1$s perlu aplikasi terdaftar milikmu dulu. Daftarkan, lalu tempel client ID%2$s di sini.</string>
+    <string name="trk_client_and_secret"> dan secret</string>
+    <string name="trk_client_id">Client ID</string>
+    <string name="trk_client_secret">Client secret</string>
+    <string name="trk_redirect_uri">Redirect URI: %1$s</string>
+    <string name="trk_register_app">Daftarkan aplikasi</string>
+    <string name="trk_username">Nama pengguna</string>
+    <string name="trk_password">Kata sandi</string>
+    <string name="trk_login">Masuk</string>
+    <string name="trk_token">Token akses</string>
+    <string name="trk_token_hint">Buat personal access token di pengaturan %1$s, lalu tempel di sini.</string>
+    <string name="trk_linked_title">Terhubung: %1$s</string>
+    <string name="trk_save_continue">Simpan &amp; lanjut</string>
 </resources>
