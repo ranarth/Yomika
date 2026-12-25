@@ -56,6 +56,7 @@ import ranarth.yomika.app.design.themePrefsChanges
 import ranarth.yomika.app.features.settings.data.AppLanguage
 import ranarth.yomika.app.features.settings.data.AppSettings
 import ranarth.yomika.app.features.settings.ui.uiLocale
+import ranarth.yomika.app.features.tracker.data.MalApi
 import ranarth.yomika.app.features.webview.ui.LocalWebUserAgent
 import ranarth.yomika.app.shell.MiruShell
 import kotlinx.coroutines.Dispatchers
@@ -98,6 +99,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openFromIntent(intent: android.content.Intent?) {
+        // MyAnimeList OAuth return.
+        val data = intent?.data
+        if (data != null && data.scheme == "yomika" && data.host == "myanimelist-auth") {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                MalApi.handleAuthRedirect(data)
+            }
+            return
+        }
         if (intent?.getBooleanExtra(EXTRA_OPEN_UPDATES, false) == true) {
             pendingOpenUpdates.value = true
         }

@@ -6,6 +6,7 @@ import ranarth.yomika.app.features.book.data.ChapterDownloadException
 import ranarth.yomika.app.features.book.data.ChapterFailureKind
 import ranarth.yomika.app.features.book.data.PluginBookIndex
 import ranarth.yomika.app.features.library.domain.ContentType
+import ranarth.yomika.app.features.tracker.data.TrackerSync
 import ranarth.yomika.app.features.reader.document.ReaderBook
 import ranarth.yomika.app.features.reader.document.ReaderChapter
 import ranarth.yomika.app.features.reader.document.ReaderDocument
@@ -194,6 +195,11 @@ class DefaultReaderRepository(
 
     override suspend fun markRead(bookUrl: String, chapterIndex: Int, read: Boolean) {
         provider.markChapterRead(bookUrl, chapterIndex, read)
+        if (read) {
+            TrackerSync.onChapterRead(
+                bookUrl, chapterIndex, TrackerSync.Source.AfterReading,
+            )
+        }
     }
 }
 

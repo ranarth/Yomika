@@ -24,7 +24,7 @@ val signingProperties = Properties().apply {
 // suffix ("1.0.0-rc1"). versionCode is derived from it, so the two can never
 // disagree; a prerelease keeps the code of its final build, which only matters
 // for sideloaded builds (GitHub releases, never Play).
-val appVersionName = "1.1.0"
+val appVersionName = "1.2.0"
 
 // MAJOR*10000 + MINOR*100 + PATCH: 1.0.0 -> 10000, 1.2.3 -> 10203.
 val appVersionCode = appVersionName.substringBefore('-').split('.').let { parts ->
@@ -50,6 +50,12 @@ android {
             commandLine("git", "rev-parse", "--short", "HEAD")
         }.standardOutput.asText.get().trim().ifBlank { "dev" }
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
+        // MyAnimeList OAuth client id (Mihon-style: own registered app,
+        // type android, redirect yomika://myanimelist-auth; no secret).
+        // Supplied via -PMAL_CLIENT_ID=... or env; blank disables login.
+        val malClientId = providers.gradleProperty("MAL_CLIENT_ID").orNull
+            ?: System.getenv("MAL_CLIENT_ID") ?: ""
+        buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
     }
 
     // Manga translation ships as its own APK: the engine is arm64-only and the

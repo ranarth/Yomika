@@ -64,6 +64,7 @@ import ranarth.yomika.app.features.opds.data.AndroidOpdsTransport
 import ranarth.yomika.app.features.opds.data.OpdsControllerImpl
 import ranarth.yomika.app.features.opds.data.OpdsCredentialStore
 import ranarth.yomika.app.features.settings.data.AppSettings
+import ranarth.yomika.app.features.tracker.data.TrackerStore
 import ranarth.yomika.app.features.settings.data.BackupRestoreService
 import ranarth.yomika.app.features.settings.data.BackupService
 import ranarth.yomika.app.features.settings.data.InstalledPluginRef
@@ -716,6 +717,7 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
             ranarth.yomika.app.features.manga.MangaFeature.installTrace(this@YomikaApp)
             return
         }
+        TrackerStore.init(this)
         installStrictMode()
         // Verbose network/diagnostic lines exist in debug builds only; release
         // keeps warn/error/event. Core/KMP cannot read BuildConfig.

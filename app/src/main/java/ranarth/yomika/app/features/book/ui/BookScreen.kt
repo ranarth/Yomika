@@ -179,6 +179,8 @@ import ranarth.yomika.app.core.buildPluginErrorReport
 import ranarth.yomika.app.core.PluginErrorReport
 import ranarth.yomika.app.design.components.PluginErrorState
 import ranarth.yomika.app.features.book.data.BookDataProvider
+import ranarth.yomika.app.features.tracker.data.TrackerSync
+import ranarth.yomika.app.features.tracker.ui.TrackerSheet
 import ranarth.yomika.app.features.book.data.MembershipResult
 import ranarth.yomika.app.features.book.data.PluginBookIndex
 import ranarth.yomika.app.shell.LocalImeBottom
@@ -450,6 +452,7 @@ internal fun BookScreen(
     var translatorSheetOpen by rememberSaveable { mutableStateOf(false) }
     var glossarySheetOpen by rememberSaveable { mutableStateOf(false) }
     var editTitleSheetOpen by rememberSaveable { mutableStateOf(false) }
+    var trackerSheetOpen by rememberSaveable { mutableStateOf(false) }
     var migrationSheetOpen by rememberSaveable { mutableStateOf(false) }
     var epubSheetOpen by rememberSaveable { mutableStateOf(false) }
     var selectSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -1756,6 +1759,7 @@ internal fun BookScreen(
                     onOpenCatalog = { current.originCatalogUrl?.let(onOpenCatalog) },
                     hasCustomCover = hasCustomCover,
                     onEditTitle = { editTitleSheetOpen = true },
+                    onOpenTracker = { trackerSheetOpen = true },
                     onChangeCover = {
                         coverPickerLauncher.launch(arrayOf("image/*"))
                     },
@@ -2150,6 +2154,14 @@ internal fun BookScreen(
                                 ioScope.launch {
                                     provider.ensureHistoryBook(current.bookUrl)
                                     provider.markChaptersRead(current.bookUrl, indexes, read)
+                                    if (read) {
+                                        indexes.maxOrNull()?.let { latest ->
+                                            TrackerSync.onChapterRead(
+                                                current.bookUrl, latest,
+                                                TrackerSync.Source.MarkedRead,
+                                            )
+                                        }
+                                    }
                                     // Stats/Continue/last-read live on the book
                                     // object, not the chapter list: reload both.
                                     reload()
@@ -2459,6 +2471,14 @@ internal fun BookScreen(
                 },
             )
         }
+        if (trackerSheetOpen) {
+            TrackerSheet(
+                bookUrl = current.bookUrl,
+                bookTitle = current.title,
+                readChapter = current.lastReadIndex,
+                onClose = { trackerSheetOpen = false },
+            )
+        }
         if (translatorSheetOpen) {
             TranslatorSheet(
                 bookUrl = current.bookUrl,
@@ -2577,6 +2597,14 @@ internal fun BookScreen(
                             ioScope.launch {
                                 provider.ensureHistoryBook(current.bookUrl)
                                 provider.markChaptersRead(current.bookUrl, indexes, read)
+                                    if (read) {
+                                        indexes.maxOrNull()?.let { latest ->
+                                            TrackerSync.onChapterRead(
+                                                current.bookUrl, latest,
+                                                TrackerSync.Source.MarkedRead,
+                                            )
+                                        }
+                                    }
                                 reload()
                                 reloadChapters()
                                 bookToast(
@@ -2850,6 +2878,7 @@ private fun AnnounceCard(
     onOpenCatalog: () -> Unit = {},
     hasCustomCover: Boolean = false,
     onEditTitle: () -> Unit = {},
+    onOpenTracker: () -> Unit = {},
     onChangeCover: () -> Unit = {},
     onResetCover: () -> Unit = {},
     onReloadChapters: () -> Unit = {},
@@ -2935,6 +2964,13 @@ private fun AnnounceCard(
                                     onClick = {
                                         menuExpanded = false
                                         onEditTitle()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.st_tracker)) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onOpenTracker()
                                     },
                                 )
                                 DropdownMenuItem(

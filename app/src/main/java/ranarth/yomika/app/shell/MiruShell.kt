@@ -138,6 +138,7 @@ import ranarth.yomika.app.features.settings.ui.NovelPromptsScreen
 import ranarth.yomika.app.features.settings.ui.NovelTranslationScreen
 import ranarth.yomika.app.features.settings.ui.PluginTranslationScreen
 import ranarth.yomika.app.features.settings.ui.ReaderSettingsScreen
+import ranarth.yomika.app.features.tracker.ui.TrackerSettingsScreen
 import ranarth.yomika.app.features.settings.ui.RegexRulesScreen
 import ranarth.yomika.app.features.settings.ui.SettingsRoutes
 import ranarth.yomika.app.features.settings.ui.SettingsScreen
@@ -819,6 +820,9 @@ fun MiruShell(
                     contentPadding = padding,
                     readerGraph = readerGraph,
                 )
+            }
+            composable(SettingsRoutes.Tracker) {
+                TrackerSettingsScreen(contentPadding = padding)
             }
             composable(SettingsRoutes.Translation) {
                 TranslationSettingsScreen(
