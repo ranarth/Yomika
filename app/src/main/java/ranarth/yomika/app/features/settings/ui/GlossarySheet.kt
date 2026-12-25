@@ -295,8 +295,6 @@ private fun GlossaryTermEditorSheet(
         onClose = onClose,
     ) {
         Column {
-            GlobalPairCard(onChangePair = { pairEditing = true })
-            Spacer(Modifier.height(MiruSpace.M))
             if (bookUrl != null) {
                 MiruSegmentedTabs(
                     labels = listOf(
