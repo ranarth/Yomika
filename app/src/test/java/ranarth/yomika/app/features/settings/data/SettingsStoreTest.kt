@@ -20,7 +20,7 @@ class SettingsStoreTest {
         val loaded = SettingsStore(InMemoryKeyValueStore()).load()
 
         assertEquals(PersistedSettings(), loaded)
-        assertEquals("en", loaded.globalSource)
+        assertEquals("", loaded.globalSource)
         assertEquals("GOOGLE_PA", loaded.provider)
         assertEquals(defaultPromptPresets, loaded.promptPresets)
         assertEquals(180, loaded.timeoutSeconds)
