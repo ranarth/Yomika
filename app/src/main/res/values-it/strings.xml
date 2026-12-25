@@ -886,7 +886,7 @@
     <string name="st_translation_header_desc">Provider, prompt e coppie di lingue</string>
     <string name="st_mode_global">una coppia per tutto</string>
     <string name="st_mode_per_novel">per romanzo</string>
-    <string name="st_regex">Sostituzione termini</string>
+    <string name="st_regex">Glossary</string>
     <string name="st_regex_header_desc">Sostituisci termini e pulisci il testo</string>
     <string name="st_regex_summary_fmt">%1$d di %2$d regole attive</string>
     <string name="st_network">Rete</string>

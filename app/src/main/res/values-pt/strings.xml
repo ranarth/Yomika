@@ -886,7 +886,7 @@
     <string name="st_translation_header_desc">Provedores, prompts e pares de idiomas</string>
     <string name="st_mode_global">um par para todos</string>
     <string name="st_mode_per_novel">por novel</string>
-    <string name="st_regex">Substituição de termos</string>
+    <string name="st_regex">Glossary</string>
     <string name="st_regex_header_desc">Substituir termos e limpar o texto</string>
     <string name="st_regex_summary_fmt">%1$d de %2$d regras ativas</string>
     <string name="st_network">Rede</string>

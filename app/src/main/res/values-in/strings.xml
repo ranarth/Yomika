@@ -864,7 +864,7 @@
     <string name="st_translation_header_desc">Penyedia, prompt, dan pasangan bahasa</string>
     <string name="st_mode_global">satu pasangan untuk semua</string>
     <string name="st_mode_per_novel">per novel</string>
-    <string name="st_regex">Penggantian istilah</string>
+    <string name="st_regex">Glossary</string>
     <string name="st_regex_header_desc">Ganti istilah dan bersihkan teks</string>
     <string name="st_regex_summary_fmt">%1$d dari %2$d aturan aktif</string>
     <string name="st_network">Jaringan</string>

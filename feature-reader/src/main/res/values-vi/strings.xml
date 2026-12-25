@@ -125,7 +125,7 @@
     <string name="rd_prev_chapter">Chương trước</string>
     <string name="rd_chapter_loading">Đang tải chương</string>
     <string name="rd_reading">Đang đọc</string>
-    <string name="rd_regex">Thay thế thuật ngữ</string>
+    <string name="rd_regex">Glossary</string>
     <string name="rd_regex_desc">Đổi tên thuật ngữ trong toàn bộ sách bằng quy tắc</string>
     <string name="rd_reset">Đặt lại</string>
     <string name="rd_reset_confirm_desc">Mọi cài đặt trình đọc sẽ trở về mặc định.</string>

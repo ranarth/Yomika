@@ -864,7 +864,7 @@
     <string name="st_translation_header_desc">Nhà cung cấp, lời nhắc và cặp ngôn ngữ</string>
     <string name="st_mode_global">một cặp cho tất cả</string>
     <string name="st_mode_per_novel">theo từng tiểu thuyết</string>
-    <string name="st_regex">Thay thế thuật ngữ</string>
+    <string name="st_regex">Glossary</string>
     <string name="st_regex_header_desc">Thay thế thuật ngữ và dọn văn bản</string>
     <string name="st_regex_summary_fmt">%1$d trên %2$d quy tắc đang bật</string>
     <string name="st_network">Mạng</string>

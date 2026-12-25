@@ -875,7 +875,7 @@
     <string name="st_translation_header_desc">Sağlayıcılar, komutlar ve dil çiftleri</string>
     <string name="st_mode_global">tümü için tek çift</string>
     <string name="st_mode_per_novel">roman başına</string>
-    <string name="st_regex">Terim değiştirme</string>
+    <string name="st_regex">Glossary</string>
     <string name="st_regex_header_desc">Terimleri değiştir ve metni temizle</string>
     <string name="st_regex_summary_fmt">%1$d / %2$d kural açık</string>
     <string name="st_network">Ağ</string>

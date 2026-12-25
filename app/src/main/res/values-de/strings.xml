@@ -875,7 +875,7 @@
     <string name="st_translation_header_desc">Anbieter, Anweisungen und Sprachpaare</string>
     <string name="st_mode_global">ein Paar für alle</string>
     <string name="st_mode_per_novel">pro Roman</string>
-    <string name="st_regex">Begriffe ersetzen</string>
+    <string name="st_regex">Glossary</string>
     <string name="st_regex_header_desc">Begriffe ersetzen und Text bereinigen</string>
     <string name="st_regex_summary_fmt">%1$d von %2$d Regeln aktiv</string>
     <string name="st_network">Netzwerk</string>

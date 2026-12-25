@@ -892,7 +892,7 @@
     <string name="st_translation_header_desc">Providers, prompts and language pairs</string>
     <string name="st_mode_global">one pair for all</string>
     <string name="st_mode_per_novel">per novel</string>
-    <string name="st_regex">Term replacement</string>
+    <string name="st_regex">Glossary</string>
     <string name="st_regex_header_desc">Replace terms and clean chapter text</string>
     <string name="st_regex_summary_fmt">%1$d of %2$d rules on</string>
     <string name="st_network">Network</string>

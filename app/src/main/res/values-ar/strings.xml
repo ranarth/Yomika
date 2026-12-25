@@ -918,7 +918,7 @@
     <string name="st_translation_header_desc">المزوّدون والتعليمات وأزواج اللغات</string>
     <string name="st_mode_global">زوج واحد للكل</string>
     <string name="st_mode_per_novel">لكل رواية</string>
-    <string name="st_regex">استبدال المصطلحات</string>
+    <string name="st_regex">Glossary</string>
     <string name="st_regex_header_desc">استبدال المصطلحات وتنظيف النص</string>
     <string name="st_regex_summary_fmt">%1$d من %2$d قاعدة مفعّلة</string>
     <string name="st_network">الشبكة</string>
