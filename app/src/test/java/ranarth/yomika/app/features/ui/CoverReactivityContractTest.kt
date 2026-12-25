@@ -18,7 +18,7 @@ class CoverReactivityContractTest {
 
     @Test
     fun `cover reload key resets every remembered load state`() {
-        val cover = source("src/main/java/dev/mirutime/app/design/components/BookCover.kt")
+        val cover = source("src/main/java/ranarth/yomika/app/design/components/BookCover.kt")
         assertTrue(cover.contains("reloadKey: Any? = null"))
         for (field in listOf("displayedUrl", "attempt", "failed", "repaired", "loaded")) {
             assertTrue(
@@ -30,7 +30,7 @@ class CoverReactivityContractTest {
 
     @Test
     fun `cover retries the url before asking the source to re-resolve it`() {
-        val cover = source("src/main/java/dev/mirutime/app/design/components/BookCover.kt")
+        val cover = source("src/main/java/ranarth/yomika/app/design/components/BookCover.kt")
         assertTrue(cover.contains("AUTO_RETRY_ATTEMPTS = 2"))
         assertTrue(cover.contains("remote && autoRetries < AUTO_RETRY_ATTEMPTS"))
         assertTrue(cover.contains("onSuccess = { failed = false; loaded = true }"))
@@ -40,20 +40,20 @@ class CoverReactivityContractTest {
     fun `fallback letter hides once the image renders`() {
         // A transparent PNG used to show the monogram through its own holes:
         // the letter must be fallback-only, not a permanent underlay.
-        val avatar = source("src/main/java/dev/mirutime/app/design/components/PluginAvatar.kt")
+        val avatar = source("src/main/java/ranarth/yomika/app/design/components/PluginAvatar.kt")
         assertTrue(avatar.contains("var loaded by remember(iconUrl)"))
         assertTrue(avatar.contains("if (!loaded) {"))
         assertTrue(avatar.contains("onSuccess = { loaded = true }"))
         assertTrue(avatar.contains("onError = { loaded = false }"))
 
-        val cover = source("src/main/java/dev/mirutime/app/design/components/BookCover.kt")
+        val cover = source("src/main/java/ranarth/yomika/app/design/components/BookCover.kt")
         assertTrue(cover.contains("if (showInitial && !loaded)"))
         assertTrue(cover.contains("else if (placeholderIcon != null && !loaded)"))
     }
 
     @Test
     fun `catalogue cards pass a retry that persists the repaired url`() {
-        val catalog = source("src/main/java/dev/mirutime/app/features/finder/ui/SourceCatalogScreen.kt")
+        val catalog = source("src/main/java/ranarth/yomika/app/features/finder/ui/SourceCatalogScreen.kt")
         assertTrue(catalog.contains("mutableStateMapOf<String, String>()"))
         assertTrue(catalog.contains("coverFixes[book.bookUrl] = fresh"))
         assertTrue(catalog.contains("provider.refreshCatalogCover(sourceId, book.bookUrl)"))
@@ -71,7 +71,7 @@ class CoverReactivityContractTest {
 
     @Test
     fun `library cards persist a repaired cover across disposal`() {
-        val library = source("src/main/java/dev/mirutime/app/features/library/ui/LibraryScreen.kt")
+        val library = source("src/main/java/ranarth/yomika/app/features/library/ui/LibraryScreen.kt")
         assertTrue(library.contains("mutableStateMapOf<String, String>()"))
         assertTrue(library.contains("coverFixes[book.bookKey] = fresh"))
         assertTrue(library.contains("val fixCover: (LibraryBook) -> LibraryBook"))

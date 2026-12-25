@@ -21,13 +21,13 @@ class SourceCatalogRefreshContractTest {
         ?: error("source not found: $relative")
 
     private fun screen(): String =
-        source("src/main/java/dev/mirutime/app/features/finder/ui/SourceCatalogScreen.kt")
+        source("src/main/java/ranarth/yomika/app/features/finder/ui/SourceCatalogScreen.kt")
 
     private fun shell(): String =
-        source("src/main/java/dev/mirutime/app/shell/MiruShell.kt")
+        source("src/main/java/ranarth/yomika/app/shell/MiruShell.kt")
 
     private fun header(): String =
-        source("src/main/java/dev/mirutime/app/shell/AppHeader.kt")
+        source("src/main/java/ranarth/yomika/app/shell/AppHeader.kt")
 
     @Test
     fun `refresh forgets the source's other lists and its filter schema`() {

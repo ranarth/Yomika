@@ -8,8 +8,8 @@ import org.junit.Test
 // Source wiring checks for the shared sheet shell and its collapsible section.
 class SheetStandardTest {
     private fun source(name: String): String = sequenceOf(
-        File("src/main/java/dev/mirutime/uikit/$name.kt"),
-        File("ui-kit/src/main/java/dev/mirutime/uikit/$name.kt"),
+        File("src/main/java/ranarth/yomika/uikit/$name.kt"),
+        File("ui-kit/src/main/java/ranarth/yomika/uikit/$name.kt"),
     ).first { it.isFile }.readText()
 
     @Test

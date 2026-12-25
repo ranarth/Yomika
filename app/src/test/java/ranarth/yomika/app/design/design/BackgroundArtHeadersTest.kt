@@ -19,7 +19,7 @@ class BackgroundArtHeadersTest {
 
     @Test
     fun `preset download uses the shared user agent instead of the old literal`() {
-        val text = source("src/main/java/dev/mirutime/app/design/BackgroundPresets.kt")
+        val text = source("src/main/java/ranarth/yomika/app/design/design/BackgroundPresets.kt")
 
         assertTrue(text.contains("AndroidSystemInfo.defaultUserAgent"))
         assertFalse(text.contains("\"MiruTime-Android\""))

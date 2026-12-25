@@ -13,7 +13,7 @@ class CardStylePickerRailTest {
 
     @Test
     fun `picker is a horizontal 120dp rail, not a 3-column grid`() {
-        val text = source("src/main/java/dev/mirutime/app/design/components/CardStylePicker.kt")
+        val text = source("src/main/java/ranarth/yomika/app/design/components/CardStylePicker.kt")
 
         assertTrue(text.contains("LazyRow"))
         assertTrue(text.contains("120.dp"))

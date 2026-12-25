@@ -13,7 +13,7 @@ class CatalogBadgeContractTest {
 
     @Test
     fun `catalog uses the bookmark, not an in-library text badge`() {
-        val text = source("src/main/java/dev/mirutime/app/design/components/CatalogTile.kt")
+        val text = source("src/main/java/ranarth/yomika/app/design/components/CatalogTile.kt")
 
         assertFalse(text.contains("finder_caption_in_library_fmt"))
         assertFalse(text.contains("badge = if (inLibrary)"))

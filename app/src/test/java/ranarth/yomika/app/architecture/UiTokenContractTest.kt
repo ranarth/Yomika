@@ -24,10 +24,10 @@ class UiTokenContractTest {
         ?: error("Cannot find repository root from ${System.getProperty("user.dir")}")
 
     private val scopes = listOf(
-        "app/src/main/java/dev/mirutime/app/features",
-        "app/src/main/java/dev/mirutime/app/design",
-        "feature-reader/src/main/java/dev/mirutime/feature/reader/ui",
-        "feature-tts/src/main/java/dev/mirutime/feature/tts/ui",
+        "app/src/main/java/ranarth/yomika/app/features",
+        "app/src/main/java/ranarth/yomika/app/design",
+        "feature-reader/src/main/java/ranarth/yomika/feature/reader/ui",
+        "feature-tts/src/main/java/ranarth/yomika/feature/tts/ui",
     )
 
     // Any `RoundedCornerShape(...)` call, then look for a numeric argument

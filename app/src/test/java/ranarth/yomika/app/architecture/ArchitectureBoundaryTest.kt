@@ -59,7 +59,7 @@ class ArchitectureBoundaryTest {
     @Test
     fun `library feature does not import book feature`() {
         assertNoImportsIn(
-            source = File(root, "app/src/main/java/dev/mirutime/app/features/library"),
+            source = File(root, "app/src/main/java/ranarth/yomika/app/features/library"),
             label = "features/library",
             forbidden = listOf("ranarth.yomika.app.features.book."),
         )
@@ -69,7 +69,7 @@ class ArchitectureBoundaryTest {
     fun `filter and migration surfaces never stack bottom sheets`() {
         val pluginFilters = File(
             root,
-            "app/src/main/java/dev/mirutime/app/features/finder/ui/PluginFilterSection.kt",
+            "app/src/main/java/ranarth/yomika/app/features/finder/ui/PluginFilterSection.kt",
         ).readText()
         assertFalse(
             "PluginFilterSection must expand inline, not open a nested ChoiceSheet",
@@ -78,7 +78,7 @@ class ArchitectureBoundaryTest {
 
         val bookMigration = File(
             root,
-            "app/src/main/java/dev/mirutime/app/features/migration/ui/MigrationBookSheet.kt",
+            "app/src/main/java/ranarth/yomika/app/features/migration/ui/MigrationBookSheet.kt",
         ).readText()
         assertEquals(
             "MigrationBookSheet must render options in its single AppBottomSheet",
@@ -89,11 +89,11 @@ class ArchitectureBoundaryTest {
 
     @Test
     fun `the platform pdf renderer only lives in the isolated service package`() {
-        val appSource = File(root, "app/src/main/java/dev/mirutime/app")
+        val appSource = File(root, "app/src/main/java/ranarth/yomika/app")
         if (!appSource.isDirectory) fail("Missing source: ${appSource.path}")
         val violations = appSource.walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
-            .filterNot { it.path.contains("/dev/mirutime/app/pdf/") }
+            .filterNot { it.path.contains("/ranarth/yomika/app/pdf/") }
             .filter { file ->
                 file.readLines().any { line ->
                     val value = line.trim()

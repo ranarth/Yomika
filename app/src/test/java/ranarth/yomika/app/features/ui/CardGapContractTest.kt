@@ -13,10 +13,10 @@ class CardGapContractTest {
     @Test
     fun `book grids use the one 4dp card gap`() {
         listOf(
-            "src/main/java/dev/mirutime/app/features/library/ui/LibraryScreen.kt",
-            "src/main/java/dev/mirutime/app/features/finder/ui/SourceCatalogScreen.kt",
-            "src/main/java/dev/mirutime/app/features/finder/ui/GlobalSearchScreen.kt",
-            "src/main/java/dev/mirutime/app/features/migration/ui/MigrationComponents.kt",
+            "src/main/java/ranarth/yomika/app/features/library/ui/LibraryScreen.kt",
+            "src/main/java/ranarth/yomika/app/features/finder/ui/SourceCatalogScreen.kt",
+            "src/main/java/ranarth/yomika/app/features/finder/ui/GlobalSearchScreen.kt",
+            "src/main/java/ranarth/yomika/app/features/migration/ui/MigrationComponents.kt",
         ).forEach { path ->
             assertTrue(path, source(path).contains("MiruSpace.CardGap"))
         }
