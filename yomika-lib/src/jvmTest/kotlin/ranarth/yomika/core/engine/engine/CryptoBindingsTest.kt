@@ -695,7 +695,10 @@ class CryptoBindingsTest {
             function main()
               local out = inflate($chunks, "deflate")
               if out == nil then return "nil" end
-              return #out .. ":" .. string.format("%.0f", crc32(out))
+              -- Concatenate, not string.format("%.0f"): LuaJ mangles
+              -- CRC values above 2^31 through %f (golden crc32 test
+              -- above proves plain concatenation prints them exactly).
+              return #out .. ":" .. crc32(out)
             end
             """.trimIndent()
         )
