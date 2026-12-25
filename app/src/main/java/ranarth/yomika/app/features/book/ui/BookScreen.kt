@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -2889,9 +2890,6 @@ private fun AnnounceCard(
     val clipboard = LocalClipboardManager.current
     val resources = LocalResources.current
     val largeText = isLargeText()
-    val fontScale = LocalDensity.current.fontScale
-    var titleExpanded by rememberSaveable(title, fontScale) { mutableStateOf(false) }
-    var titleOverflow by remember(title, fontScale) { mutableStateOf(false) }
     val shelf = if (shelvesLoading) {
         stringResource(R.string.book_stat_unknown)
     } else {
@@ -3005,28 +3003,30 @@ private fun AnnounceCard(
                 // rendered one is the translation and is useless for searching
                 // the source.
                 val originalTitle = book.title.trim()
+                // Single line; a long manga/LN title scrolls marquee-style
+                // instead of wrapping or needing a Show full/Collapse toggle.
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = if (titleExpanded) Int.MAX_VALUE else 2,
-                    overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { layout ->
-                        if (!titleExpanded && layout.hasVisualOverflow) titleOverflow = true
-                    },
-                    modifier = Modifier.combinedClickable(
-                        role = Role.Button,
-                        onClick = { onOpenSearch() },
-                        onLongClick = {
-                            clipboard.setText(
-                                AnnotatedString(originalTitle.ifEmpty { title.trim() }),
-                            )
-                            bookToast(
-                                context,
-                                resources.getString(R.string.book_title_copied),
-                            )
-                        },
-                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .basicMarquee(iterations = Int.MAX_VALUE)
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClick = { onOpenSearch() },
+                            onLongClick = {
+                                clipboard.setText(
+                                    AnnotatedString(originalTitle.ifEmpty { title.trim() }),
+                                )
+                                bookToast(
+                                    context,
+                                    resources.getString(R.string.book_title_copied),
+                                )
+                            },
+                        ),
                 )
                 if (originalTitle.isNotEmpty() &&
                     !originalTitle.equals(title.trim(), ignoreCase = true)
@@ -3037,29 +3037,11 @@ private fun AnnounceCard(
                         text = originalTitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (titleOverflow || titleExpanded) {
-                    Text(
-                        text = stringResource(
-                            if (titleExpanded) {
-                                R.string.book_title_collapse
-                            } else {
-                                R.string.book_title_show_full
-                            },
-                        ),
-                        style = MiruCardType.Meta,
-                        color = extra.accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(MiruRadius.Split))
-                            .clickable(
-                                role = Role.Button,
-                                onClick = { titleExpanded = !titleExpanded },
-                            )
-                            .compactTouchTarget(MiruSize.ChipCompact)
-                            .padding(vertical = MiruSpace.Xxs),
+                            .fillMaxWidth()
+                            .basicMarquee(iterations = Int.MAX_VALUE),
                     )
                 }
                 Spacer(modifier = Modifier.height(MiruSpace.Xs))
@@ -3069,9 +3051,10 @@ private fun AnnounceCard(
                         text = stringResource(R.string.book_by_author_fmt, author),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(modifier = Modifier.height(MiruSpace.Xxs))
                 }
                 if (status.isNotEmpty()) {
                     Row(
