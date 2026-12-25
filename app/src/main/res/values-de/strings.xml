@@ -14,7 +14,7 @@
     <string name="header_back">Zurück</string>
     <string name="header_theme">Design</string>
     <string name="header_more">Weitere Bereiche</string>
-    <string name="header_more_desc">Migration, Downloads, Regeln für reguläre Ausdrücke und Erweiterungen</string>
+    <string name="header_more_desc">Migration, Downloads, Glossar und Erweiterungen</string>
     <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Updates</string>
     <string name="header_updates_desc">Neue Kapitel und automatische Updates</string>
@@ -25,7 +25,7 @@
     <!-- Extra screens sheet -->
     <string name="more_managers_title">Verwaltung</string>
     <string name="more_managers_stub">Hier werden Download- und Erweiterungsverwaltung Platz finden.</string>
-    <string name="extra_regex">Reguläre Ausdrücke</string>
+    <string name="extra_regex">Glossary</string>
     <string name="extra_extensions">Erweiterungen verwalten</string>
 
     <!-- Download manager -->
@@ -876,7 +876,7 @@
     <string name="st_mode_global">ein Paar für alle</string>
     <string name="st_mode_per_novel">pro Roman</string>
     <string name="st_regex">Glossary</string>
-    <string name="st_regex_header_desc">Begriffe ersetzen und Text bereinigen</string>
+    <string name="st_regex_header_desc">Globale und buchbezogene Glossarbegriffe</string>
     <string name="st_regex_summary_fmt">%1$d von %2$d Regeln aktiv</string>
     <string name="st_network">Netzwerk</string>
     <string name="st_network_header_desc">Anfragen, Pausen und Hintergrundarbeit</string>

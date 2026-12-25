@@ -14,7 +14,7 @@
     <string name="header_back">Kembali</string>
     <string name="header_theme">Tema</string>
     <string name="header_more">Layar lainnya</string>
-    <string name="header_more_desc">Migrasi, unduhan, aturan ekspresi reguler, dan ekstensi</string>
+    <string name="header_more_desc">Migrasi, unduhan, glossary, dan ekstensi</string>
     <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Pembaruan</string>
     <string name="header_updates_desc">Bab baru dan pembaruan otomatis</string>
@@ -25,7 +25,7 @@
     <!-- Extra screens sheet -->
     <string name="more_managers_title">Pengelola</string>
     <string name="more_managers_stub">Pengelola unduhan dan plugin akan ada di sini.</string>
-    <string name="extra_regex">Ekspresi reguler</string>
+    <string name="extra_regex">Glossary</string>
     <string name="extra_extensions">Kelola ekstensi</string>
 
     <!-- Download manager -->
@@ -865,7 +865,7 @@
     <string name="st_mode_global">satu pasangan untuk semua</string>
     <string name="st_mode_per_novel">per novel</string>
     <string name="st_regex">Glossary</string>
-    <string name="st_regex_header_desc">Ganti istilah dan bersihkan teks</string>
+    <string name="st_regex_header_desc">Istilah glossary global dan per buku</string>
     <string name="st_regex_summary_fmt">%1$d dari %2$d aturan aktif</string>
     <string name="st_network">Jaringan</string>
     <string name="st_network_header_desc">Permintaan, jeda, dan pekerjaan latar belakang</string>

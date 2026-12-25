@@ -18,7 +18,7 @@
     <string name="header_back">Back</string>
     <string name="header_theme">Theme</string>
     <string name="header_more">More screens</string>
-    <string name="header_more_desc">Migration, downloads, regex rules and extensions</string>
+    <string name="header_more_desc">Migration, downloads, glossary and extensions</string>
     <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Updates</string>
     <string name="header_updates_desc">New chapters and auto-update</string>
@@ -29,7 +29,7 @@
     <!-- Extra screens sheet -->
     <string name="more_managers_title">Managers</string>
     <string name="more_managers_stub">Downloads and plugin managers will live here.</string>
-    <string name="extra_regex">Regular expressions</string>
+    <string name="extra_regex">Glossary</string>
     <string name="extra_extensions">Manage extensions</string>
 
     <!-- Download manager -->
@@ -893,7 +893,7 @@
     <string name="st_mode_global">one pair for all</string>
     <string name="st_mode_per_novel">per novel</string>
     <string name="st_regex">Glossary</string>
-    <string name="st_regex_header_desc">Replace terms and clean chapter text</string>
+    <string name="st_regex_header_desc">Global and per-book glossary terms</string>
     <string name="st_regex_summary_fmt">%1$d of %2$d rules on</string>
     <string name="st_network">Network</string>
     <string name="st_network_header_desc">Requests, delays and background work</string>

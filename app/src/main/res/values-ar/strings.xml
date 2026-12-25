@@ -14,7 +14,7 @@
     <string name="header_back">رجوع</string>
     <string name="header_theme">السمة</string>
     <string name="header_more">شاشات أخرى</string>
-    <string name="header_more_desc">النقل والتنزيلات وقواعد التعبيرات النمطية والإضافات</string>
+    <string name="header_more_desc">النقل والتنزيلات والمسرد والإضافات</string>
     <string name="header_app_icon">Yomika</string>
     <string name="header_updates">التحديثات</string>
     <string name="header_updates_desc">الفصول الجديدة والتحديث التلقائي</string>
@@ -25,7 +25,7 @@
     <!-- ورقة الشاشات الإضافية -->
     <string name="more_managers_title">المديرون</string>
     <string name="more_managers_stub">ستظهر هنا مديرو التنزيلات والإضافات.</string>
-    <string name="extra_regex">التعبيرات النمطية</string>
+    <string name="extra_regex">Glossary</string>
     <string name="extra_extensions">إدارة الإضافات</string>
 
     <!-- مدير التنزيلات -->
@@ -919,7 +919,7 @@
     <string name="st_mode_global">زوج واحد للكل</string>
     <string name="st_mode_per_novel">لكل رواية</string>
     <string name="st_regex">Glossary</string>
-    <string name="st_regex_header_desc">استبدال المصطلحات وتنظيف النص</string>
+    <string name="st_regex_header_desc">مصطلحات المسرد العامة ولكل كتاب</string>
     <string name="st_regex_summary_fmt">%1$d من %2$d قاعدة مفعّلة</string>
     <string name="st_network">الشبكة</string>
     <string name="st_network_header_desc">الطلبات والتأخيرات والعمل في الخلفية</string>

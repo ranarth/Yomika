@@ -14,7 +14,7 @@
     <string name="header_back">Quay lại</string>
     <string name="header_theme">Chủ đề</string>
     <string name="header_more">Thêm màn hình</string>
-    <string name="header_more_desc">Chuyển đổi, tải xuống, quy tắc biểu thức chính quy và tiện ích mở rộng</string>
+    <string name="header_more_desc">Chuyển đổi, tải xuống, bảng thuật ngữ và tiện ích mở rộng</string>
     <string name="header_app_icon">Yomika</string>
     <string name="header_updates">Cập nhật</string>
     <string name="header_updates_desc">Chương mới và tự động cập nhật</string>
@@ -25,7 +25,7 @@
     <!-- Extra screens sheet -->
     <string name="more_managers_title">Trình quản lý</string>
     <string name="more_managers_stub">Trình quản lý tải xuống và tiện ích sẽ ở đây.</string>
-    <string name="extra_regex">Biểu thức chính quy</string>
+    <string name="extra_regex">Glossary</string>
     <string name="extra_extensions">Quản lý tiện ích mở rộng</string>
 
     <!-- Download manager -->
@@ -865,7 +865,7 @@
     <string name="st_mode_global">một cặp cho tất cả</string>
     <string name="st_mode_per_novel">theo từng tiểu thuyết</string>
     <string name="st_regex">Glossary</string>
-    <string name="st_regex_header_desc">Thay thế thuật ngữ và dọn văn bản</string>
+    <string name="st_regex_header_desc">Thuật ngữ toàn cục và theo từng sách</string>
     <string name="st_regex_summary_fmt">%1$d trên %2$d quy tắc đang bật</string>
     <string name="st_network">Mạng</string>
     <string name="st_network_header_desc">Yêu cầu, độ trễ và tác vụ nền</string>
