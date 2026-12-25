@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.layout.ContentScale
@@ -294,6 +296,7 @@ fun OnImageFrost(
             Box(
                 Modifier
                     .matchParentSize()
+                    .clip(shape)
                     .background(tone, shape)
                     .blur(blur),
             )
@@ -325,12 +328,24 @@ fun miruCardSurface(): Color {
     return if (LocalMiruOnImage.current) surface.copy(alpha = PlateAlpha) else surface
 }
 
+// Glass (translucent surface): NO elevation/shadow at all. A dark platform
+// shadow behind a semi-transparent plate shows THROUGH it as a dirty grey
+// frame with a square-ish white centre (iOS Frosted Glass bug) — separation
+// comes from the soft translucent border below instead.
 @Composable
-fun miruCardElevation(): Dp = if (LocalMiruOnImage.current) 4.dp else 2.dp
+fun miruCardElevation(): Dp = when {
+    miruCardSurface().alpha < 1f -> 0.dp
+    LocalMiruOnImage.current -> 4.dp
+    else -> 2.dp
+}
 
 @Composable
 fun Modifier.miruCardShadow(shape: Shape): Modifier =
-    this.shadow(if (LocalMiruOnImage.current) 4.dp else 2.dp, shape, clip = false)
+    if (miruCardSurface().alpha < 1f) {
+        this
+    } else {
+        this.shadow(if (LocalMiruOnImage.current) 4.dp else 2.dp, shape, clip = false)
+    }
 
 // One look for every theme: floating plates (header, tab bar, cards) lift off
 // the background with a soft shadow. On a photo the 92% plate carries the
@@ -338,7 +353,14 @@ fun Modifier.miruCardShadow(shape: Shape): Modifier =
 // a 2dp lift and the hairline below.
 @Composable
 fun miruPlateBorder(): BorderStroke? =
-    if (LocalMiruOnImage.current) {
+    if (MaterialTheme.colorScheme.surface.alpha < 1f) {
+        // Glass: soft translucent stroke, brighter on light frost.
+        val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+        BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = if (light) 0.65f else 0.30f),
+        )
+    } else if (LocalMiruOnImage.current) {
         BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.20f))
     } else {
         val edge = MaterialTheme.colorScheme.outlineVariant
@@ -347,7 +369,13 @@ fun miruPlateBorder(): BorderStroke? =
 
 @Composable
 fun miruCardBorder(): BorderStroke =
-    if (LocalMiruOnImage.current) {
+    if (MaterialTheme.colorScheme.surface.alpha < 1f) {
+        val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
+        BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outline.copy(alpha = if (light) 0.65f else 0.30f),
+        )
+    } else if (LocalMiruOnImage.current) {
         BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.22f))
     } else {
         val edge = MaterialTheme.colorScheme.outlineVariant
@@ -390,13 +418,42 @@ private fun stitchTheme(
         preferred = listOf(textPrimary, accent, Color.White, Color(0xFF18202C)),
     )
     val error = if (isDark) Color(0xFFEA8B84) else Color(0xFFB33A3A)
+    // Every container role is derived here: leaving them to the Material
+    // defaults put opaque white (light) / purple-grey (dark) rectangles
+    // inside glass cards. Glass keeps the surface tint, only alpha steps up.
+    val glass = surface.alpha < 1f
+    fun container(alpha: Float, opaque: Color): Color =
+        if (glass) surface.copy(alpha = alpha) else opaque
+    val containerLowest = container(0.35f, background)
+    val containerLow = resolvedContainerLow
+    val containerMid = container(0.68f, lerp(background, opaqueSurface, 0.75f))
+    val containerHigh = container(0.80f, opaqueSurface)
+    val containerHighest = container(0.90f, lerp(opaqueSurface, border.copy(alpha = 1f), 0.25f))
+    val surfaceBright = container(0.90f, if (isDark) containerHighest else opaqueSurface)
+    val surfaceDim = container(0.45f, background)
 
     val scheme = if (isDark) {
         darkColorScheme(
             background = background,
             surface = surface,
             surfaceVariant = resolvedSurfaceVariant,
-            surfaceContainerLow = resolvedContainerLow,
+            surfaceContainerLowest = containerLowest,
+            surfaceContainerLow = containerLow,
+            surfaceContainer = containerMid,
+            surfaceContainerHigh = containerHigh,
+            surfaceContainerHighest = containerHighest,
+            surfaceBright = surfaceBright,
+            surfaceDim = surfaceDim,
+            inverseSurface = textPrimary,
+            inverseOnSurface = background,
+            inversePrimary = accent,
+            secondaryContainer = primaryContainer,
+            onSecondaryContainer = onPrimaryContainer,
+            tertiary = accent,
+            onTertiary = onAccent,
+            tertiaryContainer = primaryContainer,
+            onTertiaryContainer = onPrimaryContainer,
+            scrim = Color.Black,
             onBackground = textPrimary,
             onSurface = textPrimary,
             onSurfaceVariant = textSecondary,
@@ -415,7 +472,23 @@ private fun stitchTheme(
             background = background,
             surface = surface,
             surfaceVariant = resolvedSurfaceVariant,
-            surfaceContainerLow = resolvedContainerLow,
+            surfaceContainerLowest = containerLowest,
+            surfaceContainerLow = containerLow,
+            surfaceContainer = containerMid,
+            surfaceContainerHigh = containerHigh,
+            surfaceContainerHighest = containerHighest,
+            surfaceBright = surfaceBright,
+            surfaceDim = surfaceDim,
+            inverseSurface = textPrimary,
+            inverseOnSurface = background,
+            inversePrimary = accent,
+            secondaryContainer = primaryContainer,
+            onSecondaryContainer = onPrimaryContainer,
+            tertiary = accent,
+            onTertiary = onAccent,
+            tertiaryContainer = primaryContainer,
+            onTertiaryContainer = onPrimaryContainer,
+            scrim = Color.Black,
             onBackground = textPrimary,
             onSurface = textPrimary,
             onSurfaceVariant = textSecondary,
@@ -850,9 +923,13 @@ fun MiruTheme(
     val colors = themeColorsFor(mode, bgPalette)
     val veilBrush = remember(bgPalette) { photoVeilBrush(bgPalette?.veilBands) }
     val bgBitmap = if (background is ThemeBackground.Image) backgroundBitmap else null
+    // Theme and background are independent: a background image can sit
+    // behind ANY theme. Only Custom derives its palette/ink from the photo
+    // (onImage); other themes keep their own colors over a theme-tinted veil.
+    val onImage = bgBitmap != null && mode == ThemeMode.Custom
     CompositionLocalProvider(
         LocalMiruExtraColors provides colors.extra,
-        LocalMiruOnImage provides (bgBitmap != null),
+        LocalMiruOnImage provides onImage,
         LocalMiruLocale provides locale,
     ) {
         MaterialTheme(
@@ -893,7 +970,18 @@ fun MiruTheme(
                     Box(
                         Modifier
                             .matchParentSize()
-                            .background(veilBrush),
+                            .background(
+                                if (onImage) {
+                                    veilBrush
+                                } else {
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            colors.scheme.background.copy(alpha = 0.62f),
+                                            colors.scheme.background.copy(alpha = 0.62f),
+                                        ),
+                                    )
+                                },
+                            ),
                     )
                 }
                 content()

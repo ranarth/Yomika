@@ -50,7 +50,8 @@ import ranarth.yomika.app.design.loadBgLibrary
 import ranarth.yomika.app.design.loadThemePrefs
 import ranarth.yomika.app.design.rememberBackgroundBitmap
 import ranarth.yomika.app.design.saveBgLibrary
-import ranarth.yomika.app.design.saveThemePrefs
+import ranarth.yomika.app.design.saveCustomBg
+import ranarth.yomika.app.design.saveThemeMode
 import ranarth.yomika.app.design.themePrefsChanges
 import ranarth.yomika.app.features.settings.data.AppLanguage
 import ranarth.yomika.app.features.settings.data.AppSettings
@@ -174,7 +175,6 @@ class MainActivity : ComponentActivity() {
             // Saved backgrounds (local copies, see ThemeStorage.kt). The
             // active one is always a member; the order is the order of adding.
             var bgLibrary by remember { mutableStateOf(savedLibrary) }
-            fun persist() = saveThemePrefs(applicationContext, themeMode.name, customBg)
             // Library membership is resolved off the frame thread (file stats).
             val uiScope = rememberCoroutineScope()
             // A live restore writes theme prefs outside this composition.
@@ -186,7 +186,8 @@ class MainActivity : ComponentActivity() {
                 customBg = bg
                 bgLibrary = withContext(Dispatchers.IO) { loadBgLibrary(applicationContext, bg) }
             }
-            val bgSource = if (themeMode == ThemeMode.Custom) customBg else null
+            // Background is independent of theme: active behind any theme.
+            val bgSource = customBg
             val bgBitmap = rememberBackgroundBitmap(bgSource)
             MiruTheme(
                 locale = uiLocale(),
@@ -232,8 +233,9 @@ class MainActivity : ComponentActivity() {
                         initialRoute = initialRoute,
                         themeMode = themeMode,
                         onThemeMode = {
+                            // Theme only; background stays untouched.
                             themeMode = it
-                            persist()
+                            saveThemeMode(applicationContext, it.name)
                         },
                         openWebViewUrl = pendingOpenUrl.value,
                         openWebViewTitle = pendingOpenTitle.value,
@@ -245,8 +247,9 @@ class MainActivity : ComponentActivity() {
                         customBg = customBg,
                         bgLibrary = bgLibrary,
                         onCustomBg = { source ->
+                            // Background only; theme stays untouched.
                             customBg = source
-                            persist()
+                            saveCustomBg(applicationContext, source)
                             // Presets are applied in place and never join the
                             // library. The membership check stats the disk, so
                             // it runs off the frame thread.
@@ -278,10 +281,7 @@ class MainActivity : ComponentActivity() {
                             }
                             if (customBg == source) {
                                 customBg = null
-                                // Only the active Custom theme loses its picture;
-                                // any other theme the user is on stays.
-                                if (themeMode == ThemeMode.Custom) themeMode = ThemeMode.SoftSepiaFolio
-                                persist()
+                                saveCustomBg(applicationContext, null)
                             }
                         },
                     )

@@ -1,0 +1,26 @@
+package ranarth.yomika.app.design
+
+import java.io.File
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ThemeIndependenceContractTest {
+    private fun source(path: String): String = sequenceOf(
+        File("src/main/java/ranarth/yomika/app/$path.kt"),
+        File("app/src/main/java/ranarth/yomika/app/$path.kt"),
+    ).first { it.isFile }.readText()
+
+    @Test
+    fun `background selection never changes theme and vice versa`() {
+        val picker = source("design/components/ThemePicker")
+        assertFalse(picker.contains("onSelect(ThemeMode.Custom)"))
+        assertFalse(picker.contains("onSelect(ClassicThemes.first())"))
+        assertFalse(picker.contains("selected == ThemeMode.Custom && source == customBg"))
+        val main = source("app/MainActivity")
+        assertTrue(main.contains("val bgSource = customBg"))
+        assertTrue(main.contains("saveThemeMode(applicationContext, it.name)"))
+        assertTrue(main.contains("saveCustomBg(applicationContext, source)"))
+        assertFalse(main.contains("if (themeMode == ThemeMode.Custom) customBg else null"))
+    }
+}

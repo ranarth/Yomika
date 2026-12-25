@@ -473,7 +473,10 @@ fun MiruShell(
     // One chrome for every theme: the header and the tab bar are floating
     // plates. Over a photo the screen behind them is transparent (the art
     // shows through); on classic themes it is the plain background.
-    val hasBg = themeMode == ThemeMode.Custom && customBg != null
+    // Background is independent of theme; only Custom (photo palette) gets
+    // the black bottom gradient — other themes keep their tinted veil.
+    val hasBg = customBg != null
+    val photoBg = hasBg && themeMode == ThemeMode.Custom
     val bgBrush = LocalMiruExtraColors.current.backgroundBrush
 
     Box(
@@ -647,7 +650,7 @@ fun MiruShell(
                     shrinkVertically(animationSpec = tween(150)),
             ) {
                 Column(
-                    modifier = if (hasBg) {
+                    modifier = if (photoBg) {
                         Modifier.background(
                             Brush.verticalGradient(
                                 colors = listOf(

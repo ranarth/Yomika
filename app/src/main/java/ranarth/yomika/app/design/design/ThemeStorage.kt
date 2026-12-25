@@ -52,6 +52,22 @@ fun loadThemePrefs(context: Context): Pair<String?, String?> {
     return prefs.getString(THEME_KEY_MODE, null) to prefs.getString(THEME_KEY_BG, null)
 }
 
+// Theme and background persist independently: changing one never rewrites
+// (or clobbers with a stale value) the other.
+fun saveThemeMode(context: Context, modeName: String) {
+    context.getSharedPreferences(THEME_PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putString(THEME_KEY_MODE, modeName)
+        .apply()
+}
+
+fun saveCustomBg(context: Context, customBg: String?) {
+    context.getSharedPreferences(THEME_PREFS, Context.MODE_PRIVATE)
+        .edit()
+        .putString(THEME_KEY_BG, customBg)
+        .apply()
+}
+
 fun saveThemePrefs(context: Context, modeName: String, customBg: String?) {
     context.getSharedPreferences(THEME_PREFS, Context.MODE_PRIVATE)
         .edit()
