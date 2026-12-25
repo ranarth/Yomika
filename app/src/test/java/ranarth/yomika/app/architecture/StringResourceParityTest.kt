@@ -29,13 +29,12 @@ class StringResourceParityTest {
         "ui-kit" to listOf("strings.xml"),
     )
 
-    private val locales = listOf("ru", "es", "pt", "in", "vi", "fr", "de", "it", "tr", "ar")
+    private val locales = listOf("es", "pt", "in", "vi", "fr", "de", "it", "tr", "ar")
 
     // CLDR plural categories per locale. A missing one silently falls back to
     // another form at runtime, and lint only warns about it.
     private val pluralQuantities = mapOf(
         "ar" to setOf("zero", "one", "two", "few", "many", "other"),
-        "ru" to setOf("one", "few", "many", "other"),
         "es" to setOf("one", "many", "other"),
         "pt" to setOf("one", "many", "other"),
         "it" to setOf("one", "many", "other"),

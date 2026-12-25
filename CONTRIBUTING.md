@@ -57,7 +57,7 @@ Module boundaries are enforced by `ArchitectureBoundaryTest` and dependency test
 
 - Kotlin and Compose conventions of the surrounding code; no new dependencies without a clear need.
 - Do not silence a diagnostic that points to a real problem. Platform-required annotations (for example `@SuppressLint("SetJavaScriptEnabled")` with its comment) are fine; `@Suppress` to hide a warning you did not fix is not.
-- All user-facing strings live in `app/src/main/res/values/strings.xml` and `values-ru/strings.xml`.
+- All user-facing strings live in `app/src/main/res/values/strings.xml`; every `values-<locale>` folder must carry the same keys (enforced by `StringResourceParityTest`).
 - Logs go through `MiruLog` only, with a stable `event=<name>`. Never log chapter bodies, queries, full URLs, cookies, tokens, keys or SAF paths.
 - New domain APIs are `suspend`; callbacks are for platform events only (TTS, progress).
 - New code should follow the existing patterns for chunked reads (`LIMIT`, keyset), prefs stores and error handling (`Outcome` in `:yomika-lib` and `:translator`).

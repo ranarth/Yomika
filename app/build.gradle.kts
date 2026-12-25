@@ -133,7 +133,7 @@ android {
     }
 
     // Per-app language must work after install: a Play language split would
-    // otherwise strip the Russian resources on an English device.
+    // otherwise strip the translated resources on an English device.
     bundle {
         language {
             enableSplit = false
