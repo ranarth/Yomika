@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +43,7 @@ import ranarth.yomika.uikit.LocalMiruLocale
 import ranarth.yomika.uikit.MiruButton
 import ranarth.yomika.uikit.MiruButtonStyle
 import ranarth.yomika.uikit.MiruRadius
+import ranarth.yomika.uikit.MiruSize
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.miruCardBorder
 import ranarth.yomika.uikit.miruCardElevation
@@ -202,17 +204,19 @@ fun AppUpdateDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    // Equal halves at the primary height: Secondary's own
+                    // minimum is shorter, which made Cancel look smaller.
                     MiruButton(
                         onClick = onCancel,
                         style = MiruButtonStyle.Secondary,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).height(MiruSize.ButtonPrimary),
                     ) {
                         Text(stringResource(R.string.st_cancel))
                     }
                     MiruButton(
                         onClick = onUpdate,
                         style = MiruButtonStyle.Primary,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).height(MiruSize.ButtonPrimary),
                     ) {
                         Text(stringResource(R.string.st_updates_modal_update))
                     }
