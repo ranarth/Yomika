@@ -255,6 +255,7 @@ fun DashboardScreen(
         item(key = "history") {
             if (display.history.isEmpty()) {
                 MiruCard(
+                    modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(MiruSpace.M),
                 ) {
                     Text(

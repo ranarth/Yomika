@@ -76,12 +76,10 @@ data class TrackerState(
  *
  * Auth is OAuth2 + PKCE (MAL only supports the `plain` challenge method)
  * against a registered MAL API application, exactly like Mihon: the app
- * ships its own client id, there is no client secret. The id comes from
- * the `MAL_CLIENT_ID` gradle property / env at build time
- * (BuildConfig.MAL_CLIENT_ID); until the owner registers the app at
- * myanimelist.net/apiconfig (type: android, redirect
- * `yomika://myanimelist-auth`) it stays blank and login reports that
- * instead of failing obscurely. Tokens live in a dedicated prefs file
+ * ships its own client id, there is no client secret. The registered
+ * Yomika client id is the build default (BuildConfig.MAL_CLIENT_ID) and
+ * can be overridden via the `MAL_CLIENT_ID` gradle property / env.
+ * Tokens live in a dedicated prefs file
  * that backup never touches.
  */
 object TrackerStore {

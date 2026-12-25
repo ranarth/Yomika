@@ -52,9 +52,11 @@ android {
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
         // MyAnimeList OAuth client id (Mihon-style: own registered app,
         // type android, redirect yomika://myanimelist-auth; no secret).
-        // Supplied via -PMAL_CLIENT_ID=... or env; blank disables login.
+        // Public client id of the registered Yomika app (android + PKCE,
+        // no secret); -PMAL_CLIENT_ID=... or env can still override it.
         val malClientId = providers.gradleProperty("MAL_CLIENT_ID").orNull
-            ?: System.getenv("MAL_CLIENT_ID") ?: ""
+            ?: System.getenv("MAL_CLIENT_ID")
+            ?: "b54d9ae4577050e99b2447fce1e2dd1d"
         buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
     }
 
