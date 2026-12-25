@@ -466,7 +466,11 @@ fun TranslationSettingsScreen(
             TranslationProviderOption.YandexFree,
             TranslationProviderOption.YandexPa -> Unit
         }
-        if (isLlm && tab == GlobalTranslationTab.Prompts) {
+        // The prompt editors stay reachable whatever provider is selected:
+        // hiding them for non-LLM providers made the system prompt look
+        // deleted when switching providers. Only the token limit below is
+        // LLM-specific.
+        if (tab == GlobalTranslationTab.Prompts) {
             item(key = "prompts") {
                 SettingsSectionCard(
                     title = stringResource(R.string.st_tr_prompts),
@@ -504,7 +508,7 @@ fun TranslationSettingsScreen(
                     )
                 }
             }
-            item(key = "limits") {
+            if (isLlm) item(key = "limits") {
                 SettingsSectionCard(
                     title = stringResource(R.string.st_tr_limits),
                     description = stringResource(R.string.st_tr_limits_desc),

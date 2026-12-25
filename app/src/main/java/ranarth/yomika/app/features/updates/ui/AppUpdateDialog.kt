@@ -1,5 +1,7 @@
 package ranarth.yomika.app.features.updates.ui
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,11 +20,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,6 +61,19 @@ fun AppUpdateDialog(
     val extra = LocalMiruExtraColors.current
     val locale = LocalMiruLocale.current
     val notes = appUpdateWhatsNew(update.body)
+    // R.mipmap.ic_launcher is an adaptive-icon XML, which painterResource
+    // cannot load (it only accepts vector/raster resources and crashes).
+    // Rasterize the real launcher icon through PackageManager instead.
+    val context = LocalContext.current
+    val appIcon = remember(context) {
+        runCatching {
+            val drawable = context.packageManager.getApplicationIcon(context.packageName)
+            val bitmap = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+            drawable.setBounds(0, 0, bitmap.width, bitmap.height)
+            drawable.draw(Canvas(bitmap))
+            bitmap.asImageBitmap()
+        }.getOrNull()
+    }
     Dialog(
         onDismissRequest = onCancel,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -80,19 +97,24 @@ fun AppUpdateDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Image(
-                        painter = painterResource(R.mipmap.ic_launcher),
-                        contentDescription = stringResource(R.string.header_app_icon),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
-                            .border(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant,
-                                shape = RoundedCornerShape(MiruRadius.BadgeLarge),
-                            ),
-                    )
+                    val iconModifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            shape = RoundedCornerShape(MiruRadius.BadgeLarge),
+                        )
+                    if (appIcon != null) {
+                        Image(
+                            bitmap = appIcon,
+                            contentDescription = stringResource(R.string.header_app_icon),
+                            contentScale = ContentScale.Crop,
+                            modifier = iconModifier,
+                        )
+                    } else {
+                        Box(iconModifier.background(extra.accent.copy(alpha = 0.14f)))
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
