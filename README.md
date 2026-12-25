@@ -1,4 +1,8 @@
 <div align="center">
+<img src="assets/yomika-banner.png" alt="Yomika — Manga & Light Novels, Translated In-App" width="100%"/>
+</div>
+
+<div align="center">
 <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="88" height="88" alt="Yomika"/>
 
 # Yomika
