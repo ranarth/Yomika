@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -82,6 +83,7 @@ import java.time.ZoneOffset
 fun TrackerSheet(
     bookUrl: String,
     bookTitle: String,
+    bookAuthor: String = "",
     readChapter: Int,
     onClose: () -> Unit,
 ) {
@@ -96,6 +98,7 @@ fun TrackerSheet(
     var results by remember { mutableStateOf<List<MalSearchResult>>(emptyList()) }
     var searchBusy by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
+    var fallbackNote by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<MalSearchResult?>(null) }
 
     var malId by remember { mutableStateOf(existing?.malId ?: 0L) }
@@ -117,12 +120,35 @@ fun TrackerSheet(
         if (query.isBlank() || searchBusy) return
         searchBusy = true
         error = ""
+        fallbackNote = ""
+        val searchedQuery = query
         scope.launch {
-            runCatching { MalApi.search(query) }
-                .onSuccess { results = it; searched = true }
+            // Exact title, then normalized/shorter titles, then the Book
+            // Detail author — same fallback for every plugin.
+            runCatching { MalApi.searchWithFallback(searchedQuery, bookAuthor) }
+                .onSuccess { outcome ->
+                    results = outcome.results
+                    searched = true
+                    fallbackNote = when {
+                        outcome.results.isEmpty() -> ""
+                        outcome.viaAuthor -> context.getString(
+                            R.string.trk_author_results, outcome.matchedQuery,
+                        )
+                        !outcome.matchedQuery.equals(searchedQuery.trim(), true) ->
+                            context.getString(
+                                R.string.trk_fallback_results, outcome.matchedQuery,
+                            )
+                        else -> ""
+                    }
+                }
                 .onFailure { error = it.message.orEmpty() }
             searchBusy = false
         }
+    }
+
+    // Mihon-style: an unlinked book searches immediately on open.
+    LaunchedEffect(Unit) {
+        if (state.connected && existing == null) runSearch()
     }
 
     fun applyResult(result: MalSearchResult) {
@@ -250,11 +276,19 @@ fun TrackerSheet(
                         color = extra.muted,
                     )
                 }
+                fallbackNote.isNotBlank() -> Text(
+                    fallbackNote,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = extra.muted,
+                )
                 searched && results.isEmpty() -> Text(
                     stringResource(R.string.trk_no_results),
                     style = MaterialTheme.typography.bodyMedium,
                     color = extra.muted,
                 )
+            }
+            if (fallbackNote.isNotBlank() && results.isNotEmpty()) {
+                Spacer(Modifier.height(MiruSpace.S))
             }
             results.forEach { result ->
                 SearchResultCard(

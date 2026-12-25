@@ -2016,6 +2016,8 @@
     <string name="trk_search_hint">Type a title to match on MyAnimeList</string>
     <string name="trk_searching">Searching…</string>
     <string name="trk_no_results">No matches on MyAnimeList</string>
+    <string name="trk_fallback_results">No exact match — showing results for “%1$s”</string>
+    <string name="trk_author_results">Showing works by %1$s</string>
     <string name="trk_track">Track</string>
     <string name="trk_synced_as">MyAnimeList · Synced as %1$s</string>
     <string name="trk_not_linked">Not linked yet — tap the title to search MyAnimeList</string>

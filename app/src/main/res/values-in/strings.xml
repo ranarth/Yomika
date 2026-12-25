@@ -1989,6 +1989,8 @@
     <string name="trk_search_hint">Ketik judul untuk dicocokkan di MyAnimeList</string>
     <string name="trk_searching">Mencari…</string>
     <string name="trk_no_results">Tidak ada hasil di MyAnimeList</string>
+    <string name="trk_fallback_results">Tidak ada hasil persis — menampilkan hasil untuk “%1$s”</string>
+    <string name="trk_author_results">Menampilkan karya %1$s</string>
     <string name="trk_track">Track</string>
     <string name="trk_synced_as">MyAnimeList · Tersinkron sebagai %1$s</string>
     <string name="trk_not_linked">Belum terhubung — ketuk judul untuk mencari di MyAnimeList</string>

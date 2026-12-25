@@ -316,6 +316,43 @@ object MalApi {
         }.filter { it.id > 0 }
     }
 
+    /**
+     * Tracker search for any plugin's Book Detail: exact title first, then
+     * [TrackerSearch.titleFallbacks] (bracketed alias, normalized, shorter
+     * titles), then works by the Book Detail [author]. An exact-search
+     * failure (offline, auth) propagates instead of being masked by
+     * fallback attempts; a failing fallback query is skipped.
+     */
+    suspend fun searchWithFallback(
+        title: String,
+        author: String,
+    ): MalSearchOutcome {
+        val exact = search(title)
+        if (exact.isNotEmpty()) {
+            return MalSearchOutcome(
+                TrackerSearch.rankByAuthor(exact, author),
+                title.trim(),
+            )
+        }
+        for (query in TrackerSearch.titleFallbacks(title)) {
+            val results = runCatching { search(query) }.getOrNull().orEmpty()
+            if (results.isNotEmpty()) {
+                return MalSearchOutcome(
+                    TrackerSearch.rankByAuthor(results, author),
+                    query,
+                )
+            }
+        }
+        for (authorQuery in TrackerSearch.authorQueries(author)) {
+            val raw = runCatching { search(authorQuery) }.getOrNull().orEmpty()
+            val candidates = TrackerSearch.authorCandidates(raw, authorQuery, title)
+            if (candidates.isNotEmpty()) {
+                return MalSearchOutcome(candidates, authorQuery, viaAuthor = true)
+            }
+        }
+        return MalSearchOutcome(emptyList(), title.trim())
+    }
+
     suspend fun updateListStatus(entry: TrackEntry) {
         val form = FormBody.Builder()
             .add("status", entry.status.malValue)

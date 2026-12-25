@@ -2475,6 +2475,7 @@ internal fun BookScreen(
             TrackerSheet(
                 bookUrl = current.bookUrl,
                 bookTitle = current.title,
+                bookAuthor = current.author,
                 readChapter = current.lastReadIndex,
                 onClose = { trackerSheetOpen = false },
             )
