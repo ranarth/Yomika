@@ -47,6 +47,11 @@ English · [Bahasa Indonesia](README.id.md)
 - MiruProxy-style translation logs for every provider: model, masked API key, status and duration, grouped per chapter session
 - Resumable partial translation cache: if part of a chapter fails, retrying only re-translates the missing chunks; finished translations are never deleted by clearing it, and its lifetime is configurable (20 minutes to 3 days)
 
+## Screenshots
+
+| <img src="assets/showcase/01_meet_yomika.png" width="160" alt="01_meet_yomika.png"/> | <img src="assets/showcase/02_organized_library.png" width="160" alt="02_organized_library.png"/> | <img src="assets/showcase/03_manga_comics.png" width="160" alt="03_manga_comics.png"/> | <img src="assets/showcase/04_instant_translation.png" width="160" alt="04_instant_translation.png"/> | <img src="assets/showcase/05_per_book_tools.png" width="160" alt="05_per_book_tools.png"/> |
+| <img src="assets/showcase/06_book_glossary.png" width="160" alt="06_book_glossary.png"/> | <img src="assets/showcase/07_global_glossary.png" width="160" alt="07_global_glossary.png"/> | <img src="assets/showcase/08_local_sources.png" width="160" alt="08_local_sources.png"/> | <img src="assets/showcase/09_lightweight_plugins.png" width="160" alt="09_lightweight_plugins.png"/> | <img src="assets/showcase/10_custom_reader_api.png" width="160" alt="10_custom_reader_api.png"/> |
+
 ## License
 
 GPL-3.0, same as the original project. See [LICENSE](LICENSE).
