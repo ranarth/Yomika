@@ -21,6 +21,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.security.SecureRandom
 import java.util.concurrent.TimeUnit
+import kotlin.math.round
+import kotlin.math.roundToInt
 
 enum class TrackStatus(val malValue: String) {
     Reading("reading"),
@@ -40,7 +42,9 @@ data class TrackEntry(
     val malTitle: String,
     val status: TrackStatus = TrackStatus.Reading,
     val chapter: Int = 0,
-    val score: Int = 0,
+    // Local score may be decimal (e.g. 8.5); MAL only accepts integers,
+    // see TrackerScore.malInt for the sync conversion.
+    val score: Double = 0.0,
     val startDate: String = "",
     val finishDate: String = "",
 )
@@ -57,10 +61,84 @@ data class MalSearchResult(
     val startDate: String,
     val listStatus: TrackStatus?,
     val listChapter: Int,
-    val listScore: Int,
+    val listScore: Double,
     val listStartDate: String,
     val listFinishDate: String,
 )
+
+/**
+ * Decimal tracker scores (0.0-10.0, one decimal place) kept locally.
+ * MyAnimeList API v2 only accepts an integer score, so syncing sends the
+ * nearest integer ([malInt]) while the local entry keeps the decimal
+ * value; [mergeRemote] stops a later MAL refresh (which reports that
+ * rounded integer) from overwriting the local decimal.
+ */
+object TrackerScore {
+    fun normalize(value: Double): Double =
+        if (value.isNaN()) 0.0 else round(value.coerceIn(0.0, 10.0) * 10) / 10
+
+    /** Parses user input accepting '.' or ',' as the decimal separator. */
+    fun parse(text: String): Double =
+        normalize(text.trim().replace(',', '.').toDoubleOrNull() ?: 0.0)
+
+    /** Filters keystrokes to a valid partial score: digits, one separator,
+     *  at most one decimal digit, never above 10. */
+    fun sanitizeInput(input: String): String {
+        val cleaned = buildString {
+            var separatorSeen = false
+            for (ch in input) {
+                when {
+                    ch.isDigit() -> append(ch)
+                    (ch == '.' || ch == ',') && !separatorSeen -> {
+                        separatorSeen = true
+                        append('.')
+                    }
+                }
+            }
+        }
+        val parts = cleaned.split('.', limit = 2)
+        val whole = parts[0].trimStart('0').ifEmpty {
+            if (parts[0].isEmpty()) "" else "0"
+        }.take(2)
+        val fraction = parts.getOrNull(1)?.take(1).orEmpty()
+        val hasSeparator = cleaned.contains('.')
+        val candidate = when {
+            whole.isEmpty() && hasSeparator -> "0.$fraction"
+            hasSeparator -> "$whole.$fraction"
+            else -> whole
+        }
+        // Reject/clamp anything above 10 (e.g. "11", "10.5") while typing.
+        val value = candidate.toDoubleOrNull() ?: return candidate
+        return if (value > 10.0) "10" else candidate
+    }
+
+    /** 8.5 -> "8.5", 8.0 -> "8". */
+    fun format(value: Double): String {
+        val normalized = normalize(value)
+        return if (normalized % 1.0 == 0.0) {
+            normalized.toInt().toString()
+        } else {
+            "%.1f".format(java.util.Locale.US, normalized)
+        }
+    }
+
+    /** Score sent to MAL: nearest integer, e.g. 8.5 -> 9, 8.4 -> 8. */
+    fun malInt(value: Double): Int = normalize(value).roundToInt().coerceIn(0, 10)
+
+    /**
+     * Score to keep after MAL reports [remote] (always an integer): if the
+     * remote value is just our local decimal rounded for MAL, keep the
+     * decimal; a genuinely different remote value wins.
+     */
+    fun mergeRemote(local: Double, remote: Double): Double {
+        val remoteNormalized = normalize(remote)
+        return if (local > 0 && malInt(local) == malInt(remoteNormalized)) {
+            normalize(local)
+        } else {
+            remoteNormalized
+        }
+    }
+}
 
 data class TrackerState(
     val username: String = "",
@@ -213,7 +291,8 @@ object TrackerStore {
                         malTitle = o.optString("malTitle"),
                         status = TrackStatus.fromMal(o.optString("status")),
                         chapter = o.optInt("chapter"),
-                        score = o.optInt("score"),
+                        // optDouble also reads legacy integer scores (8 -> 8.0).
+                        score = TrackerScore.normalize(o.optDouble("score", 0.0)),
                         startDate = o.optString("startDate"),
                         finishDate = o.optString("finishDate"),
                     )
@@ -307,7 +386,7 @@ object MalApi {
                         listStatus = list?.optString("status")
                             ?.takeIf { it.isNotBlank() }?.let(TrackStatus::fromMal),
                         listChapter = list?.optInt("num_chapters_read") ?: 0,
-                        listScore = list?.optInt("score") ?: 0,
+                        listScore = (list?.optInt("score") ?: 0).toDouble(),
                         listStartDate = list?.optString("start_date").orEmpty(),
                         listFinishDate = list?.optString("finish_date").orEmpty(),
                     ),
@@ -357,7 +436,8 @@ object MalApi {
         val form = FormBody.Builder()
             .add("status", entry.status.malValue)
             .add("num_chapters_read", entry.chapter.coerceAtLeast(0).toString())
-            .add("score", entry.score.coerceIn(0, 10).toString())
+            // MAL score is integer-only; local entry keeps its decimal.
+            .add("score", TrackerScore.malInt(entry.score).toString())
         if (entry.startDate.isNotBlank()) form.add("start_date", entry.startDate)
         if (entry.status == TrackStatus.Complete && entry.finishDate.isNotBlank()) {
             form.add("finish_date", entry.finishDate)

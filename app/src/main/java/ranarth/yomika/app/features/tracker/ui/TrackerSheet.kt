@@ -9,19 +9,28 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,15 +38,14 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,38 +54,49 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import ranarth.yomika.app.R
 import ranarth.yomika.app.features.tracker.data.MalApi
 import ranarth.yomika.app.features.tracker.data.MalSearchResult
 import ranarth.yomika.app.features.tracker.data.TrackEntry
 import ranarth.yomika.app.features.tracker.data.TrackStatus
+import ranarth.yomika.app.features.tracker.data.TrackerScore
 import ranarth.yomika.app.features.tracker.data.TrackerStore
-import ranarth.yomika.uikit.AppBottomSheet
-import ranarth.yomika.uikit.ChipOption
-import ranarth.yomika.uikit.ChipRow
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.MiruButton
 import ranarth.yomika.uikit.MiruButtonStyle
 import ranarth.yomika.uikit.MiruRadius
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.MiruTextField
+import ranarth.yomika.uikit.miruCardBorder
+import ranarth.yomika.uikit.miruCardElevation
+import ranarth.yomika.uikit.miruModalSurface
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-// Stitch "Book Detail & MAL Tracker" sheet + Mihon search flow: tap the
-// title to search/match on MyAnimeList, then status / chapter / score /
-// dates sync back on Save & Update.
+// Stitch "Book Detail & MAL Tracker" modal, element for element: floating
+// rounded card (16dp side margins), drag handle, MAL badge + title +
+// "MyAnimeList · Synced as …" + X header, one bordered 3+2 grid
+// (STATUS | CHAPTER | SCORE / START DATE | FINISH DATE), inline status
+// picker under the grid, Cancel / ✓ Save & Update pills. Colors follow
+// the active theme; only the MAL badge keeps its brand blue. Tap the
+// title to search/match on MyAnimeList (Mihon flow).
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackerSheet(
@@ -104,11 +123,15 @@ fun TrackerSheet(
     var malId by remember { mutableStateOf(existing?.malId ?: 0L) }
     var malTitle by remember { mutableStateOf(existing?.malTitle ?: bookTitle) }
     var status by remember { mutableStateOf(existing?.status ?: TrackStatus.Reading) }
-    var chapter by remember {
-        mutableIntStateOf(existing?.chapter ?: readChapter)
+    var statusPickerOpen by remember { mutableStateOf(false) }
+    var chapterText by remember {
+        mutableStateOf((existing?.chapter ?: readChapter).toString())
     }
     var scoreText by remember {
-        mutableStateOf((existing?.score ?: 0).takeIf { it > 0 }?.toString() ?: "")
+        mutableStateOf(
+            (existing?.score ?: 0.0).takeIf { it > 0 }
+                ?.let(TrackerScore::format) ?: "",
+        )
     }
     var startDate by remember { mutableStateOf(existing?.startDate.orEmpty()) }
     var finishDate by remember { mutableStateOf(existing?.finishDate.orEmpty()) }
@@ -156,40 +179,35 @@ fun TrackerSheet(
         malId = result.id
         malTitle = result.title
         result.listStatus?.let { status = it }
-        if (result.listChapter > 0) chapter = result.listChapter
-        if (result.listScore > 0) scoreText = result.listScore.toString()
+        if (result.listChapter > 0) chapterText = result.listChapter.toString()
+        if (result.listScore > 0) {
+            // MAL reports the rounded integer; keep our local decimal for
+            // the same entry instead of overwriting 8.5 with 9.
+            val local = if (existing?.malId == result.id) existing.score else 0.0
+            scoreText = TrackerScore.format(
+                TrackerScore.mergeRemote(local, result.listScore),
+            )
+        }
         if (result.listStartDate.isNotBlank()) startDate = result.listStartDate
         if (result.listFinishDate.isNotBlank()) finishDate = result.listFinishDate
     }
 
-    AppBottomSheet(
-        title = stringResource(R.string.st_tracker),
-        description = if (state.connected) {
-            stringResource(R.string.trk_synced_as, state.username)
-        } else {
-            stringResource(R.string.trk_not_connected)
-        },
-        onClose = onClose,
-        onDismissAttempt = {
-            if (searching && existing != null) {
-                searching = false
-                true
-            } else {
-                false
+    fun cancel() {
+        if (searching && existing != null) searching = false else onClose()
+    }
+
+    fun primaryAction() {
+        when {
+            !state.connected -> {
+                val url = TrackerStore.beginLogin()
+                if (url == null) {
+                    error = context.getString(R.string.trk_client_missing)
+                } else {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }
             }
-        },
-        doneLabel = if (searching) {
-            stringResource(R.string.trk_track)
-        } else {
-            stringResource(R.string.trk_save_update)
-        },
-        doneEnabled = state.connected && !saving &&
-            (if (searching) selected != null else malId > 0),
-        doneBusy = saving,
-        onDone = {
-            if (searching) {
-                searching = false
-            } else {
+            searching -> searching = false
+            else -> {
                 saving = true
                 error = ""
                 val entry = TrackEntry(
@@ -197,10 +215,10 @@ fun TrackerSheet(
                     malId = malId,
                     malTitle = malTitle,
                     status = status,
-                    chapter = chapter.coerceAtLeast(0),
-                    score = scoreText.toIntOrNull()?.coerceIn(0, 10) ?: 0,
+                    chapter = (chapterText.toIntOrNull() ?: 0).coerceAtLeast(0),
+                    score = TrackerScore.parse(scoreText),
                     startDate = startDate,
-                    finishDate = if (status == TrackStatus.Complete) finishDate else "",
+                    finishDate = finishDate,
                 )
                 scope.launch {
                     runCatching { MalApi.updateListStatus(entry) }
@@ -222,225 +240,238 @@ fun TrackerSheet(
                     saving = false
                 }
             }
-        },
-    ) {
-        if (!state.connected) {
-            MiruButton(
-                onClick = {
-                    val url = TrackerStore.beginLogin()
-                    if (url == null) {
-                        error = context.getString(R.string.trk_client_missing)
-                    } else {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                    }
-                },
-                style = MiruButtonStyle.Primary,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.trk_login_mal)) }
-            if (!TrackerStore.clientIdConfigured) {
-                Spacer(Modifier.height(MiruSpace.S))
-                Text(
-                    stringResource(R.string.trk_client_missing),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        } else if (searching) {
-            MiruTextField(
-                value = query,
-                onValueChange = { query = it },
-                label = stringResource(R.string.trk_search_title),
-                placeholder = stringResource(R.string.trk_search_hint),
-                leadingIcon = {
-                    Icon(Icons.Filled.Search, contentDescription = null, tint = extra.muted)
-                },
-                trailing = {
-                    MiruButton(
-                        onClick = ::runSearch,
-                        style = MiruButtonStyle.Primary,
-                        enabled = query.isNotBlank() && !searchBusy,
-                    ) { Text(stringResource(R.string.trk_search_title)) }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(MiruSpace.M))
-            when {
-                searchBusy -> Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
-                ) {
-                    CircularProgressIndicator(Modifier.size(20.dp))
-                    Text(
-                        stringResource(R.string.trk_searching),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = extra.muted,
-                    )
-                }
-                fallbackNote.isNotBlank() -> Text(
-                    fallbackNote,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = extra.muted,
-                )
-                searched && results.isEmpty() -> Text(
-                    stringResource(R.string.trk_no_results),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = extra.muted,
-                )
-            }
-            if (fallbackNote.isNotBlank() && results.isNotEmpty()) {
-                Spacer(Modifier.height(MiruSpace.S))
-            }
-            results.forEach { result ->
-                SearchResultCard(
-                    result = result,
-                    selected = selected?.id == result.id,
-                    onClick = { applyResult(result) },
-                )
-                Spacer(Modifier.height(MiruSpace.S))
-            }
-        } else {
-            // Linked title header; tap re-opens the manual search.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(MiruRadius.Xl))
-                    .clickable(role = Role.Button) {
-                        query = malTitle
-                        searching = true
-                    }
-                    .padding(vertical = MiruSpace.S),
-            ) {
-                ServiceBadge("MAL", Color(0xFF2E51A2))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        malTitle,
-                        style = MaterialTheme.typography.bodyLarge
-                            .copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        if (malId > 0) {
-                            stringResource(R.string.trk_synced_as, state.username)
-                        } else {
-                            stringResource(R.string.trk_not_linked)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = extra.muted,
-                    )
-                }
-                Icon(Icons.Filled.Search, contentDescription = null, tint = extra.accent)
-            }
-            Spacer(Modifier.height(MiruSpace.M))
-            Text(
-                stringResource(R.string.trk_status),
-                style = MaterialTheme.typography.labelLarge
-                    .copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(MiruSpace.S))
-            ChipRow(
-                options = listOf(
-                    ChipOption(
-                        TrackStatus.Reading.name,
-                        stringResource(R.string.trk_status_reading),
-                    ),
-                    ChipOption(
-                        TrackStatus.PlanToRead.name,
-                        stringResource(R.string.trk_status_plan),
-                    ),
-                    ChipOption(
-                        TrackStatus.Complete.name,
-                        stringResource(R.string.trk_status_complete),
-                    ),
-                ),
-                selectedIds = setOf(status.name),
-                onToggle = { name ->
-                    status = TrackStatus.entries.first { it.name == name }
-                    if (status == TrackStatus.Complete && finishDate.isBlank()) {
-                        finishDate = LocalDate.now().toString()
-                    }
-                },
-                pill = true,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-            )
-            Spacer(Modifier.height(MiruSpace.M))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.trk_chapter),
-                        style = MaterialTheme.typography.labelLarge
-                            .copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = { chapter = (chapter - 1).coerceAtLeast(0) },
-                        ) {
-                            Icon(Icons.Filled.Remove, contentDescription = null)
-                        }
-                        Text(
-                            chapter.toString(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        IconButton(onClick = { chapter += 1 }) {
-                            Icon(Icons.Filled.Add, contentDescription = null)
-                        }
-                    }
-                }
-                MiruTextField(
-                    value = scoreText,
-                    onValueChange = { input ->
-                        scoreText = input.filter(Char::isDigit).take(2)
-                    },
-                    label = stringResource(R.string.trk_score),
-                    placeholder = "0–10",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.width(120.dp),
-                )
-            }
-            Spacer(Modifier.height(MiruSpace.M))
-            DateRow(
-                label = stringResource(R.string.trk_start_date),
-                value = startDate,
-                onClick = { dateTarget = "start" },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (status == TrackStatus.Complete) {
-                Spacer(Modifier.height(MiruSpace.S))
-                DateRow(
-                    label = stringResource(R.string.trk_finish_date),
-                    value = finishDate,
-                    onClick = { dateTarget = "finish" },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            if (existing != null) {
-                Spacer(Modifier.height(MiruSpace.M))
-                MiruButton(
-                    onClick = {
-                        TrackerStore.removeEntry(bookUrl)
-                        onClose()
-                    },
-                    style = MiruButtonStyle.Text,
-                ) { Text(stringResource(R.string.trk_unlink)) }
-            }
         }
-        if (error.isNotBlank()) {
-            Spacer(Modifier.height(MiruSpace.S))
-            Text(
-                error,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+    }
+
+    Dialog(
+        onDismissRequest = ::cancel,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MiruSpace.L),
+            shape = RoundedCornerShape(MiruRadius.Dialog),
+            color = miruModalSurface(),
+            shadowElevation = miruCardElevation(),
+            border = miruCardBorder(),
+            tonalElevation = 0.dp,
+        ) {
+            Column(
+                modifier = Modifier.padding(
+                    start = MiruSpace.L,
+                    end = MiruSpace.L,
+                    top = MiruSpace.M,
+                    bottom = MiruSpace.L,
+                ),
+                verticalArrangement = Arrangement.spacedBy(MiruSpace.M),
+            ) {
+                // Drag handle (Stitch w-9 h-1).
+                Box(
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.outlineVariant),
+                )
+
+                // Header: MAL badge + title/subtitle + X. No "Tracker"
+                // heading, no duplicate synced line.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
+                            .background(Color(0xFF2E51A2)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "MAL",
+                            style = TextStyle(
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            ),
+                            color = Color.White,
+                        )
+                    }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(MiruRadius.Inner))
+                            .clickable(
+                                enabled = state.connected && !searching,
+                                role = Role.Button,
+                            ) {
+                                query = malTitle
+                                searching = true
+                            },
+                    ) {
+                        Text(
+                            if (searching || !state.connected) bookTitle else malTitle,
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            when {
+                                !state.connected ->
+                                    stringResource(R.string.trk_not_connected)
+                                searching || malId > 0 ->
+                                    stringResource(R.string.trk_synced_as, state.username)
+                                else -> stringResource(R.string.trk_not_linked)
+                            },
+                            style = TextStyle(
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                            ),
+                            color = extra.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClick = onClose),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.st_cancel),
+                            tint = extra.muted,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                }
+
+                when {
+                    !state.connected -> {
+                        if (!TrackerStore.clientIdConfigured) {
+                            Text(
+                                stringResource(R.string.trk_client_missing),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                    searching -> SearchContent(
+                        query = query,
+                        onQueryChange = { query = it },
+                        onSearch = ::runSearch,
+                        searchBusy = searchBusy,
+                        searched = searched,
+                        fallbackNote = fallbackNote,
+                        results = results,
+                        selectedId = selected?.id,
+                        onPick = ::applyResult,
+                    )
+                    else -> {
+                        TrackerGrid(
+                            status = status,
+                            onStatusTap = { statusPickerOpen = !statusPickerOpen },
+                            chapterText = chapterText,
+                            onChapterChange = { input ->
+                                chapterText = input.filter(Char::isDigit).take(6)
+                            },
+                            onStepChapter = { delta ->
+                                val next = ((chapterText.toIntOrNull() ?: 0) + delta)
+                                    .coerceAtLeast(0)
+                                chapterText = next.toString()
+                            },
+                            scoreText = scoreText,
+                            onScoreChange = { input ->
+                                scoreText = TrackerScore.sanitizeInput(input)
+                            },
+                            startDate = startDate,
+                            finishDate = finishDate,
+                            onStartTap = { dateTarget = "start" },
+                            onFinishTap = { dateTarget = "finish" },
+                        )
+                        if (statusPickerOpen) {
+                            StatusPicker(
+                                status = status,
+                                onPick = { picked ->
+                                    status = picked
+                                    if (picked == TrackStatus.Complete &&
+                                        finishDate.isBlank()
+                                    ) {
+                                        finishDate = LocalDate.now().toString()
+                                    }
+                                    statusPickerOpen = false
+                                },
+                            )
+                        }
+                        if (existing != null) {
+                            Text(
+                                stringResource(R.string.trk_unlink),
+                                style = TextStyle(
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                                color = extra.muted,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .align(Alignment.CenterHorizontally)
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable(role = Role.Button) {
+                                        TrackerStore.removeEntry(bookUrl)
+                                        onClose()
+                                    }
+                                    .padding(horizontal = MiruSpace.M, vertical = 2.dp),
+                            )
+                        }
+                    }
+                }
+
+                if (error.isNotBlank()) {
+                    Text(
+                        error,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+
+                // Cancel / ✓ Save & Update, equal pills (Stitch grid-cols-2).
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    TrackerPillButton(
+                        label = stringResource(R.string.st_cancel),
+                        primary = false,
+                        enabled = !saving,
+                        busy = false,
+                        showCheck = false,
+                        onClick = ::cancel,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TrackerPillButton(
+                        label = when {
+                            !state.connected -> stringResource(R.string.trk_login_mal)
+                            searching -> stringResource(R.string.trk_track)
+                            else -> stringResource(R.string.trk_save_update)
+                        },
+                        primary = true,
+                        enabled = !saving &&
+                            (!state.connected ||
+                                if (searching) selected != null else malId > 0),
+                        busy = saving,
+                        showCheck = state.connected,
+                        onClick = ::primaryAction,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 
@@ -484,34 +515,446 @@ fun TrackerSheet(
     }
 }
 
+// The Stitch segmented grid: one bordered rounded card, hairline dividers
+// between cells, small uppercase muted labels over semibold values.
 @Composable
-private fun DateRow(
+private fun TrackerGrid(
+    status: TrackStatus,
+    onStatusTap: () -> Unit,
+    chapterText: String,
+    onChapterChange: (String) -> Unit,
+    onStepChapter: (Int) -> Unit,
+    scoreText: String,
+    onScoreChange: (String) -> Unit,
+    startDate: String,
+    finishDate: String,
+    onStartTap: () -> Unit,
+    onFinishTap: () -> Unit,
+) {
+    val extra = LocalMiruExtraColors.current
+    val divider = MaterialTheme.colorScheme.outlineVariant
+    val shape = RoundedCornerShape(MiruRadius.Card)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, divider, shape),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+        ) {
+            // STATUS (tap opens the inline picker, no chevron).
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(role = Role.Button, onClick = onStatusTap)
+                    .padding(10.dp),
+            ) {
+                GridLabel(stringResource(R.string.trk_status))
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    statusLabel(status),
+                    style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            GridDivider(vertical = true)
+            // CHAPTER with small circular accent-soft steppers.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(10.dp),
+            ) {
+                GridLabel(stringResource(R.string.trk_chapter))
+                Spacer(Modifier.height(2.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    StepButton(increment = false) { onStepChapter(-1) }
+                    BasicTextField(
+                        value = chapterText,
+                        onValueChange = onChapterChange,
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                        ),
+                        textStyle = TextStyle(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                        ),
+                        cursorBrush = SolidColor(extra.accent),
+                        modifier = Modifier.width(36.dp),
+                    )
+                    StepButton(increment = true) { onStepChapter(1) }
+                }
+            }
+            GridDivider(vertical = true)
+            // SCORE, direct inline input.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(10.dp),
+            ) {
+                GridLabel(stringResource(R.string.trk_score))
+                Spacer(Modifier.height(2.dp))
+                BasicTextField(
+                    value = scoreText,
+                    onValueChange = onScoreChange,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                    ),
+                    textStyle = TextStyle(
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    ),
+                    cursorBrush = SolidColor(extra.accent),
+                    modifier = Modifier.fillMaxWidth(),
+                    decorationBox = { inner ->
+                        Box(contentAlignment = Alignment.Center) {
+                            if (scoreText.isEmpty()) {
+                                Text(
+                                    "0.0 - 10",
+                                    style = TextStyle(
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                    ),
+                                    color = extra.muted,
+                                )
+                            }
+                            inner()
+                        }
+                    },
+                )
+            }
+        }
+        GridDivider(vertical = false)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+        ) {
+            DateCell(
+                label = stringResource(R.string.trk_start_date),
+                value = startDate,
+                onClick = onStartTap,
+                modifier = Modifier.weight(1f),
+            )
+            GridDivider(vertical = true)
+            DateCell(
+                label = stringResource(R.string.trk_finish_date),
+                value = finishDate,
+                onClick = onFinishTap,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GridLabel(text: String) {
+    Text(
+        text.uppercase(),
+        style = TextStyle(
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.8.sp,
+        ),
+        color = LocalMiruExtraColors.current.muted,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun GridDivider(vertical: Boolean) {
+    val color = MaterialTheme.colorScheme.outlineVariant
+    if (vertical) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .width(1.dp)
+                .background(color),
+        )
+    } else {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(color),
+        )
+    }
+}
+
+@Composable
+private fun StepButton(increment: Boolean, onClick: () -> Unit) {
+    val extra = LocalMiruExtraColors.current
+    Box(
+        modifier = Modifier
+            .size(20.dp)
+            .clip(CircleShape)
+            .background(extra.accent.copy(alpha = 0.12f))
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (increment) Icons.Filled.Add else Icons.Filled.Remove,
+            contentDescription = null,
+            tint = extra.accent,
+            modifier = Modifier.size(13.dp),
+        )
+    }
+}
+
+@Composable
+private fun DateCell(
     label: String,
     value: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val extra = LocalMiruExtraColors.current
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .fillMaxHeight()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(10.dp),
+    ) {
+        GridLabel(label)
+        Spacer(Modifier.height(2.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                formatTrackerDate(value),
+                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                color = if (value.isBlank()) {
+                    extra.muted
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                maxLines = 1,
+            )
+            Icon(
+                Icons.Filled.DateRange,
+                contentDescription = null,
+                tint = extra.muted,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+    }
+}
+
+// Stored yyyy-MM-dd, shown mm/dd/yyyy like the Stitch date inputs.
+private fun formatTrackerDate(value: String): String {
+    val date = runCatching { LocalDate.parse(value) }.getOrNull()
+        ?: return "mm/dd/yyyy"
+    return "%02d/%02d/%04d".format(date.monthValue, date.dayOfMonth, date.year)
+}
+
+// Inline status picker under the grid (Stitch order: Reading, Complete,
+// Plan to read), selected option filled with the theme accent.
+@Composable
+private fun StatusPicker(status: TrackStatus, onPick: (TrackStatus) -> Unit) {
+    val extra = LocalMiruExtraColors.current
+    val shape = RoundedCornerShape(MiruRadius.Card)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .padding(6.dp),
+    ) {
+        listOf(
+            TrackStatus.Reading,
+            TrackStatus.Complete,
+            TrackStatus.PlanToRead,
+        ).forEach { option ->
+            val selected = option == status
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(MiruRadius.Inner))
+                    .background(if (selected) extra.accent else Color.Transparent)
+                    .clickable(role = Role.Button) { onPick(option) }
+                    .padding(horizontal = MiruSpace.S, vertical = MiruSpace.S),
+            ) {
+                Text(
+                    statusLabel(option),
+                    style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                    color = if (selected) {
+                        extra.onAccent
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun statusLabel(status: TrackStatus): String = stringResource(
+    when (status) {
+        TrackStatus.Reading -> R.string.trk_status_reading
+        TrackStatus.PlanToRead -> R.string.trk_status_plan
+        TrackStatus.Complete -> R.string.trk_status_complete
+    },
+)
+
+// Stitch action pills: 40dp, Cancel on the input surface, primary on the
+// theme accent with a check glyph.
+@Composable
+private fun TrackerPillButton(
+    label: String,
+    primary: Boolean,
+    enabled: Boolean,
+    busy: Boolean,
+    showCheck: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val extra = LocalMiruExtraColors.current
+    val backing = if (primary) {
+        extra.accent
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLow
+    }
+    val ink = if (primary) extra.onAccent else extra.muted
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(
+            6.dp,
+            Alignment.CenterHorizontally,
+        ),
         modifier = modifier
-            .clip(RoundedCornerShape(MiruRadius.Xl))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(MiruRadius.Xl))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
+            .height(40.dp)
+            .clip(RoundedCornerShape(50))
+            .background(if (enabled || busy) backing else backing.copy(alpha = 0.4f))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = MiruSpace.M),
     ) {
+        if (busy) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                color = ink,
+                strokeWidth = 2.dp,
+            )
+        } else if (showCheck) {
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = null,
+                tint = ink,
+                modifier = Modifier.size(17.dp),
+            )
+        }
         Text(
             label,
-            style = MaterialTheme.typography.bodyMedium
-                .copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
+            style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+            color = ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            value.ifBlank { "—" },
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (value.isBlank()) extra.muted else extra.accent,
+    }
+}
+
+@Composable
+private fun SearchContent(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    searchBusy: Boolean,
+    searched: Boolean,
+    fallbackNote: String,
+    results: List<MalSearchResult>,
+    selectedId: Long?,
+    onPick: (MalSearchResult) -> Unit,
+) {
+    val extra = LocalMiruExtraColors.current
+    Column(verticalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
+        MiruTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            label = stringResource(R.string.trk_search_title),
+            placeholder = stringResource(R.string.trk_search_hint),
+            leadingIcon = {
+                Icon(Icons.Filled.Search, contentDescription = null, tint = extra.muted)
+            },
+            trailing = {
+                MiruButton(
+                    onClick = onSearch,
+                    style = MiruButtonStyle.Primary,
+                    enabled = query.isNotBlank() && !searchBusy,
+                ) { Text(stringResource(R.string.trk_search_title)) }
+            },
+            modifier = Modifier.fillMaxWidth(),
         )
+        when {
+            searchBusy -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
+            ) {
+                CircularProgressIndicator(Modifier.size(20.dp))
+                Text(
+                    stringResource(R.string.trk_searching),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = extra.muted,
+                )
+            }
+            fallbackNote.isNotBlank() -> Text(
+                fallbackNote,
+                style = MaterialTheme.typography.bodyMedium,
+                color = extra.muted,
+            )
+            searched && results.isEmpty() -> Text(
+                stringResource(R.string.trk_no_results),
+                style = MaterialTheme.typography.bodyMedium,
+                color = extra.muted,
+            )
+        }
+        if (results.isNotEmpty()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(MiruSpace.S),
+                modifier = Modifier
+                    .heightIn(max = 380.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                results.forEach { result ->
+                    SearchResultCard(
+                        result = result,
+                        selected = selectedId == result.id,
+                        onClick = { onPick(result) },
+                    )
+                }
+            }
+        }
     }
 }
 

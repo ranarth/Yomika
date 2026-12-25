@@ -64,7 +64,7 @@ class TrackerSearchTest {
             id = id, title = title, pictureUrl = null, mediaType = "manhwa",
             publishingStatus = "currently_publishing", mean = null,
             synopsis = "", authors = authors, startDate = "",
-            listStatus = null, listChapter = 0, listScore = 0,
+            listStatus = null, listChapter = 0, listScore = 0.0,
             listStartDate = "", listFinishDate = "",
         )
 
