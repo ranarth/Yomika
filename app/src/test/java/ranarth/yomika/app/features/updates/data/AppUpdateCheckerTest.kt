@@ -273,7 +273,7 @@ class AppUpdateCheckerTest {
         val assets = listOf(
             GitHubReleaseAsset("Yomika-v1.1.0-arm64-v8a.apk", 10),
             GitHubReleaseAsset("Yomika-v1.1.0-universal.apk", 20),
-            GitHubReleaseAsset("Yomika-v1.1.0-experimental-manga-universal.apk", 30),
+            GitHubReleaseAsset("Yomika-v1.1.0-Full-version-universal.apk", 30),
             GitHubReleaseAsset("mapping.txt.gz", 1),
         )
         assertEquals(20L, appUpdateAssetSize(assets, "1.0.9"))
