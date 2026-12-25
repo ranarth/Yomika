@@ -7,12 +7,12 @@ plugins {
     `maven-publish`
 }
 
-group = providers.gradleProperty("group").getOrElse("dev.mirutime.translator")
+group = providers.gradleProperty("group").getOrElse("ranarth.yomika.translator")
 version = providers.gradleProperty("version").getOrElse("0.1.0")
 
 kotlin {
     android {
-        namespace = "dev.mirutime.translator"
+        namespace = "ranarth.yomika.translator"
         compileSdk = 37
         minSdk = 26
 
@@ -35,7 +35,7 @@ kotlin {
             val coreDependency: Any = if (project.findProject(":yomika-lib") != null) {
                 project(":yomika-lib")
             } else {
-                "dev.mirutime:yomika-lib"
+                "ranarth.yomika:yomika-lib"
             }
             api(coreDependency)
             api(libs.kotlinx.coroutines.core)

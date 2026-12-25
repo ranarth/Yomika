@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.mirutime.feature.reader"
+    namespace = "ranarth.yomika.feature.reader"
     compileSdk = 37
 
     defaultConfig {

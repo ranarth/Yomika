@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.mirutime.core.log"
+    namespace = "ranarth.yomika.core.log"
     compileSdk = 37
 
     defaultConfig {

@@ -8,13 +8,13 @@ plugins {
 
 // Overridable for JitPack: it builds with -Pgroup=com.github.<owner>
 // -Pversion=<tag>; without them the local defaults apply.
-group = providers.gradleProperty("group").getOrElse("dev.mirutime")
+group = providers.gradleProperty("group").getOrElse("ranarth.yomika")
 version = providers.gradleProperty("version").getOrElse("0.1.0")
 
 kotlin {
     // SDK levels aligned with the NoveLA consumer app.
     android {
-        namespace = "dev.mirutime.core"
+        namespace = "ranarth.yomika.core"
         compileSdk = 37
         minSdk = 26
 

@@ -1,0 +1,71 @@
+package ranarth.yomika.app.features.finder.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import ranarth.yomika.app.R
+import ranarth.yomika.app.design.components.PluginAvatar
+import ranarth.yomika.uikit.LocalMiruExtraColors
+import ranarth.yomika.uikit.MiruRadius
+import ranarth.yomika.uikit.MiruSize
+import ranarth.yomika.app.features.finder.domain.CatalogSource
+import ranarth.yomika.app.features.finder.domain.LocalSources
+import ranarth.yomika.app.features.library.domain.ContentType
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material3.Icon
+
+// Plugin catalogues only declare novel/manga/video; audio comes from OPDS.
+internal val PluginContentTypes: List<ContentType> =
+    ContentType.entries.filter { it != ContentType.Audio }
+
+@Composable
+internal fun typeLabel(type: ContentType): String = stringResource(
+    when (type) {
+        ContentType.Novel -> R.string.finder_type_novel
+        ContentType.Manga -> R.string.finder_type_manga
+        ContentType.Video -> R.string.finder_type_video
+        ContentType.Audio -> R.string.finder_type_audio
+    },
+)
+
+@Composable
+internal fun sourceDisplayName(source: CatalogSource): String = when {
+    source.id == LocalSources.Books -> stringResource(R.string.finder_local_books_title)
+    source.id == LocalSources.Manga -> stringResource(R.string.finder_local_manga_title)
+    else -> source.name
+}
+
+// Icon tile of a Finder row: plugins get the monogram, local sources a
+// folder glyph on the same soft accent tile.
+@Composable
+internal fun SourceIconTile(source: CatalogSource) {
+    if (!source.local) {
+        PluginAvatar(name = source.name, iconUrl = source.iconUrl)
+        return
+    }
+    val extra = LocalMiruExtraColors.current
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(MiruSize.Control)
+            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
+            .background(extra.accent.copy(alpha = 0.14f)),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.FolderOpen,
+            contentDescription = null,
+            tint = extra.accent,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}

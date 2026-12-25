@@ -14,7 +14,7 @@
 
     <application>
         <service
-            android:name="dev.mirutime.feature.tts.service.TtsPlaybackService"
+            android:name="ranarth.yomika.feature.tts.service.TtsPlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback"
             android:stopWithTask="true" />
@@ -23,7 +23,7 @@
              ACTION_MEDIA_BUTTON here; the receiver forwards it to the live
              TtsController session (FR-044). -->
         <receiver
-            android:name="dev.mirutime.feature.tts.service.TtsMediaButtonReceiver"
+            android:name="ranarth.yomika.feature.tts.service.TtsMediaButtonReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
@@ -33,7 +33,7 @@
         <!-- Notification deleteIntent. Explicit PendingIntent from our app;
              never exported. -->
         <receiver
-            android:name="dev.mirutime.feature.tts.service.TtsDismissReceiver"
+            android:name="ranarth.yomika.feature.tts.service.TtsDismissReceiver"
             android:exported="false" />
     </application>
 </manifest>

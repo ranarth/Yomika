@@ -10,7 +10,7 @@
             android:theme="@android:style/Theme.Material.NoActionBar" />
         <!-- Debug-only SAF provider used by instrumentation tests. -->
         <provider
-            android:name="dev.mirutime.app.features.settings.backup.TestDocumentsProvider"
+            android:name="ranarth.yomika.app.features.settings.backup.TestDocumentsProvider"
             android:authorities="${applicationId}.test.documents"
             android:exported="true"
             android:grantUriPermissions="true"

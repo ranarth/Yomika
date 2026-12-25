@@ -2,7 +2,7 @@ package li.joye.yakuyomi.engine
 
 /**
  * AOT-GAN text removal on NCNN (arm64 only). Kept as the A/B reference while the ONNX backend
- * [dev.mirutime.manga.OnnxAotErase] replaces it for the 4-ABI build.
+ * [ranarth.yomika.manga.OnnxAotErase] replaces it for the 4-ABI build.
  */
 class NcnnErase(modelPath: String) : NeuralErase {
 

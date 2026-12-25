@@ -5,7 +5,7 @@ Thanks for taking the time to help. The project is an Android app written in Kot
 ## Before you start
 
 - **Product decisions** (screens, options, defaults, texts, navigation, new modules) are made by the maintainer. Open an issue and get an agreement before implementing a feature.
-- **Plugin and source requests** go to [`HnDK0/external-sources`](https://github.com/HnDK0/external-sources), not here.
+- **Plugin and source requests** go to [`ranarth/external-sources`](https://github.com/ranarth/external-sources), not here.
 - **Security issues** must be reported privately — see [SECURITY.md](SECURITY.md).
 
 ## Requirements

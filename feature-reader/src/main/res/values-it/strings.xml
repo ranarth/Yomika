@@ -146,6 +146,14 @@
     <string name="rd_translation">Traduzione</string>
     <string name="rd_retranslate">Traduci di nuovo il capitolo</string>
     <string name="rd_retranslate_failed">Impossibile tradurre di nuovo il capitolo</string>
+    <string name="rd_translate_chapter">Translate chapter</string>
+    <string name="rd_translate_failed_chapter">Could not translate the chapter</string>
+    <string name="rd_manga_translate_partial">Chapter partly translated; some pages failed</string>
+    <string name="rd_manga_translate_models_missing">manga models are not downloaded</string>
+    <string name="rd_manga_translate_no_target">no translation pair or provider is active for this book</string>
+    <string name="rd_manga_translate_unsupported">manga translation is not available in this build</string>
+    <string name="rd_manga_translate_no_pages">no chapter pages were found</string>
+    <string name="rd_manga_translate_pages_failed">page processing failed (OCR, engine, or translation service)</string>
     <string name="rd_original_reload_failed">Impossibile caricare l\'originale del capitolo</string>
     <string name="rd_translation_cleartext">HTTP è consentito solo per indirizzi locali</string>
     <string name="rd_translation_failed">Traduzione non riuscita</string>
