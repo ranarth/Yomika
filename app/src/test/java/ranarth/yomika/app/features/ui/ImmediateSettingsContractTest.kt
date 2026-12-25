@@ -14,7 +14,7 @@ class ImmediateSettingsContractTest {
 
     @Test
     fun `library filters draft until Apply while appearance commits live`() {
-        val text = source("src/main/java/dev/mirutime/app/features/library/ui/LibraryScreen.kt")
+        val text = source("src/main/java/ranarth/yomika/app/features/library/ui/LibraryScreen.kt")
 
         assertTrue(text.contains("doneLabel"))
         assertTrue(text.contains("finder_apply"))
@@ -25,7 +25,7 @@ class ImmediateSettingsContractTest {
 
     @Test
     fun `catalog filter applies only on Apply`() {
-        val text = source("src/main/java/dev/mirutime/app/features/finder/ui/CatalogFilterSheet.kt")
+        val text = source("src/main/java/ranarth/yomika/app/features/finder/ui/CatalogFilterSheet.kt")
 
         // Draft + Apply: no live emission, an explicit Apply button.
         assertTrue(text.contains("doneLabel"))
@@ -36,8 +36,8 @@ class ImmediateSettingsContractTest {
 
     @Test
     fun `extension and migration filters apply only on Apply`() {
-        val extensions = source("src/main/java/dev/mirutime/app/features/finder/ui/ExtensionFilterSheet.kt")
-        val migration = source("src/main/java/dev/mirutime/app/features/migration/ui/MigrationFilterSheet.kt")
+        val extensions = source("src/main/java/ranarth/yomika/app/features/finder/ui/ExtensionFilterSheet.kt")
+        val migration = source("src/main/java/ranarth/yomika/app/features/migration/ui/MigrationFilterSheet.kt")
 
         assertTrue(extensions.contains("doneLabel"))
         assertFalse(extensions.contains("LaunchedEffect(draft)"))
@@ -48,9 +48,9 @@ class ImmediateSettingsContractTest {
     @Test
     fun `filter sheets put Reset in the header action`() {
         val sheets = listOf(
-            "src/main/java/dev/mirutime/app/features/finder/ui/CatalogFilterSheet.kt",
-            "src/main/java/dev/mirutime/app/features/finder/ui/ExtensionFilterSheet.kt",
-            "src/main/java/dev/mirutime/app/features/finder/ui/FinderFilterSheets.kt",
+            "src/main/java/ranarth/yomika/app/features/finder/ui/CatalogFilterSheet.kt",
+            "src/main/java/ranarth/yomika/app/features/finder/ui/ExtensionFilterSheet.kt",
+            "src/main/java/ranarth/yomika/app/features/finder/ui/FinderFilterSheets.kt",
         ).map(::source)
 
         sheets.forEach { text ->
@@ -61,7 +61,7 @@ class ImmediateSettingsContractTest {
 
     @Test
     fun `single-choice sheet stays open after selection`() {
-        val text = source("ui-kit/src/main/java/dev/mirutime/uikit/SettingsRows.kt")
+        val text = source("ui-kit/src/main/java/ranarth/yomika/uikit/SettingsRows.kt")
         val choice = text.substringAfter("fun <T> ChoiceSheet(")
             .substringBefore("}\n}")
         assertFalse(choice.contains("onClose()"))

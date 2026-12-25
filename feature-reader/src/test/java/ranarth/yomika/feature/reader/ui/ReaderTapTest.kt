@@ -46,8 +46,8 @@ class ReaderTapTest {
 
     @Test
     fun `the screens take the double tap from the gesture layer instead of the callback clock`() {
-        val paged = source("feature-reader/src/main/java/dev/mirutime/feature/reader/ui/ReaderPaged.kt")
-        val feed = source("feature-reader/src/main/java/dev/mirutime/feature/reader/api/ReaderScreen.kt")
+        val paged = source("feature-reader/src/main/java/ranarth/yomika/feature/reader/ui/ui/ReaderPaged.kt")
+        val feed = source("feature-reader/src/main/java/ranarth/yomika/feature/reader/api/ReaderScreen.kt")
 
         // The gesture layer owns the window: it knows when the tap was pressed
         // and when the previous one was released.

@@ -20,8 +20,8 @@ class ChipRailContractTest {
     // the Mass Migration defect.
     @Test
     fun `migration chips never wrap`() {
-        val steps = source("src/main/java/dev/mirutime/app/features/migration/ui/MigrationSteps.kt")
-        val screen = source("src/main/java/dev/mirutime/app/features/migration/ui/MigrationScreen.kt")
+        val steps = source("src/main/java/ranarth/yomika/app/features/migration/ui/MigrationSteps.kt")
+        val screen = source("src/main/java/ranarth/yomika/app/features/migration/ui/MigrationScreen.kt")
         assertFalse(steps.contains("FlowRow("))
         assertFalse(screen.contains("FlowRow("))
         // The shared chip flow wraps too; guard it by name.
@@ -34,7 +34,7 @@ class ChipRailContractTest {
 
     @Test
     fun `library mini filters use the shared rail`() {
-        val text = source("src/main/java/dev/mirutime/app/features/library/ui/LibraryScreen.kt")
+        val text = source("src/main/java/ranarth/yomika/app/features/library/ui/LibraryScreen.kt")
         // The shared rail may take a modifier; the contract is the call plus its
         // content block, not the exact argument list.
         assertTrue(Regex("""ChipRail\([^)]*\)\s*\{""").containsMatchIn(text))
@@ -45,9 +45,9 @@ class ChipRailContractTest {
     @Test
     fun `plugin icons are not gated by a setting`() {
         for (relative in listOf(
-            "src/main/java/dev/mirutime/app/features/settings/data/AppSettings.kt",
-            "src/main/java/dev/mirutime/app/features/settings/data/SettingsPersistence.kt",
-            "src/main/java/dev/mirutime/app/features/finder/ui/ManageExtensionsScreen.kt",
+            "src/main/java/ranarth/yomika/app/features/settings/data/AppSettings.kt",
+            "src/main/java/ranarth/yomika/app/features/settings/data/SettingsPersistence.kt",
+            "src/main/java/ranarth/yomika/app/features/finder/ui/ManageExtensionsScreen.kt",
         )) {
             assertFalse(relative, source(relative).contains("showPluginIcons"))
         }
@@ -55,7 +55,7 @@ class ChipRailContractTest {
 
     @Test
     fun `plugin rows use the shared avatar`() {
-        val extensions = source("src/main/java/dev/mirutime/app/features/finder/ui/ManageExtensionsScreen.kt")
+        val extensions = source("src/main/java/ranarth/yomika/app/features/finder/ui/ManageExtensionsScreen.kt")
         assertTrue(extensions.contains("PluginAvatar(name = plugin.name, iconUrl = plugin.iconUrl)"))
     }
 }

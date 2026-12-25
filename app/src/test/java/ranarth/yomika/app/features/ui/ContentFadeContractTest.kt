@@ -26,26 +26,26 @@ class ContentFadeContractTest {
 
     @Test
     fun `library mini filters are not alpha masked`() {
-        val text = source("src/main/java/dev/mirutime/app/features/library/ui/LibraryScreen.kt")
+        val text = source("src/main/java/ranarth/yomika/app/features/library/ui/LibraryScreen.kt")
         val mini = slice(text, "private fun MiniFilters(", "private fun LibrarySort.label()")
         assertFalse(mini.contains("miruEdgeFade"))
     }
 
     @Test
     fun `shelf tabs are not alpha masked`() {
-        val text = source("src/main/java/dev/mirutime/app/features/library/ui/ShelfTabs.kt")
+        val text = source("src/main/java/ranarth/yomika/app/features/library/ui/ShelfTabs.kt")
         assertFalse(text.contains("miruEdgeFade"))
     }
 
     @Test
     fun `the shared edge fade helper is gone`() {
-        val text = source("ui-kit/src/main/java/dev/mirutime/uikit/FilterChips.kt")
+        val text = source("ui-kit/src/main/java/ranarth/yomika/uikit/FilterChips.kt")
         assertFalse(text.contains("fun Modifier.miruEdgeFade"))
     }
 
     @Test
     fun `migration list is not alpha masked`() {
-        val text = source("src/main/java/dev/mirutime/app/features/migration/ui/MigrationScreen.kt")
+        val text = source("src/main/java/ranarth/yomika/app/features/migration/ui/MigrationScreen.kt")
         assertFalse(text.contains("fadeBottomEdge"))
     }
 
@@ -53,7 +53,7 @@ class ContentFadeContractTest {
     // CTA is visible. The old code also added a token constant unconditionally.
     @Test
     fun `migration cta clearance follows visibility`() {
-        val text = source("src/main/java/dev/mirutime/app/features/migration/ui/MigrationScreen.kt")
+        val text = source("src/main/java/ranarth/yomika/app/features/migration/ui/MigrationScreen.kt")
         val screen = slice(text, "fun MigrationScreen(", "private data class MigrationCta")
         assertFalse(screen.contains("FloatingCtaClearance"))
         assertFalse(screen.contains("padding(bottom = ctaHeight"))

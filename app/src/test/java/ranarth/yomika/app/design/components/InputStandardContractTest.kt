@@ -44,15 +44,15 @@ class InputStandardContractTest {
     @Test
     fun `local searches share the one debounce window`() {
         assertTrue(
-            source("dev/mirutime/app/features/library/ui/LibraryScreen.kt")
+            source("ranarth/yomika/app/features/library/ui/LibraryScreen.kt")
                 .contains("MiruSearchDebounceMillis"),
         )
         assertTrue(
-            source("dev/mirutime/uikit/FilterChipGroup.kt")
+            source("ranarth/yomika/uikit/FilterChipGroup.kt")
                 .contains("MiruSearchDebounceMillis"),
         )
         assertFalse(
-            source("dev/mirutime/app/features/library/ui/LibraryScreen.kt")
+            source("ranarth/yomika/app/features/library/ui/LibraryScreen.kt")
                 .contains("SearchDebounceMs = 300"),
         )
     }

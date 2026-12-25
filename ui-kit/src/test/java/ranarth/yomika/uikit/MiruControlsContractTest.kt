@@ -9,8 +9,8 @@ import org.junit.Test
 
 class MiruControlsContractTest {
     private fun source(name: String): String = sequenceOf(
-        File("src/main/java/dev/mirutime/uikit/$name.kt"),
-        File("ui-kit/src/main/java/dev/mirutime/uikit/$name.kt"),
+        File("src/main/java/ranarth/yomika/uikit/$name.kt"),
+        File("ui-kit/src/main/java/ranarth/yomika/uikit/$name.kt"),
     ).first { it.isFile }.readText()
 
     @Test

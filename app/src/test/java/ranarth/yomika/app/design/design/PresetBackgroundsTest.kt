@@ -194,7 +194,7 @@ class PresetBackgroundsTest {
 
     @Test
     fun `applying a preset uses the in-place file and skips the library`() {
-        val rails = source("src/main/java/dev/mirutime/app/design/components/ThemePicker.kt")
+        val rails = source("src/main/java/ranarth/yomika/app/design/components/ThemePicker.kt")
 
         assertTrue(rails.contains("applyPreset(context, preset)"))
         assertEquals(false, rails.contains("importPresetBackground("))
@@ -206,9 +206,9 @@ class PresetBackgroundsTest {
             .substringBefore("@Composable")
         assertEquals(false, placeholder.contains("Icons."))
 
-        val activity = source("src/main/java/dev/mirutime/app/MainActivity.kt")
+        val activity = source("src/main/java/ranarth/yomika/app/app/MainActivity.kt")
         assertTrue(activity.contains("isPresetBackgroundPath(applicationContext, source)"))
-        val storage = source("src/main/java/dev/mirutime/app/design/ThemeStorage.kt")
+        val storage = source("src/main/java/ranarth/yomika/app/design/design/ThemeStorage.kt")
         assertTrue(storage.contains("filterNot { isPresetBackgroundPath(context, it) }"))
     }
 

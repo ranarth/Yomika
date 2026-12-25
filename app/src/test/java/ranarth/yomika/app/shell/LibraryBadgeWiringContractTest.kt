@@ -19,7 +19,7 @@ class LibraryBadgeWiringContractTest {
 
     @Test
     fun `a catalogue delete invalidates cached badges`() {
-        val screen = source("src/main/java/dev/mirutime/app/features/library/ui/LibraryScreen.kt")
+        val screen = source("src/main/java/ranarth/yomika/app/features/library/ui/LibraryScreen.kt")
 
         assertTrue(screen.contains("action == BulkAction.Delete && result.succeeded.isNotEmpty()"))
         assertTrue(screen.contains("onLibraryChanged()"))
@@ -27,7 +27,7 @@ class LibraryBadgeWiringContractTest {
 
     @Test
     fun `the library route drops caches without a revision bump`() {
-        val shell = source("src/main/java/dev/mirutime/app/shell/MiruShell.kt")
+        val shell = source("src/main/java/ranarth/yomika/app/shell/MiruShell.kt")
 
         assertTrue(shell.contains("val invalidateCatalogSessions"))
         assertTrue(shell.contains("onLibraryChanged = invalidateCatalogSessions"))
@@ -36,7 +36,7 @@ class LibraryBadgeWiringContractTest {
 
     @Test
     fun `a restored search snapshot rereads membership before it is shown`() {
-        val search = source("src/main/java/dev/mirutime/app/features/finder/ui/GlobalSearchScreen.kt")
+        val search = source("src/main/java/ranarth/yomika/app/features/finder/ui/GlobalSearchScreen.kt")
 
         // The re-read must sit in the seeding branch itself: a separate effect
         // loses the race with `results = resume.results` and replays stale flags.
@@ -49,8 +49,8 @@ class LibraryBadgeWiringContractTest {
 
     @Test
     fun `adding by link invalidates cached badges`() {
-        val finder = source("src/main/java/dev/mirutime/app/features/finder/ui/FinderScreen.kt")
-        val shell = source("src/main/java/dev/mirutime/app/shell/MiruShell.kt")
+        val finder = source("src/main/java/ranarth/yomika/app/features/finder/ui/FinderScreen.kt")
+        val shell = source("src/main/java/ranarth/yomika/app/shell/MiruShell.kt")
 
         assertTrue(finder.contains("onLibraryChanged()"))
         val finderRoute = shell.substringAfter("FinderScreen(").substringBefore("\n            )")
@@ -59,7 +59,7 @@ class LibraryBadgeWiringContractTest {
 
     @Test
     fun `the catalogue rereads membership for loaded cards on entry`() {
-        val screen = source("src/main/java/dev/mirutime/app/features/finder/ui/SourceCatalogScreen.kt")
+        val screen = source("src/main/java/ranarth/yomika/app/features/finder/ui/SourceCatalogScreen.kt")
 
         assertTrue(screen.contains("provider.withMembership(loaded)"))
         assertTrue(screen.contains("session.updateBooks"))

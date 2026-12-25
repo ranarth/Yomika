@@ -27,12 +27,12 @@ class VideoTopBarTest {
 
     private val screen = File(
         root,
-        "app/src/main/java/dev/mirutime/app/features/video/ui/VideoPlayerScreen.kt",
+        "app/src/main/java/ranarth/yomika/app/features/video/ui/VideoPlayerScreen.kt",
     ).readText()
 
     private val settings = File(
         root,
-        "app/src/main/java/dev/mirutime/app/features/video/ui/VideoSettingsSheet.kt",
+        "app/src/main/java/ranarth/yomika/app/features/video/ui/VideoSettingsSheet.kt",
     ).readText()
 
     @Test

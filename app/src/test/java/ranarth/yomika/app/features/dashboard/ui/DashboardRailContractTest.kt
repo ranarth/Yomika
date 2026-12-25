@@ -13,7 +13,7 @@ class DashboardRailContractTest {
 
     @Test
     fun `history and updates are the same card rail with +N`() {
-        val text = source("src/main/java/dev/mirutime/app/features/dashboard/ui/DashboardScreen.kt")
+        val text = source("src/main/java/ranarth/yomika/app/features/dashboard/ui/DashboardScreen.kt")
 
         assertTrue(text.contains("HistoryRail("))
         assertTrue(text.contains("UpdatesRail("))

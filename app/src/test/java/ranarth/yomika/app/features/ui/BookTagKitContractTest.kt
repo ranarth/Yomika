@@ -18,7 +18,7 @@ class BookTagKitContractTest {
 
     @Test
     fun `book screen uses the shared tags`() {
-        val book = source("src/main/java/dev/mirutime/app/features/book/ui/BookScreen.kt")
+        val book = source("src/main/java/ranarth/yomika/app/features/book/ui/BookScreen.kt")
         assertFalse(book.contains("private fun GenreTag("))
         assertFalse(book.contains("private fun ShelfGenreFlow("))
         assertTrue(book.contains("MiruTag("))
@@ -27,7 +27,7 @@ class BookTagKitContractTest {
 
     @Test
     fun `interactive tag keeps a dense-layout touch slot`() {
-        val tag = source("ui-kit/src/main/java/dev/mirutime/uikit/MiruTag.kt")
+        val tag = source("ui-kit/src/main/java/ranarth/yomika/uikit/MiruTag.kt")
         assertTrue(tag.contains("heightIn(min = if (onClick != null)"))
         assertTrue(tag.contains("MiruSize.RowDense else MiruSize.Chip"))
     }

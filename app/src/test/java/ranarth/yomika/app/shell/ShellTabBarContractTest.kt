@@ -14,8 +14,8 @@ class ShellTabBarContractTest {
 
     @Test
     fun `tab bar uses labelled items and a rounded selection plate`() {
-        val shell = source("src/main/java/dev/mirutime/app/shell/MiruShell.kt")
-        val item = source("ui-kit/src/main/java/dev/mirutime/uikit/MiruTabItem.kt")
+        val shell = source("src/main/java/ranarth/yomika/app/shell/MiruShell.kt")
+        val item = source("ui-kit/src/main/java/ranarth/yomika/uikit/MiruTabItem.kt")
 
         assertTrue(shell.contains("MiruTabItem("))
         assertTrue(shell.contains("titleRes"))
@@ -28,7 +28,7 @@ class ShellTabBarContractTest {
 
     @Test
     fun `main tabs fade above the opaque plate`() {
-        val shell = source("src/main/java/dev/mirutime/app/shell/MiruShell.kt")
+        val shell = source("src/main/java/ranarth/yomika/app/shell/MiruShell.kt")
         assertTrue(shell.contains("Brush.verticalGradient"))
         assertTrue(shell.contains("Color.Transparent"))
     }
