@@ -226,7 +226,9 @@ class PluginRequestBuilderTest {
 
         assertEquals(listOf("CallerUA/9.9"), userAgents)
         assertEquals(listOf("de-DE"), acceptLanguages)
-        assertEquals(listOf("caller=1"), cookieHeaders)
+        // Caller Cookie merges with bridged cookies per name (cf_clearance
+        // must survive a plugin-set cookie), in a single header.
+        assertEquals(listOf("session=abc; caller=1"), cookieHeaders)
     }
 
     @Test
