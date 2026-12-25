@@ -142,6 +142,7 @@ import ranarth.yomika.app.design.RangeSelection
 import ranarth.yomika.app.design.logRangeSelect
 import ranarth.yomika.uikit.R as UiKitR
 import ranarth.yomika.uikit.LocalMiruExtraColors
+import ranarth.yomika.uikit.miruModalSurface
 import ranarth.yomika.uikit.LocalMiruLocale
 import ranarth.yomika.uikit.MiruRadius
 import ranarth.yomika.uikit.MiruSize
@@ -2924,6 +2925,7 @@ private fun AnnounceCard(
                         DropdownMenu(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false },
+                            containerColor = miruModalSurface(),
                         ) {
                             // A catalogue entry is not a library row yet: setting a
                             // cover would add it silently and hit the network.

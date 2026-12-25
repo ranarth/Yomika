@@ -14,8 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,11 +36,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.util.Locale
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 
 // 24 Google Stitch themes focused on reading comfort (5 soft light, 5 earthy,
@@ -326,6 +322,23 @@ fun miruCardSurface(): Color {
     LocalMiruCardSurface.current?.let { return it }
     val surface = MaterialTheme.colorScheme.surface
     return if (LocalMiruOnImage.current) surface.copy(alpha = PlateAlpha) else surface
+}
+
+// Floating surfaces (modal/dialog/sheet, selection plate, menu) sit OVER
+// scrolling text: the glass card tint (58% alpha) let chapter titles read
+// straight through them. Same tint, near-opaque, so they stay frosted in
+// colour but the content behind no longer shows. In-page cards keep the
+// translucent miruCardSurface() the user approved (Settings).
+const val ModalSurfaceAlpha = 0.97f
+
+@Composable
+fun miruModalSurface(): Color {
+    val surface = miruCardSurface()
+    return if (surface.alpha < ModalSurfaceAlpha) {
+        surface.copy(alpha = ModalSurfaceAlpha)
+    } else {
+        surface
+    }
 }
 
 // Glass (translucent surface): NO elevation/shadow at all. A dark platform
@@ -886,21 +899,12 @@ private fun themeColorsFor(mode: ThemeMode, bgPalette: BgPalette? = null): Theme
         // Custom rides the WarmCharcoal palette; the image (if any) is drawn
         // separately behind the content.
         ThemeMode.Custom -> WarmCharcoalTheme
-        ThemeMode.System -> {
-            val dark = isSystemInDarkTheme()
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val context = LocalContext.current
-                if (dark) {
-                    ThemeColors(dynamicDarkColorScheme(context), WarmCharcoalTheme.extra)
-                } else {
-                    ThemeColors(dynamicLightColorScheme(context), SoftSepiaFolioTheme.extra)
-                }
-            } else if (dark) {
-                WarmCharcoalTheme
-            } else {
-                SoftSepiaFolioTheme
-            }
-        }
+        // System (the default for new installs) is the iOS glass pair:
+        // phone in light mode -> Frosted Glass, phone in dark mode ->
+        // Dark Glass. An explicit theme pick is stored and never routed
+        // through here.
+        ThemeMode.System ->
+            if (isSystemInDarkTheme()) IosDarkGlassTheme else IosFrostedGlassTheme
     }
 }
 

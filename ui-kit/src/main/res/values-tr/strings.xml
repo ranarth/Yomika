@@ -53,7 +53,7 @@
     <string name="theme_ios_frosted_glass">iOS Frosted Glass</string>
     <string name="theme_ios_frosted_glass_hint">Translucent light frosted glass</string>
     <string name="theme_system">Sistem</string>
-    <string name="theme_system_hint">Telefonu izle, Android 12+ üzerinde dinamik renk</string>
+    <string name="theme_system_hint">Açık modda Frosted Glass, koyu modda Dark Glass</string>
     <string name="theme_rail_classic">Klasik</string>
     <string name="theme_rail_presets">Hazır arka planlar</string>
     <string name="theme_presets_failed">GitHub\'dan arka planlar yüklenemedi. Bağlantıyı kontrol edin.</string>

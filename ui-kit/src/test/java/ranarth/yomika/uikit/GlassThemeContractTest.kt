@@ -26,4 +26,23 @@ class GlassThemeContractTest {
         assertTrue(card.contains("Modifier.clip(shape).padding(contentPadding)"))
         assertFalse(theme.contains("LocalMiruOnImage provides (bgBitmap != null)"))
     }
+
+    @Test
+    fun `floating surfaces are near opaque and system is the glass pair`() {
+        val theme = source("MiruTheme")
+        // Modal/selection/menu: same glass tint, floored alpha so text
+        // behind does not read through; in-page cards stay translucent.
+        assertTrue(theme.contains("const val ModalSurfaceAlpha = 0.97f"))
+        assertTrue(theme.contains("surface.copy(alpha = ModalSurfaceAlpha)"))
+        assertTrue(source("AppBottomSheet").contains("containerColor = miruModalSurface()"))
+        assertTrue(source("MiruSelectionPlate").contains("compositeOver(miruModalSurface())"))
+        // System default = Frosted Glass (light) / Dark Glass (dark).
+        assertTrue(
+            theme.contains(
+                "if (isSystemInDarkTheme()) IosDarkGlassTheme else IosFrostedGlassTheme",
+            ),
+        )
+        assertFalse(theme.contains("dynamicDarkColorScheme"))
+        assertFalse(theme.contains("dynamicLightColorScheme"))
+    }
 }

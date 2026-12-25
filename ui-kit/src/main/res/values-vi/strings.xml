@@ -53,7 +53,7 @@
     <string name="theme_ios_frosted_glass">iOS Frosted Glass</string>
     <string name="theme_ios_frosted_glass_hint">Translucent light frosted glass</string>
     <string name="theme_system">Hệ thống</string>
-    <string name="theme_system_hint">Theo điện thoại, màu động trên Android 12+</string>
+    <string name="theme_system_hint">Frosted Glass ở chế độ sáng, Dark Glass ở chế độ tối</string>
     <string name="theme_rail_classic">Cổ điển</string>
     <string name="theme_rail_presets">Nền có sẵn</string>
     <string name="theme_presets_failed">Không tải được nền từ GitHub. Kiểm tra kết nối.</string>

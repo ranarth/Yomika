@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,14 +36,14 @@ fun MiruSelectionPlate(
         modifier = modifier
             .fillMaxWidth()
             // Solid tint: rows scroll behind the plate and must not read
-            // through it. An accent wash composited over the surface stays
-            // opaque, while an opaque primaryContainer is pure white in
-            // Monochrome/YinYang and floods the list.
+            // through it. An accent wash over the near-opaque modal surface
+            // (glass card tint alone is 58% and chapter titles showed
+            // through); an opaque primaryContainer would flood the list.
             .miruCardShadow(shape)
             .clip(shape)
             .background(
                 LocalMiruExtraColors.current.accent.copy(alpha = 0.10f)
-                    .compositeOver(MaterialTheme.colorScheme.surface),
+                    .compositeOver(miruModalSurface()),
             ),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, content = header)

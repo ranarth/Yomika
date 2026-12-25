@@ -169,7 +169,7 @@ class MainActivity : ComponentActivity() {
                 if (AppLanguage.needsRecreate(current, appLanguage)) recreate()
             }
             var themeMode by rememberSaveable {
-                mutableStateOf(ThemeMode.fromSaved(savedMode) ?: ThemeMode.SoftSepiaFolio)
+                mutableStateOf(ThemeMode.fromSaved(savedMode) ?: ThemeMode.System)
             }
             var customBg by rememberSaveable { mutableStateOf(savedBg) }
             // Saved backgrounds (local copies, see ThemeStorage.kt). The
@@ -182,7 +182,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(themeRevision) {
                 if (themeRevision == 0L) return@LaunchedEffect
                 val (mode, bg) = loadThemePrefs(applicationContext)
-                themeMode = ThemeMode.fromSaved(mode) ?: ThemeMode.SoftSepiaFolio
+                themeMode = ThemeMode.fromSaved(mode) ?: ThemeMode.System
                 customBg = bg
                 bgLibrary = withContext(Dispatchers.IO) { loadBgLibrary(applicationContext, bg) }
             }
@@ -292,7 +292,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun DatabaseLoadingScreen() {
-    MiruTheme(mode = ThemeMode.SoftSepiaFolio) {
+    MiruTheme(mode = ThemeMode.System) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
@@ -312,7 +312,7 @@ private fun DatabaseUnavailableScreen(
         MiruFileLogger.logFile()?.absolutePath
             ?: MiruFileLogger.currentDirectory()?.absolutePath
     }
-    MiruTheme(mode = ThemeMode.SoftSepiaFolio) {
+    MiruTheme(mode = ThemeMode.System) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

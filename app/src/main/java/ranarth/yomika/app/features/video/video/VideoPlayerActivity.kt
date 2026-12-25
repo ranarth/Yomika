@@ -97,7 +97,7 @@ class VideoPlayerActivity : ComponentActivity() {
             resolveEmbed = { book, embed, headers -> app.pluginGraph.resolveEmbed(book, embed, headers) },
         )
         val theme = ThemeMode.fromSaved(loadThemePrefs(applicationContext).first)
-            ?: ThemeMode.WarmCharcoal
+            ?: ThemeMode.System
 
         setContent {
             MiruTheme(mode = theme, locale = uiLocale()) {

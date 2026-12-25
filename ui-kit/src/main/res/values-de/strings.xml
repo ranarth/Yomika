@@ -53,7 +53,7 @@
     <string name="theme_ios_frosted_glass">iOS Frosted Glass</string>
     <string name="theme_ios_frosted_glass_hint">Translucent light frosted glass</string>
     <string name="theme_system">System</string>
-    <string name="theme_system_hint">Dem Telefon folgen, dynamische Farben ab Android 12</string>
+    <string name="theme_system_hint">Frosted Glass im hellen Modus, Dark Glass im dunklen Modus</string>
     <string name="theme_rail_classic">Klassisch</string>
     <string name="theme_rail_presets">Fertige Hintergründe</string>
     <string name="theme_presets_failed">Hintergründe konnten nicht von GitHub geladen werden. Prüfe die Verbindung.</string>

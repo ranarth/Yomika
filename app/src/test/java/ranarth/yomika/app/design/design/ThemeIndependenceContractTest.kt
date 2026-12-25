@@ -23,4 +23,14 @@ class ThemeIndependenceContractTest {
         assertTrue(main.contains("saveCustomBg(applicationContext, source)"))
         assertFalse(main.contains("if (themeMode == ThemeMode.Custom) customBg else null"))
     }
+
+    @Test
+    fun `no explicit theme choice defaults to system glass pair`() {
+        val main = source("app/MainActivity")
+        // New installs and restores without a saved mode land on System
+        // (Frosted/Dark Glass by phone mode); a saved explicit pick wins.
+        assertTrue(main.contains("ThemeMode.fromSaved(savedMode) ?: ThemeMode.System"))
+        assertTrue(main.contains("ThemeMode.fromSaved(mode) ?: ThemeMode.System"))
+        assertFalse(main.contains("?: ThemeMode.SoftSepiaFolio"))
+    }
 }
