@@ -968,9 +968,6 @@
     <string name="st_updates_modal_message_fmt">Versi baru Yomika (%1$s) siap dipasang. Versi kamu %2$s.</string>
     <string name="st_updates_modal_whats_new">YANG BARU</string>
     <string name="st_updates_modal_update">Update</string>
-    <string name="st_about_preview_update">Pratinjau dialog pembaruan</string>
-    <string name="st_about_preview_update_desc">Lihat tampilan dialog pembaruan</string>
-    <string name="st_about_preview_update_notes">Pratinjau dialog pembaruan\nContoh catatan rilis\nMenekan Update di sini hanya menutup pratinjau</string>
     <string name="st_updates_library">Pembaruan perpustakaan</string>
     <string name="st_updates_library_desc">Cari bab baru di latar belakang</string>
     <string name="st_updates_library_auto">Periksa pembaruan perpustakaan secara otomatis</string>

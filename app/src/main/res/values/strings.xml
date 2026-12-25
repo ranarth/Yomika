@@ -995,9 +995,6 @@
     <string name="st_updates_modal_message_fmt">A new version of Yomika (%1$s) is ready to install. You have %2$s.</string>
     <string name="st_updates_modal_whats_new">WHAT\'S NEW</string>
     <string name="st_updates_modal_update">Update</string>
-    <string name="st_about_preview_update">Preview update dialog</string>
-    <string name="st_about_preview_update_desc">See how the update dialog looks</string>
-    <string name="st_about_preview_update_notes">Preview of the update dialog\nSample release notes line\nTapping Update here only closes the preview</string>
     <string name="st_updates_library">Library updates</string>
     <string name="st_updates_library_desc">Look for new chapters in the background</string>
     <string name="st_updates_library_auto">Automatically check for library updates</string>
