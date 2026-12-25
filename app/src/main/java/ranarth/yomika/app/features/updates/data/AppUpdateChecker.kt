@@ -22,6 +22,7 @@ sealed interface AppUpdateResult {
         val url: String,
         val name: String?,
         val body: String? = null,
+        val sizeBytes: Long? = null,
     ) : AppUpdateResult
 
     data class UpToDate(val version: String) : AppUpdateResult
@@ -37,6 +38,13 @@ internal data class GitHubRelease(
     val body: String? = null,
     val draft: Boolean = false,
     val prerelease: Boolean = false,
+    val assets: List<GitHubReleaseAsset> = emptyList(),
+)
+
+@Serializable
+internal data class GitHubReleaseAsset(
+    val name: String = "",
+    val size: Long = 0,
 )
 
 internal object AppUpdateParser {
@@ -166,6 +174,7 @@ class AppUpdateChecker(
                         url = release.htmlUrl,
                         name = release.name,
                         body = release.body,
+                        sizeBytes = appUpdateAssetSize(release.assets, currentVersion),
                     )
                 } else {
                     MiruLog.i("updates", "app release current tag=$tag current=$currentVersion")
@@ -181,4 +190,24 @@ class AppUpdateChecker(
 
     private fun updateHost(): String =
         runCatching { java.net.URI(apiUrl).host }.getOrNull() ?: "unknown"
+}
+
+/**
+ * Size shown in the update dialog badge: the universal APK for this
+ * edition (plain vs manga/full), so the number matches the download that
+ * works on every device. Null when the release carries no matching APK.
+ */
+internal fun appUpdateAssetSize(
+    assets: List<GitHubReleaseAsset>,
+    currentVersion: String,
+): Long? {
+    val apks = assets.filter { it.name.endsWith(".apk", ignoreCase = true) && it.size > 0 }
+    if (apks.isEmpty()) return null
+    val manga = currentVersion.contains("-manga", ignoreCase = true)
+    fun GitHubReleaseAsset.isManga() =
+        name.contains("manga", ignoreCase = true) || name.contains("full", ignoreCase = true)
+    val pool = apks.filter { it.isManga() == manga }.ifEmpty { apks }
+    val chosen = pool.firstOrNull { it.name.contains("universal", ignoreCase = true) }
+        ?: pool.minByOrNull { it.size }
+    return chosen?.size
 }

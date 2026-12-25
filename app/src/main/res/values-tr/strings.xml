@@ -975,6 +975,10 @@
     <string name="st_updates_app_notif_fmt">Yomika %1$s mevcut.</string>
     <string name="st_updates_app_notif_installed_fmt">Yüklü: %1$s</string>
     <string name="st_updates_app_notif_open_release">Sürümü aç</string>
+    <string name="st_updates_modal_title">Update Available</string>
+    <string name="st_updates_modal_message_fmt">A new version of Yomika (%1$s) is ready to install. You have %2$s.</string>
+    <string name="st_updates_modal_whats_new">WHAT\'S NEW</string>
+    <string name="st_updates_modal_update">Update</string>
     <string name="st_updates_library">Kitaplık güncellemeleri</string>
     <string name="st_updates_library_desc">Arka planda yeni bölümleri ara</string>
     <string name="st_updates_library_auto">Kitaplık güncellemelerini otomatik kontrol et</string>

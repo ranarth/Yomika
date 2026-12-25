@@ -23,6 +23,7 @@ object MiruRadius {
     val Sheet = 20.dp      // bottom sheets / compact panels
     val BadgeLarge = 12.dp // Stitch icon badges (rounded-md)
     val Xl = 20.dp        // Stitch cards / header / FAB (rounded-xl)
+    val Dialog = 24.dp    // Stitch update modal card
 }
 
 // === Spacing scale ===

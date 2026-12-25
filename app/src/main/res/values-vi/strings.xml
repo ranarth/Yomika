@@ -964,6 +964,10 @@
     <string name="st_updates_app_notif_fmt">Đã có Yomika %1$s.</string>
     <string name="st_updates_app_notif_installed_fmt">Đã cài: %1$s</string>
     <string name="st_updates_app_notif_open_release">Mở bản phát hành</string>
+    <string name="st_updates_modal_title">Update Available</string>
+    <string name="st_updates_modal_message_fmt">A new version of Yomika (%1$s) is ready to install. You have %2$s.</string>
+    <string name="st_updates_modal_whats_new">WHAT\'S NEW</string>
+    <string name="st_updates_modal_update">Update</string>
     <string name="st_updates_library">Cập nhật thư viện</string>
     <string name="st_updates_library_desc">Tìm chương mới trong nền</string>
     <string name="st_updates_library_auto">Tự động kiểm tra cập nhật thư viện</string>

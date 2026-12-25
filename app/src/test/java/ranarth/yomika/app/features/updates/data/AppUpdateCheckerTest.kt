@@ -267,4 +267,17 @@ class AppUpdateCheckerTest {
         assertFalse(AppVersion.isNewer("abc", "0.1"))
         assertFalse(AppVersion.isNewer("0.2", "abc"))
     }
+
+    @Test
+    fun `asset size picks universal apk for the edition`() {
+        val assets = listOf(
+            GitHubReleaseAsset("Yomika-v1.1.0-arm64-v8a.apk", 10),
+            GitHubReleaseAsset("Yomika-v1.1.0-universal.apk", 20),
+            GitHubReleaseAsset("Yomika-v1.1.0-experimental-manga-universal.apk", 30),
+            GitHubReleaseAsset("mapping.txt.gz", 1),
+        )
+        assertEquals(20L, appUpdateAssetSize(assets, "1.0.9"))
+        assertEquals(30L, appUpdateAssetSize(assets, "1.0.9-manga"))
+        assertNull(appUpdateAssetSize(emptyList(), "1.0.9"))
+    }
 }

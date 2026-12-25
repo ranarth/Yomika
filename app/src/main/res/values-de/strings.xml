@@ -975,6 +975,10 @@
     <string name="st_updates_app_notif_fmt">Yomika %1$s ist verfügbar.</string>
     <string name="st_updates_app_notif_installed_fmt">Installiert: %1$s</string>
     <string name="st_updates_app_notif_open_release">Release öffnen</string>
+    <string name="st_updates_modal_title">Update Available</string>
+    <string name="st_updates_modal_message_fmt">A new version of Yomika (%1$s) is ready to install. You have %2$s.</string>
+    <string name="st_updates_modal_whats_new">WHAT\'S NEW</string>
+    <string name="st_updates_modal_update">Update</string>
     <string name="st_updates_library">Bibliotheks-Updates</string>
     <string name="st_updates_library_desc">Im Hintergrund nach neuen Kapiteln suchen</string>
     <string name="st_updates_library_auto">Automatisch nach Bibliotheks-Updates suchen</string>

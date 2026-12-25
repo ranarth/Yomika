@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -154,6 +155,12 @@ import ranarth.yomika.app.features.video.domain.chapterRoute
 import ranarth.yomika.app.features.webview.data.WebViewLocalStorageSync
 import ranarth.yomika.app.features.webview.ui.WebViewRoute
 import ranarth.yomika.app.features.webview.ui.WebViewScreen
+import ranarth.yomika.app.BuildConfig
+import ranarth.yomika.app.features.settings.data.AppSettings
+import ranarth.yomika.app.features.updates.data.AppReleaseFetch
+import ranarth.yomika.app.features.updates.data.AppUpdateChecker
+import ranarth.yomika.app.features.updates.data.AppUpdateResult
+import ranarth.yomika.app.features.updates.ui.AppUpdateDialog
 
 private data class NavTab(val destination: MiruDestination, val icon: ImageVector)
 
@@ -330,6 +337,35 @@ fun MiruShell(
             MiruLog.event("nav", "route", "route" to route)
         }
     }
+    // App-update modal + About badge share one check at shell start (when
+    // the user left automatic app-update checks on). Dismissing the modal
+    // is remembered per version; the badge stays until the update is taken.
+    val uriHandler = LocalUriHandler.current
+    val updatePrefs = remember(context) {
+        context.getSharedPreferences("yomika_app_update", android.content.Context.MODE_PRIVATE)
+    }
+    var appUpdate by remember { mutableStateOf<AppUpdateResult.Available?>(null) }
+    var appUpdateDialogOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(AppSettings.appUpdateCheck) {
+        if (!AppSettings.appUpdateCheck) {
+            appUpdate = null
+            return@LaunchedEffect
+        }
+        val graph = (context.applicationContext as ranarth.yomika.app.YomikaApp).pluginGraph
+        val fetch = AppReleaseFetch { url, headers, timeoutMs ->
+            graph.fetchRemote(url, headers, timeoutMs, followRedirects = true)
+        }
+        appUpdate = AppUpdateChecker(fetch).check(BuildConfig.VERSION_NAME)
+            as? AppUpdateResult.Available
+    }
+    LaunchedEffect(appUpdate, navEntry) {
+        val update = appUpdate ?: return@LaunchedEffect
+        if (navEntry?.destination?.route == MiruDestination.Dashboard.route &&
+            updatePrefs.getString("dismissed_version", null) != update.version
+        ) {
+            appUpdateDialogOpen = true
+        }
+    }
     LaunchedEffect(openWebViewUrl) {
         val url = openWebViewUrl?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
         MiruLog.event(
@@ -360,8 +396,14 @@ fun MiruShell(
         navController.navigate("updates")
         // Consumed by UpdatesScreen once it has started the notification check.
     }
-    LaunchedEffect(openAppUpdate) {
+    LaunchedEffect(openAppUpdate, appUpdate) {
         if (!openAppUpdate) return@LaunchedEffect
+        if (appUpdate != null) {
+            MiruLog.event("nav", "open-app-update-modal")
+            appUpdateDialogOpen = true
+            onOpenAppUpdateHandled()
+            return@LaunchedEffect
+        }
         if (navController.currentDestination?.route == SettingsRoutes.Updates) {
             MiruLog.event("nav", "open-app-update-skip")
             onOpenAppUpdateHandled()
@@ -729,6 +771,8 @@ fun MiruShell(
                     contentPadding = padding,
                     onOpen = { route -> navController.navigate(route) },
                     readerStyle = readerConfig.style,
+                    appUpdateAvailable = appUpdate != null,
+                    onAppUpdateClick = { appUpdateDialogOpen = true },
                 )
             }
             composable(SettingsRoutes.Appearance) {
@@ -1318,6 +1362,20 @@ fun MiruShell(
             }
             }
         }
+    }
+    appUpdate?.takeIf { appUpdateDialogOpen }?.let { update ->
+        AppUpdateDialog(
+            update = update,
+            onCancel = {
+                updatePrefs.edit().putString("dismissed_version", update.version).apply()
+                appUpdateDialogOpen = false
+            },
+            onUpdate = {
+                updatePrefs.edit().putString("dismissed_version", update.version).apply()
+                appUpdateDialogOpen = false
+                uriHandler.openUri(update.url)
+            },
+        )
     }
 }
 

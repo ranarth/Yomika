@@ -75,6 +75,8 @@ fun SettingsScreen(
     contentPadding: PaddingValues,
     onOpen: (route: String) -> Unit,
     readerStyle: ReaderStyle = ReaderStyle.Default,
+    appUpdateAvailable: Boolean = false,
+    onAppUpdateClick: () -> Unit = {},
 ) {
     val settings = AppSettings
     val perNovel = !settings.translationGlobalMode
@@ -212,6 +214,12 @@ fun SettingsScreen(
                     title = stringResource(R.string.st_about),
                     subtitle = stringResource(R.string.st_about_summary),
                     onClick = { onOpen(SettingsRoutes.About) },
+                    badge = if (appUpdateAvailable) {
+                        stringResource(R.string.st_updates_modal_update)
+                    } else {
+                        null
+                    },
+                    onBadgeClick = onAppUpdateClick,
                 )
             }
         }
@@ -285,6 +293,8 @@ private fun SettingsMenuRow(
     title: String,
     subtitle: String,
     onClick: () -> Unit,
+    badge: String? = null,
+    onBadgeClick: () -> Unit = {},
 ) {
     val extra = LocalMiruExtraColors.current
     Row(
@@ -324,6 +334,20 @@ private fun SettingsMenuRow(
                 color = extra.muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (badge != null) {
+            Text(
+                text = badge,
+                style = MaterialTheme.typography.labelSmall
+                    .copy(fontWeight = FontWeight.SemiBold),
+                color = extra.onAccent,
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(extra.accent)
+                    .clickable(role = Role.Button, onClick = onBadgeClick)
+                    .padding(horizontal = MiruSpace.S, vertical = MiruSpace.Xs),
             )
         }
         Icon(
