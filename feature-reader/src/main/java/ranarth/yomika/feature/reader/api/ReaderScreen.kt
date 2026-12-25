@@ -145,6 +145,9 @@ fun ReaderScreen(
     val config by graph.config.config.collectAsState()
     val translations by graph.translation.state.collectAsState()
     var retranslatingChapters by remember { mutableStateOf(emptySet<Int>()) }
+    // Chapters the user already asked to translate in this session: only
+    // those (or chapters with a visible translation) are "again".
+    var attemptedTranslationChapters by remember { mutableStateOf(emptySet<String>()) }
     val metadata by graph.translation.metadata.collectAsState()
     val ttsState by graph.tts.state.collectAsState()
     val ttsSettings by graph.tts.settings.collectAsState()
@@ -910,6 +913,15 @@ fun ReaderScreen(
     // page currently hides still blocks the retry, or the tap would cancel it.
     val activeTranslating =
         translations[activeChapterUrl]?.status == ReaderTranslationStatus.Loading
+    val hasExistingTranslation = chapterTranslationIsRetry(
+        attempted = "$bookUrl|${state.activeChapterIndex}|$activeChapterUrl" in
+            attemptedTranslationChapters,
+        hasVisibleTranslation = if (isManga) {
+            mangaPages.any { it.imageRef in translatedMangaPages }
+        } else {
+            translations[activeChapterUrl]?.status == ReaderTranslationStatus.Ready
+        },
+    )
     val failedSuffix = stringResource(R.string.rd_translation_failed)
     val localNetworkSuffix = stringResource(R.string.rd_translation_local_network)
     val cleartextSuffix = stringResource(R.string.rd_translation_cleartext)
@@ -1273,6 +1285,16 @@ fun ReaderScreen(
 
         if (chromeVisible && state.restorePhase == RestorePhase.Ready) {
             val retranslateFailedMessage = stringResource(R.string.rd_retranslate_failed)
+            val translateFailedMessage = stringResource(R.string.rd_translate_failed_chapter)
+            val mangaPartialMessage = stringResource(R.string.rd_manga_translate_partial)
+            val mangaModelsMissingMessage =
+                stringResource(R.string.rd_manga_translate_models_missing)
+            val mangaNoTargetMessage = stringResource(R.string.rd_manga_translate_no_target)
+            val mangaUnsupportedMessage =
+                stringResource(R.string.rd_manga_translate_unsupported)
+            val mangaNoPagesMessage = stringResource(R.string.rd_manga_translate_no_pages)
+            val mangaPagesFailedMessage =
+                stringResource(R.string.rd_manga_translate_pages_failed)
             val originalReloadFailedMessage = stringResource(R.string.rd_original_reload_failed)
             ReaderChrome(
                 title = chapterTitle,
@@ -1326,6 +1348,7 @@ fun ReaderScreen(
                 // Manga letters only with a resolved pair too, so an unpaired button would just sit
                 // disabled; novels already hide it in that case.
                 showRetranslate = chapterReady && hasPair,
+                retranslateAgain = hasExistingTranslation,
                 retranslateEnabled = retranslateAvailability(
                     hasPair = hasPair,
                     chapterReady = chapterReady,
@@ -1337,6 +1360,11 @@ fun ReaderScreen(
                     // Set synchronously so a second tap in the same frame sees
                     // the button disabled, before any coroutine runs.
                     if (index !in retranslatingChapters) {
+                        val retrying = hasExistingTranslation
+                        val baseFailureMessage =
+                            if (retrying) retranslateFailedMessage else translateFailedMessage
+                        attemptedTranslationChapters = attemptedTranslationChapters +
+                            "$bookUrl|$index|$chapterUrl"
                         retranslatingChapters = retranslatingChapters + index
                         ranarth.yomika.core.log.MiruLog.event(
                             "reader",
@@ -1346,10 +1374,24 @@ fun ReaderScreen(
                         val job = scope.launch {
                             val failure = try {
                                 if (isManga) {
-                                    if (graph.retranslateMangaChapter(bookUrl, index, chapterUrl, mangaPages.map { it.imageRef.orEmpty() })) {
-                                        null
-                                    } else {
-                                        retranslateFailedMessage
+                                    when (graph.retranslateMangaChapter(
+                                        bookUrl, index, chapterUrl,
+                                        mangaPages.map { it.imageRef.orEmpty() },
+                                    )) {
+                                        MangaChapterTranslationResult.Success,
+                                        MangaChapterTranslationResult.Cancelled -> null
+                                        MangaChapterTranslationResult.Partial ->
+                                            mangaPartialMessage
+                                        MangaChapterTranslationResult.ModelsMissing ->
+                                            "$baseFailureMessage: $mangaModelsMissingMessage"
+                                        MangaChapterTranslationResult.NoTarget ->
+                                            "$baseFailureMessage: $mangaNoTargetMessage"
+                                        MangaChapterTranslationResult.Unsupported ->
+                                            "$baseFailureMessage: $mangaUnsupportedMessage"
+                                        MangaChapterTranslationResult.NoPages ->
+                                            "$baseFailureMessage: $mangaNoPagesMessage"
+                                        MangaChapterTranslationResult.PagesFailed ->
+                                            "$baseFailureMessage: $mangaPagesFailedMessage"
                                     }
                                 } else {
                                     // Cached-only chapter: the original has to be
@@ -1360,7 +1402,7 @@ fun ReaderScreen(
                                     if (!originalReady) {
                                         originalReloadFailedMessage
                                     } else if (!graph.translation.retranslateChapter(bookUrl, index)) {
-                                        retranslateFailedMessage
+                                        baseFailureMessage
                                     } else {
                                         null
                                     }
@@ -1373,7 +1415,7 @@ fun ReaderScreen(
                                     "retranslate failed chapter=$index " +
                                         "error=${error::class.simpleName}",
                                 )
-                                retranslateFailedMessage
+                                "$baseFailureMessage: ${error::class.simpleName ?: "error"}"
                             }
                             ranarth.yomika.core.log.MiruLog.event(
                                 "reader",
@@ -1939,6 +1981,12 @@ internal fun pausedFollowAction(
 
 /** Leaving the reader keeps a paused session alive; running audio must stop. */
 internal fun shouldStopTtsOnExit(status: TtsStatus): Boolean = status != TtsStatus.Paused
+
+/** "Again" wording only for a chapter already translated or already attempted. */
+internal fun chapterTranslationIsRetry(
+    attempted: Boolean,
+    hasVisibleTranslation: Boolean,
+): Boolean = attempted || hasVisibleTranslation
 
 /**
  * The button is available with an active language pair on a loaded chapter,

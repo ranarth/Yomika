@@ -79,8 +79,10 @@ object MangaFeature {
     }
 
     /** Forces a fresh pass over every page of a chapter from the reader header; awaits completion. */
-    suspend fun retranslateChapter(context: Context, bookUrl: String, chapterIndex: Int, chapterUrl: String): Boolean {
-        val impl = instance ?: return false
+    suspend fun retranslateChapter(
+        context: Context, bookUrl: String, chapterIndex: Int, chapterUrl: String,
+    ): MangaRetranslateResult {
+        val impl = instance ?: return MangaRetranslateResult.Unsupported
         return impl.retranslateChapter(bookUrl, chapterIndex, chapterUrl, emptyList())
     }
 
@@ -485,20 +487,40 @@ private class MangaArtifactsImpl(
         chapterIndex: Int,
         chapterUrl: String,
         urls: List<String>,
-    ): Boolean {
+    ): MangaRetranslateResult {
         // Same ownership rule as translateChapter: a chrome retranslate in page mode used to
         // start a chapter job next to the live page window; the service cancels the older page
         // request and the window worker could be left waiting on a callback that never comes.
         queue.stop()
-        val job = runChapter(bookUrl, chapterIndex, chapterUrl, force = true, urls = urls) ?: return false
-        activeJob = job
+        // The automatic first pass may already be running for this chapter.
+        // Joining it is the translation the user asked for; returning failure
+        // here is what showed "could not translate again" on a chapter that
+        // had never been translated.
+        val running = chapterJobs[chapterUrl]?.takeIf { it.isActive }
+            ?: activeJob?.takeIf {
+                it.isActive && _chapterStates.value[chapterUrl]?.status in
+                    setOf(MangaChapterStatus.Queued, MangaChapterStatus.Running)
+            }
+        val job = running ?: runChapter(bookUrl, chapterIndex, chapterUrl, force = true, urls = urls)
+            ?: return when {
+                !engine.isSupported() -> MangaRetranslateResult.Unsupported
+                targetFor(bookUrl) == null -> MangaRetranslateResult.NoTarget
+                else -> MangaRetranslateResult.Cancelled
+            }
+        if (running == null) activeJob = job
         try {
             job.join()
         } finally {
             if (activeJob == job) activeJob = null
         }
-        return _chapterStates.value[chapterUrl]?.status in
-            setOf(MangaChapterStatus.Ready, MangaChapterStatus.Partial)
+        val state = _chapterStates.value[chapterUrl] ?: return MangaRetranslateResult.Cancelled
+        return when (state.status) {
+            MangaChapterStatus.Ready -> MangaRetranslateResult.Success
+            MangaChapterStatus.Partial -> MangaRetranslateResult.Partial
+            MangaChapterStatus.Failed -> state.failure ?: MangaRetranslateResult.PagesFailed
+            MangaChapterStatus.Queued, MangaChapterStatus.Running ->
+                MangaRetranslateResult.Cancelled
+        }
     }
 
     /**
@@ -527,7 +549,7 @@ private class MangaArtifactsImpl(
         val runId = runSequence.incrementAndGet()
         runIds[chapterUrl] = runId
         updateChapter(chapterUrl, MangaChapterState(MangaChapterStatus.Queued))
-        return scope.launch {
+        val job = scope.launch {
             val self = coroutineContext[Job]
             self?.let { job ->
                 chapterJobs[chapterUrl] = job
@@ -539,7 +561,10 @@ private class MangaArtifactsImpl(
                 if (!modelsUsable()) {
                     updateChapter(
                         chapterUrl,
-                        MangaChapterState(MangaChapterStatus.Failed),
+                        MangaChapterState(
+                            MangaChapterStatus.Failed,
+                            failure = MangaRetranslateResult.ModelsMissing,
+                        ),
                     )
                     return@launch
                 }
@@ -560,7 +585,10 @@ private class MangaArtifactsImpl(
                 if (pageUrls.isEmpty()) {
                     updateChapter(
                         chapterUrl,
-                        MangaChapterState(MangaChapterStatus.Failed),
+                        MangaChapterState(
+                            MangaChapterStatus.Failed,
+                            failure = MangaRetranslateResult.NoPages,
+                        ),
                     )
                     return@launch
                 }
@@ -658,7 +686,11 @@ private class MangaArtifactsImpl(
                 }
                 updateChapter(
                     chapterUrl,
-                    MangaChapterState(status, done, total),
+                    MangaChapterState(
+                        status, done, total,
+                        failure = if (status == MangaChapterStatus.Ready) null
+                        else MangaRetranslateResult.PagesFailed,
+                    ),
                 )
                 MiruLog.event(
                     TAG, "chapter-done", "done" to done, "total" to total,
@@ -684,6 +716,11 @@ private class MangaArtifactsImpl(
                 if (self != null && activeJob == self) _progress.value = null
             }
         }
+        // Register synchronously so a manual tap during the automatic first
+        // pass can join this job instead of being told it failed.
+        chapterJobs[chapterUrl] = job
+        job.invokeOnCompletion { chapterJobs.remove(chapterUrl, job) }
+        return job
     }
 
     private fun updateChapter(chapterUrl: String, state: MangaChapterState) {

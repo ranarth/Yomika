@@ -146,6 +146,14 @@
     <string name="rd_translation">Terjemahan</string>
     <string name="rd_retranslate">Terjemahkan bab lagi</string>
     <string name="rd_retranslate_failed">Tidak dapat menerjemahkan bab lagi</string>
+    <string name="rd_translate_chapter">Terjemahkan bab</string>
+    <string name="rd_translate_failed_chapter">Tidak dapat menerjemahkan bab</string>
+    <string name="rd_manga_translate_partial">Bab hanya sebagian diterjemahkan; beberapa halaman gagal</string>
+    <string name="rd_manga_translate_models_missing">model manga belum diunduh</string>
+    <string name="rd_manga_translate_no_target">tidak ada pasangan bahasa atau provider aktif untuk buku ini</string>
+    <string name="rd_manga_translate_unsupported">terjemahan manga tidak tersedia di build ini</string>
+    <string name="rd_manga_translate_no_pages">halaman bab tidak ditemukan</string>
+    <string name="rd_manga_translate_pages_failed">pemrosesan halaman gagal (OCR, engine, atau layanan terjemahan)</string>
     <string name="rd_original_reload_failed">Tidak dapat memuat teks asli bab</string>
     <string name="rd_translation_cleartext">HTTP hanya diizinkan untuk alamat lokal</string>
     <string name="rd_translation_failed">Terjemahan gagal</string>

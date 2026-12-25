@@ -37,4 +37,12 @@ class RetranslateAvailabilityTest {
             ),
         )
     }
+
+    @Test
+    fun `again wording only after an attempt or a visible translation`() {
+        // Never translated, never attempted: first attempt, not a retry.
+        assertFalse(chapterTranslationIsRetry(attempted = false, hasVisibleTranslation = false))
+        assertTrue(chapterTranslationIsRetry(attempted = true, hasVisibleTranslation = false))
+        assertTrue(chapterTranslationIsRetry(attempted = false, hasVisibleTranslation = true))
+    }
 }

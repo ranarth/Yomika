@@ -95,6 +95,7 @@ internal fun ReaderChrome(
     onOpenWebView: () -> Unit,
     // Force a fresh translation of the active chapter; hidden without a pair.
     showRetranslate: Boolean = false,
+    retranslateAgain: Boolean = true,
     retranslateEnabled: Boolean = false,
     retranslateBusy: Boolean = false,
     onRetranslate: () -> Unit = {},
@@ -179,7 +180,10 @@ internal fun ReaderChrome(
                     if (showRetranslate) {
                         ReaderIconButton(
                             icon = Icons.Outlined.Autorenew,
-                            contentDescription = stringResource(R.string.rd_retranslate),
+                            contentDescription = stringResource(
+                                if (retranslateAgain) R.string.rd_retranslate
+                                else R.string.rd_translate_chapter,
+                            ),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             enabled = retranslateEnabled && !retranslateBusy,
                             busy = retranslateBusy,

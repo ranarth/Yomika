@@ -25,7 +25,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.OpenInFull
 import androidx.compose.material.icons.outlined.Public
@@ -142,6 +141,69 @@ private fun pairNames(): String =
         if (AppSettings.globalTarget.isBlank()) "—"
         else langName(AppSettings.globalTarget)
 
+/**
+ * The active Global Pair, shown directly wherever the glossary is managed
+ * (Settings manager, Book Detail sheet, book page) and tappable to change it
+ * with the same picker as Global Translation. Kept visually separate from
+ * the This book / Global term tabs below it.
+ */
+@Composable
+private fun GlobalPairCard(onChangePair: () -> Unit) {
+    MiruCard(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(MiruSpace.L),
+        onClick = onChangePair,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.st_glossary_active_pair).uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = LocalMiruExtraColors.current.muted,
+                )
+                Spacer(Modifier.height(MiruSpace.Xs))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Outlined.Translate,
+                        contentDescription = null,
+                        tint = LocalMiruExtraColors.current.accent,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(MiruSpace.S))
+                    Text(
+                        text = pairNames(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Spacer(Modifier.height(MiruSpace.Xs))
+                Text(
+                    text = stringResource(R.string.st_glossary_global_pair_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LocalMiruExtraColors.current.muted,
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                GlossaryBadge(stringResource(R.string.st_glossary_active), filled = true)
+                Spacer(Modifier.height(MiruSpace.S))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.st_glossary_change_pair),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalMiruExtraColors.current.accent,
+                    )
+                    Icon(
+                        Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = LocalMiruExtraColors.current.accent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun TermCard(
     term: GlossaryTerm,
@@ -233,6 +295,8 @@ private fun GlossaryTermEditorSheet(
         onClose = onClose,
     ) {
         Column {
+            GlobalPairCard(onChangePair = { pairEditing = true })
+            Spacer(Modifier.height(MiruSpace.M))
             if (bookUrl != null) {
                 MiruSegmentedTabs(
                     labels = listOf(
@@ -381,6 +445,7 @@ fun GlossarySheet(
     var tabBook by remember { mutableStateOf(bookUrl != null) }
     var query by remember { mutableStateOf("") }
     var adding by remember { mutableStateOf(false) }
+    var pairEditing by remember { mutableStateOf(false) }
     val scopeUrl = if (tabBook) bookUrl else null
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -468,6 +533,7 @@ fun GlossarySheet(
     if (adding) {
         GlossaryTermEditorSheet(scopeUrl, null, onClose = { adding = false })
     }
+    if (pairEditing) PairEditorSheet { pairEditing = false }
 }
 
 private fun LibraryBook.isLocalGlossaryBook(): Boolean =
@@ -636,6 +702,7 @@ fun GlobalGlossaryManagerScreen(
     var expandedUrl by remember { mutableStateOf<String?>(null) }
     var addingGlobal by remember { mutableStateOf(false) }
     var showAllGlobal by remember { mutableStateOf(false) }
+    var pairEditing by remember { mutableStateOf(false) }
     LaunchedEffect(provider) {
         books = runCatching { provider.books() }.getOrDefault(emptyList())
     }
@@ -657,40 +724,7 @@ fun GlobalGlossaryManagerScreen(
         verticalArrangement = Arrangement.spacedBy(MiruSpace.M),
     ) {
         item {
-            MiruCard(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(MiruSpace.L),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.st_glossary_active_pair)
-                                .uppercase(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = LocalMiruExtraColors.current.muted,
-                        )
-                        Spacer(Modifier.height(MiruSpace.Xs))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Outlined.Translate,
-                                contentDescription = null,
-                                tint = LocalMiruExtraColors.current.accent,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(Modifier.width(MiruSpace.S))
-                            Text(
-                                text = pairNames(),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
-                    GlossaryBadge(
-                        stringResource(R.string.st_glossary_active),
-                        filled = true,
-                    )
-                }
-            }
+            GlobalPairCard(onChangePair = { pairEditing = true })
         }
         item {
             MiruSearchField(
@@ -892,6 +926,7 @@ fun GlobalGlossaryManagerScreen(
     if (addingGlobal) {
         GlossaryTermEditorSheet(null, null, onClose = { addingGlobal = false })
     }
+    if (pairEditing) PairEditorSheet { pairEditing = false }
 }
 
 /** Edit the active global pair from the book glossary page, with the same
@@ -1014,39 +1049,7 @@ fun BookGlossaryScreen(
             )
         }
         item {
-            MiruCard(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(MiruSpace.L),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    GlossaryBadge(
-                        langName(AppSettings.globalSource) +
-                            if (AppSettings.globalSource.isBlank()) ""
-                            else " (${AppSettings.globalSource.uppercase()})",
-                    )
-                    Spacer(Modifier.width(MiruSpace.S))
-                    Icon(
-                        Icons.Outlined.Language,
-                        contentDescription = null,
-                        tint = LocalMiruExtraColors.current.muted,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(MiruSpace.S))
-                    GlossaryBadge(
-                        if (AppSettings.globalTarget.isBlank()) "—"
-                        else langName(AppSettings.globalTarget) +
-                            " (${AppSettings.globalTarget.uppercase()})",
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        text = stringResource(R.string.st_glossary_change_pair),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = LocalMiruExtraColors.current.accent,
-                        modifier = Modifier.clickable { pairEditing = true }
-                            .padding(vertical = MiruSpace.Xs),
-                    )
-                }
-            }
+            GlobalPairCard(onChangePair = { pairEditing = true })
         }
         item {
             MiruSearchField(

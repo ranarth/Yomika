@@ -34,6 +34,8 @@ import ranarth.yomika.feature.reader.ui.ReaderFontCatalog
 import ranarth.yomika.app.features.translation.data.ChapterTranslationPlanner
 import ranarth.yomika.app.features.translation.data.MetadataTranslationController
 import ranarth.yomika.app.features.manga.MangaArtifacts
+import ranarth.yomika.app.features.manga.MangaRetranslateResult
+import ranarth.yomika.feature.reader.api.MangaChapterTranslationResult
 import ranarth.yomika.app.features.reader.document.mangaPages
 import ranarth.yomika.app.features.manga.MangaFeature
 import ranarth.yomika.app.features.manga.MangaPromptPlanner
@@ -438,8 +440,18 @@ class ReaderGraph(
         chapterIndex: Int,
         chapterUrl: String,
         urls: List<String>,
-    ): Boolean =
-        mangaArtifacts?.retranslateChapter(bookUrl, chapterIndex, chapterUrl, urls) ?: false
+    ): MangaChapterTranslationResult =
+        when (mangaArtifacts?.retranslateChapter(bookUrl, chapterIndex, chapterUrl, urls)) {
+            MangaRetranslateResult.Success -> MangaChapterTranslationResult.Success
+            MangaRetranslateResult.Partial -> MangaChapterTranslationResult.Partial
+            MangaRetranslateResult.ModelsMissing -> MangaChapterTranslationResult.ModelsMissing
+            MangaRetranslateResult.NoTarget -> MangaChapterTranslationResult.NoTarget
+            MangaRetranslateResult.NoPages -> MangaChapterTranslationResult.NoPages
+            MangaRetranslateResult.PagesFailed -> MangaChapterTranslationResult.PagesFailed
+            MangaRetranslateResult.Cancelled -> MangaChapterTranslationResult.Cancelled
+            MangaRetranslateResult.Unsupported, null ->
+                MangaChapterTranslationResult.Unsupported
+        }
 
     // Imported PDFs render lazily in an isolated process; the JPEGs land in
     // cacheDir/pdf_pages and are evicted by the page-file cache itself.

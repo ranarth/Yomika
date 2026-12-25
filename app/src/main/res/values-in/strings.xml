@@ -1951,5 +1951,6 @@
     <string name="st_glossary_per_book_desc">Ketuk buku untuk melihat atau mengubah istilah khusus yang menimpa aturan Global.</string>
     <string name="st_glossary_manage_count_fmt">Kelola %1$d istilah</string>
     <string name="st_glossary_change_pair">Ubah pasangan</string>
+    <string name="st_glossary_global_pair_desc">Pasangan bahasa global yang aktif untuk glosarium ini. Ketuk untuk mengubahnya.</string>
     <string name="st_glossary_add_short">Tambah</string>
 </resources>

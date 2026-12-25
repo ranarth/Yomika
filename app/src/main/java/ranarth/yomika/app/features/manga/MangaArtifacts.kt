@@ -23,7 +23,13 @@ data class MangaChapterState(
     val status: MangaChapterStatus,
     val done: Int = 0,
     val total: Int = 0,
+    val failure: MangaRetranslateResult? = null,
 )
+
+/** Manual chapter translation outcome; failures keep their cause for the UI. */
+enum class MangaRetranslateResult {
+    Success, Partial, ModelsMissing, NoTarget, Unsupported, NoPages, PagesFailed, Cancelled,
+}
 
 /** Health of the isolated engine process; a death is surfaced instead of silently using stale pages. */
 sealed interface MangaEngineStatus {
@@ -69,7 +75,7 @@ interface MangaArtifacts {
         chapterIndex: Int,
         chapterUrl: String,
         urls: List<String> = emptyList(),
-    ): Boolean
+    ): MangaRetranslateResult
 
     /** Pages done out of the pages being prepared, or null when idle. */
     val progress: StateFlow<Pair<Int, Int>?>

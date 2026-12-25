@@ -1965,5 +1965,6 @@
     <string name="st_glossary_per_book_desc">Tap a book to view or change its own terms that override global rules.</string>
     <string name="st_glossary_manage_count_fmt">Manage %1$d terms</string>
     <string name="st_glossary_change_pair">Change pair</string>
+    <string name="st_glossary_global_pair_desc">The global language pair active for this glossary. Tap to change it.</string>
     <string name="st_glossary_add_short">Add</string>
 </resources>

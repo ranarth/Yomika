@@ -5,6 +5,11 @@ import ranarth.yomika.app.features.reader.document.ReaderDocument
 import ranarth.yomika.feature.reader.SavedReading
 import kotlinx.coroutines.flow.StateFlow
 
+/** Outcome of a manual manga chapter translation, with the failure cause kept. */
+enum class MangaChapterTranslationResult {
+    Success, Partial, ModelsMissing, NoTarget, Unsupported, NoPages, PagesFailed, Cancelled,
+}
+
 /** Everything the reader session needs from book storage. */
 interface ReaderContentSource {
     suspend fun book(bookUrl: String): ReaderBook?
@@ -265,7 +270,7 @@ interface ReaderUiGraph {
         chapterIndex: Int,
         chapterUrl: String,
         urls: List<String> = emptyList(),
-    ): Boolean = false
+    ): MangaChapterTranslationResult = MangaChapterTranslationResult.Unsupported
 
     fun startTtsPlayback(
         bookTitle: String,
