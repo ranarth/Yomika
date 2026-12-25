@@ -103,7 +103,7 @@ class WebviewEvalBindingTest {
         assertEquals(15_000L, seen?.settleMs, "settle is clamped")
         assertEquals("https://example.com/", seen?.headers?.get("Referer"))
         assertEquals(5_000L, seenTimeout)
-        assertEquals(LuaData.LuaStr("abc|42.0|true"), data)
+        assertEquals(LuaData.LuaStr("abc|42|true"), data)
     }
 
     @Test

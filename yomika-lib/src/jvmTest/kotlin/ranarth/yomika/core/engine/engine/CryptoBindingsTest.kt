@@ -685,10 +685,15 @@ class CryptoBindingsTest {
         val n = deflater.deflate(compressed)
         deflater.end()
         val crc = java.util.zip.CRC32().apply { update(original) }.value
+        // Chunk string.char: one call with hundreds of args exceeds
+        // LuaJ's register window (same as the RSA test above).
+        val chunks = compressed.copyOf(n).toList().chunked(64).joinToString(" .. ") { part ->
+            "string.char(${part.joinToString(",") { (it.toInt() and 0xFF).toString() }})"
+        }
         val r = eval(
             """
             function main()
-              local out = inflate(${luaChar(compressed.copyOf(n))}, "deflate")
+              local out = inflate($chunks, "deflate")
               if out == nil then return "nil" end
               return #out .. ":" .. string.format("%.0f", crc32(out))
             end
