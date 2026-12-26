@@ -56,7 +56,7 @@ android {
         // no secret); -PMAL_CLIENT_ID=... or env can still override it.
         val malClientId = providers.gradleProperty("MAL_CLIENT_ID").orNull
             ?: System.getenv("MAL_CLIENT_ID")
-            ?: "b54d9ae4577050e99b2447fce1e2dd1d"
+            ?: "b2c48be88b00be052e53f6bff86a2b36"
         buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
         // AniList OAuth client id (implicit grant, redirect
         // yomika://anilist-auth; no secret). Public client id of the
