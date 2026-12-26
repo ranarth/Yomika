@@ -227,6 +227,9 @@ object NcnnBackend {
     /** 目前執行緒是否持有 [ncnnLock]（JVM 測試用：驗證掛鉤包住整段持鎖）。 */
     internal fun holdsNcnnLock(): Boolean = Thread.holdsLock(ncnnLock)
 
+    /** 已登記等鎖／持鎖的翻譯呼叫數（JVM 測試用：等翻譯真的登記了再放行夜讀，別只看執行緒狀態）。 */
+    internal fun hiWaiterCount(): Int = hiWaiters
+
     /** 帶掛鉤的上鎖路徑：拿到鎖時翻譯又來了 → 放掉鎖、出掛鉤後回到翻譯優先閘重等（見 [forward]）。 */
     private object RetryGate
 
