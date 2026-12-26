@@ -208,6 +208,8 @@ object AppSettings {
     var openAiBaseUrl by mutableStateOf("https://api.openai.com")
     var openAiCompatibleKeys by mutableStateOf("")
     var openAiCompatibleModel by mutableStateOf("")
+    // Fallback models, one per line (max 5), tried in order on failure.
+    var openAiCompatibleFallbackModels by mutableStateOf("")
     var openAiCompatibleBaseUrl by mutableStateOf("")
     var anthropicKeys by mutableStateOf("")
     var anthropicModel by mutableStateOf("claude-sonnet-5-5")
@@ -498,6 +500,7 @@ object AppSettings {
         openAiBaseUrl = openAiBaseUrl,
         openAiCompatibleKeys = openAiCompatibleKeys,
         openAiCompatibleModel = openAiCompatibleModel,
+        openAiCompatibleFallbackModels = openAiCompatibleFallbackModels,
         openAiCompatibleBaseUrl = openAiCompatibleBaseUrl,
         anthropicKeys = anthropicKeys,
         anthropicModel = anthropicModel,
@@ -602,6 +605,7 @@ object AppSettings {
         openAiBaseUrl = settings.openAiBaseUrl
         openAiCompatibleKeys = settings.openAiCompatibleKeys
         openAiCompatibleModel = settings.openAiCompatibleModel
+        openAiCompatibleFallbackModels = settings.openAiCompatibleFallbackModels
         openAiCompatibleBaseUrl = settings.openAiCompatibleBaseUrl
         anthropicKeys = settings.anthropicKeys
         anthropicModel = settings.anthropicModel

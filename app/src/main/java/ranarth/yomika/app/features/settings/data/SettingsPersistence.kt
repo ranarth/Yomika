@@ -72,6 +72,7 @@ data class PersistedSettings(
     val openAiBaseUrl: String = "https://api.openai.com",
     val openAiCompatibleKeys: String = "",
     val openAiCompatibleModel: String = "",
+    val openAiCompatibleFallbackModels: String = "",
     val openAiCompatibleBaseUrl: String = "",
     val anthropicKeys: String = "",
     val anthropicModel: String = "claude-sonnet-5-5",
@@ -318,6 +319,9 @@ class SettingsStore(private val values: KeyValueStore) {
                 ?: defaults.openAiCompatibleKeys,
             openAiCompatibleModel = values.getString(KEY_OPENAI_COMPATIBLE_MODEL)
                 ?: defaults.openAiCompatibleModel,
+            openAiCompatibleFallbackModels =
+                values.getString(KEY_OPENAI_COMPATIBLE_FALLBACK_MODELS)
+                    ?: defaults.openAiCompatibleFallbackModels,
             openAiCompatibleBaseUrl = values.getString(KEY_OPENAI_COMPATIBLE_BASE_URL)
                 ?: defaults.openAiCompatibleBaseUrl,
             anthropicKeys = values.getString(KEY_ANTHROPIC_KEYS) ?: defaults.anthropicKeys,
@@ -473,6 +477,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_OPENAI_BASE_URL to settings.openAiBaseUrl,
                 KEY_OPENAI_COMPATIBLE_KEYS to settings.openAiCompatibleKeys,
                 KEY_OPENAI_COMPATIBLE_MODEL to settings.openAiCompatibleModel,
+                KEY_OPENAI_COMPATIBLE_FALLBACK_MODELS to
+                    settings.openAiCompatibleFallbackModels,
                 KEY_OPENAI_COMPATIBLE_BASE_URL to settings.openAiCompatibleBaseUrl,
                 KEY_ANTHROPIC_KEYS to settings.anthropicKeys,
                 KEY_ANTHROPIC_MODEL to settings.anthropicModel,
@@ -579,6 +585,8 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_OPENAI_BASE_URL = "TRANSLATION_OPENAI_BASE_URL"
         private const val KEY_OPENAI_COMPATIBLE_KEYS = "TRANSLATION_OPENAI_COMPATIBLE_KEYS"
         private const val KEY_OPENAI_COMPATIBLE_MODEL = "TRANSLATION_OPENAI_COMPATIBLE_MODEL"
+        private const val KEY_OPENAI_COMPATIBLE_FALLBACK_MODELS =
+            "TRANSLATION_OPENAI_COMPATIBLE_FALLBACK_MODELS"
         private const val KEY_OPENAI_COMPATIBLE_BASE_URL = "TRANSLATION_OPENAI_COMPATIBLE_BASE_URL"
         private const val KEY_ANTHROPIC_KEYS = "TRANSLATION_ANTHROPIC_KEYS"
         private const val KEY_ANTHROPIC_MODEL = "TRANSLATION_ANTHROPIC_MODEL"

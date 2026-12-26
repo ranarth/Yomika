@@ -99,7 +99,10 @@ object ChapterTranslationPlanner {
             listOf(
                 AppSettings.deepThinkingEffort.trim(),
                 if (provider == ProviderId.OPENAI_COMPATIBLE) {
-                    AppSettings.translationTuningExtraBody.trim()
+                    listOf(
+                        AppSettings.translationTuningExtraBody.trim(),
+                        AppSettings.openAiCompatibleFallbackModels.trim(),
+                    ).filter { it.isNotEmpty() }.joinToString("\u0000")
                 } else {
                     ""
                 },

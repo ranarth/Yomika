@@ -1864,6 +1864,14 @@
     <string name="st_manga_engine_stage_unknown">no stage recorded</string>
     <string name="st_tr_response_path">Yanıt yolu</string>
     <string name="st_tr_response_path_tip">Çevrilen metnin JSON yanıtında nerede olduğu, örn. choices[0].message.content. Boş = otomatik.</string>
+    <string name="st_tr_fallback_models">Yedek modeller</string>
+    <string name="st_tr_fallback_models_tip">İsteğe bağlı. Ana model başarısız olursa sırayla denenir (en fazla 5 model).</string>
+    <string name="st_tr_fallback_placeholder">En fazla 5 yedek model ekleyin…</string>
+    <string name="st_tr_fallback_add">Yedek model ekle</string>
+    <string name="st_tr_fallback_add_desc">Ana model başarısız olursa kullanılacak bir model adı girin.</string>
+    <string name="st_tr_fallback_add_button">Ekle</string>
+    <string name="st_tr_fallback_duplicate">Bu model zaten listede.</string>
+    <string name="st_tr_fallback_remove">Yedek modeli kaldır</string>
     <string name="st_tr_deep_thinking">Deep Thinking</string>
     <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>

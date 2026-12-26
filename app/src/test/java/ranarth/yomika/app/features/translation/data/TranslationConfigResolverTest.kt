@@ -97,6 +97,20 @@ class TranslationConfigResolverTest {
     }
 
     @Test
+    fun `fallback models map to openai compatible only, capped at five`() {
+        val snapshot = TranslationSettingsSnapshot(
+            openAiCompatibleModel = "main",
+            openAiCompatibleFallbackModels = " a \nmain\na\nb\nc\nd\ne\nf\n",
+        )
+        assertEquals(
+            listOf("a", "b", "c", "d", "e"),
+            config(ProviderId.OPENAI_COMPATIBLE, snapshot).fallbackModels,
+        )
+        assertTrue(config(ProviderId.OPENAI, snapshot).fallbackModels.isEmpty())
+        assertTrue(config(ProviderId.OPENAI_COMPATIBLE).fallbackModels.isEmpty())
+    }
+
+    @Test
     fun `zero limits map to contract defaults`() {
         val defaults = configs(TranslationSettingsSnapshot(maxOutputTokens = 0, maxCharsPerRequest = 0))
         assertTrue(defaults.all { it.maxOutputTokens == null })

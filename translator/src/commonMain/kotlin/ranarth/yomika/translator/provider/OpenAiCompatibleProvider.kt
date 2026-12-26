@@ -19,7 +19,11 @@ import ranarth.yomika.translator.internal.boundedMap
 import ranarth.yomika.translator.internal.chunkUnitGroups
 import ranarth.yomika.translator.internal.jsonInput
 import ranarth.yomika.translator.internal.llmMaxChars
+import ranarth.yomika.translator.internal.fallbackCooldown
+import ranarth.yomika.translator.internal.modelChain
 import ranarth.yomika.translator.internal.normalizedEffort
+import ranarth.yomika.translator.internal.orderByCooldown
+import ranarth.yomika.translator.internal.shouldFallback
 import ranarth.yomika.translator.internal.parseExtraBody
 import ranarth.yomika.translator.internal.parseTranslations
 import ranarth.yomika.translator.internal.renderPrompt
@@ -42,6 +46,10 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /** Any OpenAI chat-completions compatible endpoint (OpenRouter, Ollama, LM Studio...). */
@@ -65,10 +73,47 @@ internal class OpenAiCompatibleProvider(
     private val extraBody = parseExtraBody(config.extraBodyJson)
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
-    private val executor = KeyedHttpExecutor(
-        keys, id, config.maxAttempts,
-        eventListener = config.eventListener, logModel = model, logHost = hostOf(endpoint),
-    )
+    private val maxAttempts = config.maxAttempts
+    private val eventListener = config.eventListener
+    private val logHost = hostOf(endpoint)
+    private val fallbackModels = config.fallbackModels
+    private val timeSource = timeSource
+
+    // One executor per model so translation logs name the model that
+    // actually ran; they all share the same key rotation.
+    private val executors = mutableMapOf<String, KeyedHttpExecutor>()
+    private val executorsMutex = Mutex()
+
+    private suspend fun executorFor(model: String): KeyedHttpExecutor =
+        executorsMutex.withLock {
+            executors.getOrPut(model) {
+                KeyedHttpExecutor(
+                    keys, id, maxAttempts,
+                    eventListener = eventListener, logModel = model, logHost = logHost,
+                )
+            }
+        }
+
+    // MiruProxy cooldown: a model that just failed goes to the back of the
+    // queue for the next groups instead of being retried first every time.
+    private val cooldownMutex = Mutex()
+    private val coolingUntil = mutableMapOf<String, TimeMark>()
+
+    private suspend fun orderedChain(primary: String): List<String> {
+        val chain = modelChain(primary, fallbackModels)
+        if (chain.size == 1) return chain
+        val cooling = cooldownMutex.withLock {
+            coolingUntil.entries.removeAll { it.value.hasPassedNow() }
+            coolingUntil.keys.toSet()
+        }
+        return orderByCooldown(chain, cooling)
+    }
+
+    private suspend fun coolDown(model: String, error: TranslationError) {
+        cooldownMutex.withLock {
+            coolingUntil[model] = timeSource.markNow() + fallbackCooldown(error)
+        }
+    }
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val resolvedModel = model ?: throw TranslationFailure(
@@ -94,19 +139,53 @@ internal class OpenAiCompatibleProvider(
             }
         }
         val translations = linkedMapOf<String, String>()
-        for (parsed in results) {
+        for ((parsed, _) in results) {
             translations.putAll(parsed)
         }
+        // Name every model that contributed, primary first.
+        val usedModels = results.map { it.second }.distinct()
+            .sortedBy { if (it == resolvedModel) 0 else 1 }
 
-        return ProviderResult(plan.restore(translations), resolvedModel)
+        return ProviderResult(plan.restore(translations), usedModels.joinToString(", "))
     }
 
+    /**
+     * One group through the model chain: primary first, then each fallback
+     * in order until one succeeds. Returns the translations and the model
+     * that produced them. The last failure is rethrown when all fail.
+     */
     private suspend fun translateGroup(
+        group: List<TranslationUnit>,
+        prompt: String,
+        primary: String,
+        url: String,
+    ): Pair<Map<String, String>, String> {
+        val chain = orderedChain(primary)
+        var lastFailure: TranslationFailure? = null
+        for ((index, model) in chain.withIndex()) {
+            try {
+                return translateGroupWithModel(group, prompt, model, url) to model
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: TranslationFailure) {
+                if (e.preflight || !shouldFallback(e.error) || index == chain.lastIndex) {
+                    throw e
+                }
+                coolDown(model, e.error)
+                lastFailure = e
+            }
+        }
+        throw lastFailure ?: TranslationFailure(
+            TranslationError.InvalidRequest(id, "model is required"),
+        )
+    }
+
+    private suspend fun translateGroupWithModel(
         group: List<TranslationUnit>,
         prompt: String,
         model: String,
         url: String,
-    ): Map<String, String> = executor.execute(
+    ): Map<String, String> = executorFor(model).execute(
         request = { key ->
             withProviderTimeout(id, timeout) {
                 http.post(

@@ -184,6 +184,11 @@ data class TranslationProviderConfig(
     val reasoningEffort: String? = null,
     /** Translation Tuning: raw JSON object merged into the OpenAI-compatible request body. */
     val extraBodyJson: String? = null,
+    /**
+     * Fallback models (OpenAI-compatible only, max 5): tried in order when
+     * the primary model fails, MiruProxy-style.
+     */
+    val fallbackModels: List<String> = emptyList(),
     /** Optional translation-log sink; null disables request logging. */
     val eventListener: TranslationEventListener? = null,
 ) {
@@ -194,5 +199,6 @@ data class TranslationProviderConfig(
             "maxCharsPerRequest=$maxCharsPerRequest, folderId=$folderId, " +
             "useJsonSchema=$useJsonSchema, chunkConcurrency=$chunkConcurrency, " +
             "responsePath=$responsePath, reasoningEffort=$reasoningEffort, " +
-            "extraBodyJson=${extraBodyJson?.let { "***" }})"
+            "extraBodyJson=${extraBodyJson?.let { "***" }}, " +
+            "fallbackModels=$fallbackModels)"
 }

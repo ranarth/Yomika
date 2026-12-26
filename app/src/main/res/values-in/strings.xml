@@ -1056,6 +1056,14 @@
     <string name="st_tr_yandex_cloud_folder_tip">ID katalog yang memiliki sumber daya terjemahan.</string>
     <string name="st_tr_response_path">Response path</string>
     <string name="st_tr_response_path_tip">Lokasi teks terjemahan di respons JSON, mis. choices[0].message.content. Kosong = otomatis.</string>
+    <string name="st_tr_fallback_models">Model fallback</string>
+    <string name="st_tr_fallback_models_tip">Opsional. Dicoba berurutan jika model utama gagal (maksimal 5 model).</string>
+    <string name="st_tr_fallback_placeholder">Tambahkan hingga 5 model fallback…</string>
+    <string name="st_tr_fallback_add">Tambah model fallback</string>
+    <string name="st_tr_fallback_add_desc">Masukkan nama model yang dipakai jika model utama gagal.</string>
+    <string name="st_tr_fallback_add_button">Tambah</string>
+    <string name="st_tr_fallback_duplicate">Model itu sudah ada di daftar.</string>
+    <string name="st_tr_fallback_remove">Hapus model fallback</string>
     <string name="st_tr_deep_thinking">Deep Thinking</string>
     <string name="st_tr_deep_thinking_tip">Biarkan model berpikir lebih lama sebelum menerjemahkan. Lebih lambat dan memakai lebih banyak token; hanya model reasoning yang mendukungnya.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>

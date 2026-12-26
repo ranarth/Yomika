@@ -1850,6 +1850,14 @@
     <string name="st_manga_engine_stage_unknown">no stage recorded</string>
     <string name="st_tr_response_path">Đường dẫn phản hồi</string>
     <string name="st_tr_response_path_tip">Nơi văn bản đã dịch nằm trong phản hồi JSON, ví dụ choices[0].message.content. Trống = tự động.</string>
+    <string name="st_tr_fallback_models">Mô hình dự phòng</string>
+    <string name="st_tr_fallback_models_tip">Tùy chọn. Thử theo thứ tự nếu mô hình chính thất bại (tối đa 5 mô hình).</string>
+    <string name="st_tr_fallback_placeholder">Thêm tối đa 5 mô hình dự phòng…</string>
+    <string name="st_tr_fallback_add">Thêm mô hình dự phòng</string>
+    <string name="st_tr_fallback_add_desc">Nhập tên mô hình sẽ dùng nếu mô hình chính thất bại.</string>
+    <string name="st_tr_fallback_add_button">Thêm</string>
+    <string name="st_tr_fallback_duplicate">Mô hình đó đã có trong danh sách.</string>
+    <string name="st_tr_fallback_remove">Xóa mô hình dự phòng</string>
     <string name="st_tr_deep_thinking">Deep Thinking</string>
     <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>

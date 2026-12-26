@@ -21,6 +21,7 @@ data class TranslationSettingsSnapshot(
     val openAiBaseUrl: String = "",
     val openAiCompatibleKeys: String = "",
     val openAiCompatibleModel: String = "",
+    val openAiCompatibleFallbackModels: String = "",
     val openAiCompatibleBaseUrl: String = "",
     val anthropicKeys: String = "",
     val anthropicModel: String = "",
@@ -44,6 +45,11 @@ private fun String.trimmedOrNull(): String? = trim().takeIf { it.isNotEmpty() }
 private fun parseApiKeys(raw: String): List<String> =
     raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.distinct().toList()
 
+/** Fallback models: one per line, trimmed, deduped, primary excluded, max 5. */
+fun parseFallbackModels(raw: String, primary: String): List<String> =
+    raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }
+        .filter { it != primary.trim() }.distinct().take(5).toList()
+
 /** Maps the settings snapshot to one provider config per [ProviderId]. */
 fun resolveProviderConfigs(
     settings: TranslationSettingsSnapshot,
@@ -62,6 +68,7 @@ fun resolveProviderConfigs(
         responsePath: String? = null,
         reasoningEffort: String? = null,
         extraBodyJson: String? = null,
+        fallbackModels: List<String> = emptyList(),
     ): TranslationProviderConfig {
         val cap = if (provider == ProviderId.YANDEX_PA) 16 else 32
         return TranslationProviderConfig(
@@ -77,6 +84,7 @@ fun resolveProviderConfigs(
             responsePath = responsePath?.trimmedOrNull(),
             reasoningEffort = reasoningEffort?.trimmedOrNull(),
             extraBodyJson = extraBodyJson?.trimmedOrNull(),
+            fallbackModels = fallbackModels,
             useJsonSchema = false,
             chunkConcurrency = settings.chunkConcurrency.coerceIn(1, cap),
         )
@@ -101,6 +109,10 @@ fun resolveProviderConfigs(
             responsePath = settings.openAiCompatibleResponsePath,
             reasoningEffort = settings.deepThinkingEffort,
             extraBodyJson = settings.translationTuningExtraBody,
+            fallbackModels = parseFallbackModels(
+                settings.openAiCompatibleFallbackModels,
+                settings.openAiCompatibleModel,
+            ),
         ),
         config(ProviderId.ANTHROPIC, apiKeys = settings.anthropicKeys, model = settings.anthropicModel, reasoningEffort = settings.deepThinkingEffort),
         config(ProviderId.DEEPL, apiKeys = settings.deeplKeys),

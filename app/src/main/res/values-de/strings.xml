@@ -1864,6 +1864,14 @@
     <string name="st_manga_engine_stage_unknown">no stage recorded</string>
     <string name="st_tr_response_path">Antwortpfad</string>
     <string name="st_tr_response_path_tip">Wo der übersetzte Text in der JSON-Antwort liegt, z. B. choices[0].message.content. Leer = automatisch.</string>
+    <string name="st_tr_fallback_models">Fallback-Modelle</string>
+    <string name="st_tr_fallback_models_tip">Optional. Werden der Reihe nach versucht, wenn das Hauptmodell fehlschlägt (bis zu 5 Modelle).</string>
+    <string name="st_tr_fallback_placeholder">Bis zu 5 Fallback-Modelle hinzufügen…</string>
+    <string name="st_tr_fallback_add">Fallback-Modell hinzufügen</string>
+    <string name="st_tr_fallback_add_desc">Gib einen Modellnamen ein, der verwendet wird, wenn das Hauptmodell fehlschlägt.</string>
+    <string name="st_tr_fallback_add_button">Hinzufügen</string>
+    <string name="st_tr_fallback_duplicate">Dieses Modell ist bereits in der Liste.</string>
+    <string name="st_tr_fallback_remove">Fallback-Modell entfernen</string>
     <string name="st_tr_deep_thinking">Deep Thinking</string>
     <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>

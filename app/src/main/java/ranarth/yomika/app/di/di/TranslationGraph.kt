@@ -114,6 +114,7 @@ private fun settingsSnapshot() = TranslationSettingsSnapshot(
     openAiBaseUrl = AppSettings.openAiBaseUrl,
     openAiCompatibleKeys = AppSettings.openAiCompatibleKeys,
     openAiCompatibleModel = AppSettings.openAiCompatibleModel,
+    openAiCompatibleFallbackModels = AppSettings.openAiCompatibleFallbackModels,
     openAiCompatibleBaseUrl = AppSettings.openAiCompatibleBaseUrl,
     anthropicKeys = AppSettings.anthropicKeys,
     anthropicModel = AppSettings.anthropicModel,

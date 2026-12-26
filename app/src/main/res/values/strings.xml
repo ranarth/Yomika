@@ -1083,6 +1083,14 @@
     <string name="st_tr_yandex_cloud_folder_tip">Catalog ID that owns the translation resource.</string>
     <string name="st_tr_response_path">Response path</string>
     <string name="st_tr_response_path_tip">Where the translated text lives in the JSON response, e.g. choices[0].message.content. Blank = automatic.</string>
+    <string name="st_tr_fallback_models">Fallback models</string>
+    <string name="st_tr_fallback_models_tip">Optional. Tried in order if the primary model fails (up to 5 models).</string>
+    <string name="st_tr_fallback_placeholder">Add up to 5 fallback models…</string>
+    <string name="st_tr_fallback_add">Add fallback model</string>
+    <string name="st_tr_fallback_add_desc">Enter a model name to use if the primary model fails.</string>
+    <string name="st_tr_fallback_add_button">Add</string>
+    <string name="st_tr_fallback_duplicate">That model is already in the list.</string>
+    <string name="st_tr_fallback_remove">Remove fallback model</string>
     <string name="st_tr_deep_thinking">Deep Thinking</string>
     <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>
