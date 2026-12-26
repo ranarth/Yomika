@@ -76,7 +76,9 @@ fun TrackerConnectDialog(
     val extra = LocalMiruExtraColors.current
     val client = TrackerClients.client(service)
 
-    var clientId by remember { mutableStateOf("") }
+    // Prefill a built-in/pasted client id (e.g. Bangumi) so the user
+    // only has to paste the client secret when one is still missing.
+    var clientId by remember { mutableStateOf(TrackerStore.clientIdFor(service)) }
     var clientSecret by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }

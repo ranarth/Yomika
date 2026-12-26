@@ -10,8 +10,9 @@ import kotlin.math.roundToInt
 
 /**
  * Bangumi (bgm.tv) tracker: OAuth2 authorization code with client
- * id+secret (user registers at bgm.tv/dev/app/create, callback
- * yomika://bangumi-auth). Book subjects (type 1); rate is integer 0-10;
+ * id+secret (registered Yomika app id is the build default, callback
+ * yomika://bangumi-auth; the secret is pasted in Tracker settings and
+ * never committed). Book subjects (type 1); rate is integer 0-10;
  * no reading dates on Bangumi.
  */
 object BangumiClient : TrackerClient {

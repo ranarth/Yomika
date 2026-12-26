@@ -85,14 +85,34 @@ android {
             ?: System.getenv("COMICK_CLIENT_ID")
             ?: "qwUfJCOVzzHAOfDniAXpDCFQWnjXnULR"
         buildConfigField("String", "COMICK_CLIENT_ID", "\"$comickClientId\"")
+        // Bangumi OAuth client id (authorization code, redirect
+        // yomika://bangumi-auth). Public client id of the registered
+        // Yomika app; -PBANGUMI_CLIENT_ID=... or env can still override
+        // it, and a client id pasted in Tracker settings takes
+        // precedence. The client secret is never committed: the user
+        // pastes it in Tracker settings (stored on device only).
+        val bangumiClientId = providers.gradleProperty("BANGUMI_CLIENT_ID").orNull
+            ?: System.getenv("BANGUMI_CLIENT_ID")
+            ?: "bgm81376b2f07e1452fe"
+        buildConfigField("String", "BANGUMI_CLIENT_ID", "\"$bangumiClientId\"")
+        // Hikka OAuth client id (app reference, redirect
+        // yomika://hikka-auth). Public client id of the registered
+        // Yomika app; -PHIKKA_CLIENT_ID=... or env can still override
+        // it, and a client id pasted in Tracker settings takes
+        // precedence. The app key (secret) is never committed: the
+        // user pastes it in Tracker settings (stored on device only).
+        val hikkaClientId = providers.gradleProperty("HIKKA_CLIENT_ID").orNull
+            ?: System.getenv("HIKKA_CLIENT_ID")
+            ?: "da02ce8a-2ad4-4be4-bf25-0375ccee3a60"
+        buildConfigField("String", "HIKKA_CLIENT_ID", "\"$hikkaClientId\"")
         // Other tracker OAuth clients: user registers their own app and
         // either pastes id/secret in Tracker settings (stored on device)
         // or a build supplies them via gradle property / env. No secrets
         // are committed.
         listOf(
             "SHIKIMORI_CLIENT_ID", "SHIKIMORI_CLIENT_SECRET",
-            "BANGUMI_CLIENT_ID", "BANGUMI_CLIENT_SECRET",
-            "HIKKA_CLIENT_ID", "HIKKA_CLIENT_SECRET",
+            "BANGUMI_CLIENT_SECRET",
+            "HIKKA_CLIENT_SECRET",
             "COMICK_CLIENT_SECRET",
         ).forEach { name ->
             val value = providers.gradleProperty(name).orNull

@@ -11,9 +11,10 @@ import java.time.ZoneOffset
 import kotlin.math.roundToInt
 
 /**
- * Hikka tracker: custom OAuth (user registers an application at
+ * Hikka tracker: custom OAuth (registered Yomika application at
  * hikka.io/settings/applications, redirect yomika://hikka-auth; the app
- * reference is the client id, app key the secret). The token secret is
+ * reference is the client id and ships as the build default, the app
+ * key is the secret and is pasted in Tracker settings). The token secret is
  * sent in an `auth` header and extended by use (30-minute sliding
  * window); expiration epoch is kept in the refresh-token slot.
  */
