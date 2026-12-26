@@ -9,17 +9,14 @@ import ranarth.yomika.app.features.tracker.data.malAuthorizeUrl
 class MalAuthorizeUrlTest {
 
     @Test
-    fun `authorize url matches MAL docs shape exactly`() {
+    fun `authorize url matches Mihon shape exactly`() {
         val verifier = "A".repeat(64)
         assertEquals(
             "https://myanimelist.net/v1/oauth2/authorize" +
-                "?response_type=code" +
-                "&client_id=client123" +
-                "&state=state123" +
-                "&redirect_uri=yomika%3A%2F%2Fmyanimelist-auth" +
+                "?client_id=client123" +
                 "&code_challenge=$verifier" +
-                "&code_challenge_method=plain",
-            malAuthorizeUrl("client123", verifier, "state123"),
+                "&response_type=code",
+            malAuthorizeUrl("client123", verifier),
         )
     }
 

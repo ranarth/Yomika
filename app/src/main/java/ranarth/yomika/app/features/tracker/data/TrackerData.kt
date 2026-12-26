@@ -181,18 +181,19 @@ data class TrackerState(
  * that backup never touches.
  */
 /**
- * Exact MAL authorize URL (docs order). Pure string building so the
- * shape is unit-testable: redirect_uri is percent-encoded exactly once,
- * challenge/state are base64url and pass through unencoded.
+ * MAL authorize URL in Mihon's exact shape: only client_id,
+ * code_challenge and response_type. MAL's submission page answers
+ * the fuller docs shape (state + explicit redirect_uri +
+ * challenge-method param) with a bare 400 for this app, while
+ * Mihon's minimal shape is the proven one; redirect_uri and method
+ * are optional in MAL docs (single registered redirect, plain is
+ * the default and only method). Challenge == verifier (plain).
  */
-internal fun malAuthorizeUrl(clientId: String, verifier: String, state: String): String =
+internal fun malAuthorizeUrl(clientId: String, verifier: String): String =
     "https://myanimelist.net/v1/oauth2/authorize" +
-        "?response_type=code" +
-        "&client_id=$clientId" +
-        "&state=$state" +
-        "&redirect_uri=yomika%3A%2F%2Fmyanimelist-auth" +
+        "?client_id=$clientId" +
         "&code_challenge=$verifier" +
-        "&code_challenge_method=plain"
+        "&response_type=code"
 
 object TrackerStore {
     const val REDIRECT_URI = "yomika://myanimelist-auth"
@@ -361,9 +362,10 @@ object TrackerStore {
     fun beginLogin(): String? {
         if (!clientIdConfigured) return null
         val verifier = randomToken(64)
-        val state = randomToken(24)
-        savePendingAuth(TrackerService.MyAnimeList, verifier, state)
-        return malAuthorizeUrl(clientId, verifier, state)
+        // No state param (Mihon shape); the stored verifier is the
+        // proof the return belongs to a login started here.
+        savePendingAuth(TrackerService.MyAnimeList, verifier, "")
+        return malAuthorizeUrl(clientId, verifier)
     }
 
     internal fun pendingVerifier(state: String?): String? =
@@ -485,8 +487,6 @@ object MalApi {
                 .add("code", code)
                 .add("code_verifier", verifier)
                 .add("grant_type", "authorization_code")
-                // Must match the authorize request exactly.
-                .add("redirect_uri", TrackerStore.REDIRECT_URI)
                 .build(),
         )
         val username = fetchUsername(tokens.first)

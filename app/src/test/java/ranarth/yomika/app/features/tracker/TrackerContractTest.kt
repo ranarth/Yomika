@@ -2,6 +2,7 @@ package ranarth.yomika.app.features.tracker
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ranarth.yomika.app.features.tracker.data.TrackStatus
@@ -89,14 +90,16 @@ class TrackerContractTest {
                 "ranarth.yomika.app", "comick-auth", null,
             ),
         )
-        // MAL authorize + token exchange both send redirect_uri
-        // explicitly (omission is a 400 once the MAL app registers
-        // more than one redirect URI).
+        // MAL authorize uses Mihon's minimal shape (no state,
+        // redirect_uri or code_challenge_method): the fuller docs
+        // shape gets a bare 400 from MAL's submission page.
         val mal = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/data/TrackerData.kt",
         )
-        assertTrue(mal.contains("&redirect_uri=yomika%3A%2F%2Fmyanimelist-auth"))
-        assertTrue(mal.contains("add(\"redirect_uri\", TrackerStore.REDIRECT_URI)"))
+        assertTrue(mal.contains("?client_id=\$clientId"))
+        assertTrue(mal.contains("&code_challenge=\$verifier"))
+        assertFalse(mal.contains("redirect_uri=yomika"))
+        assertFalse(mal.contains("code_challenge_method"))
         // Book Detail shortcut opens Select tracker, not a MAL login.
         val sheet = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerSheet.kt",
