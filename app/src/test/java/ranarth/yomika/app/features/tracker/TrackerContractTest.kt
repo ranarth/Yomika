@@ -54,18 +54,46 @@ class TrackerContractTest {
                 }
                 assertTrue(service.displayName, manifest.contains(data))
             }
-        // Comick requires a native reverse-domain scheme with the naming
-        // authority omitted (single slash, path only); the rest keep
-        // yomika://<service>-auth. TrackerConnect shows redirectUri, and
-        // TrackerOAuth sends it as redirect_uri in authorize + exchange.
+        // Comick and MyAnimeList use a native reverse-domain scheme with
+        // the naming authority omitted (single slash, path only); the
+        // rest keep yomika://<service>-auth. TrackerConnect shows
+        // redirectUri as the registration hint.
         assertEquals(
             "ranarth.yomika.app:/comick-auth",
             TrackerService.Comick.redirectUri,
         )
+        assertEquals(
+            "ranarth.yomika.app:/myanimelist-auth",
+            TrackerService.MyAnimeList.redirectUri,
+        )
+        // Legacy MAL return stays handled, manifest keeps its handler.
+        assertTrue(
+            manifest.contains(
+                "android:scheme=\"yomika\" " +
+                    "android:host=\"myanimelist-auth\"",
+            ),
+        )
+        assertEquals(
+            TrackerService.MyAnimeList,
+            TrackerService.fromAuthRedirect(
+                "ranarth.yomika.app", null, "/myanimelist-auth",
+            ),
+        )
+        assertEquals(
+            TrackerService.MyAnimeList,
+            TrackerService.fromAuthRedirect("yomika", "myanimelist-auth", null),
+        )
+        assertEquals(
+            null,
+            TrackerService.fromAuthRedirect(
+                "ranarth.yomika.app", "myanimelist-auth", null,
+            ),
+        )
         TrackerService.entries
             .filter {
                 it.authKind == TrackerAuthKind.BrowserOAuth &&
-                    it != TrackerService.Comick
+                    it != TrackerService.Comick &&
+                    it != TrackerService.MyAnimeList
             }
             .forEach { service ->
                 assertEquals(

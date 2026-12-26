@@ -100,8 +100,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openFromIntent(intent: android.content.Intent?) {
-        // Tracker OAuth return (yomika://<service>-auth; Comick uses the
-        // path-based ranarth.yomika.app:/comick-auth, no host).
+        // Tracker OAuth return (yomika://<service>-auth; Comick and
+        // MyAnimeList use path-based ranarth.yomika.app:/<service>-auth,
+        // no host; legacy yomika://myanimelist-auth still handled).
         val data = intent?.data
         val trackerService = TrackerService.fromAuthRedirect(
             data?.scheme, data?.host, data?.path,

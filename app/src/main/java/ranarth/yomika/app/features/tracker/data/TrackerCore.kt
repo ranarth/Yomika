@@ -41,16 +41,20 @@ enum class TrackerService(
     /** Deep-link host for the OAuth return, BrowserOAuth only. */
     val authHost: String = "",
     /**
-     * Deep-link scheme for the OAuth return. Comick rejects plain
-     * app-name schemes and requires a native reverse-domain scheme.
+     * Deep-link scheme for the OAuth return. Comick (and now MAL)
+     * use a native reverse-domain scheme.
      */
     val authScheme: String = "yomika",
     /**
-     * Path-based OAuth return instead of a host. Comick requires the
-     * naming authority omitted: ranarth.yomika.app:/comick-auth
-     * (single slash, no host).
+     * Path-based OAuth return instead of a host, naming authority
+     * omitted: ranarth.yomika.app:/comick-auth (single slash, no host).
      */
     val authPath: String = "",
+    /**
+     * Legacy host-based return still accepted for compatibility
+     * (yomika://<legacyAuthHost>), e.g. MAL's original redirect.
+     */
+    val legacyAuthHost: String = "",
 ) {
     MangaBaka(
         "mangabaka", "MangaBaka", "MB", 0xFF2E7D6B,
@@ -62,7 +66,12 @@ enum class TrackerService(
     MyAnimeList(
         "mal", "MyAnimeList", "MAL", 0xFF2E51A2,
         TrackerAuthKind.BrowserOAuth,
-        authHost = "myanimelist-auth",
+        // Reverse-domain redirect (registered in MAL apiconfig):
+        // ranarth.yomika.app:/myanimelist-auth — single slash, no host.
+        // The original yomika://myanimelist-auth return is still handled.
+        authScheme = "ranarth.yomika.app",
+        authPath = "/myanimelist-auth",
+        legacyAuthHost = "myanimelist-auth",
     ),
     AniList(
         "anilist", "AniList", "AL", 0xFF02A9FF,
@@ -130,12 +139,15 @@ enum class TrackerService(
             host: String?,
             path: String?,
         ): TrackerService? = entries.firstOrNull {
-            it.authScheme == scheme &&
+            (it.authScheme == scheme &&
                 if (it.authPath.isNotBlank()) {
                     it.authPath == path
                 } else {
                     it.authHost.isNotBlank() && it.authHost == host
-                }
+                }) ||
+                (scheme == "yomika" &&
+                    it.legacyAuthHost.isNotBlank() &&
+                    it.legacyAuthHost == host)
         }
     }
 }
