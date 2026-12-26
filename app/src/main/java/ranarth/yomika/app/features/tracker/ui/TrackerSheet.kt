@@ -224,7 +224,7 @@ private fun SelectTrackerDialog(
                                 .clickable(role = Role.Button) { onPick(service) }
                                 .padding(MiruSpace.M),
                         ) {
-                            ServiceBadge(service.badge, Color(service.brandColor))
+                            ServiceBadge(service)
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     service.displayName,
@@ -459,22 +459,7 @@ private fun ServiceTrackerDialog(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
-                            .background(Color(service.brandColor)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            service.badge,
-                            style = TextStyle(
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                            ),
-                            color = Color.White,
-                        )
-                    }
+                    ServiceBadge(service, size = 36)
                     // No clip on this column: clipping the clickable area
                     // cut the first glyph / top of long bold titles. The
                     // start/top padding keeps text clear of the badge and

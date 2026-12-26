@@ -174,7 +174,7 @@ fun TrackerConnectDialog(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    ServiceBadge(service.badge, Color(service.brandColor))
+                    ServiceBadge(service)
                     Text(
                         stringResource(R.string.trk_login_service, service.displayName),
                         style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold),

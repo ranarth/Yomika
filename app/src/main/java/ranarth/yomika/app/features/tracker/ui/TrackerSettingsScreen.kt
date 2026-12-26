@@ -1,5 +1,6 @@
 package ranarth.yomika.app.features.tracker.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,9 +33,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ranarth.yomika.app.R
 import ranarth.yomika.app.features.settings.ui.SettingsSectionCard
 import ranarth.yomika.app.features.tracker.data.TrackerClients
@@ -106,7 +110,7 @@ fun TrackerSettingsScreen(contentPadding: PaddingValues) {
                         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        ServiceBadge(service.badge, Color(service.brandColor))
+                        ServiceBadge(service)
                         Column(Modifier.weight(1f)) {
                             Text(
                                 service.displayName,
@@ -225,20 +229,59 @@ fun TrackerSettingsScreen(contentPadding: PaddingValues) {
     }
 }
 
+/**
+ * Service identity badge: the service's real icon in a rounded square.
+ * Vector brand glyphs (AniList, Kitsu, MangaUpdates, Shikimori; Simple
+ * Icons, CC0) sit padded on the brand color; Bangumi, Hikka, MangaBaka
+ * and Comick use their official site icons full-bleed. MyAnimeList keeps
+ * its letter badge.
+ */
 @Composable
-internal fun ServiceBadge(label: String, color: Color) {
+internal fun ServiceBadge(service: TrackerService, size: Int = 44) {
+    val iconRes = when (service) {
+        TrackerService.MangaBaka -> R.drawable.ic_tracker_mangabaka
+        TrackerService.MyAnimeList -> null
+        TrackerService.AniList -> R.drawable.ic_tracker_anilist
+        TrackerService.Kitsu -> R.drawable.ic_tracker_kitsu
+        TrackerService.MangaUpdates -> R.drawable.ic_tracker_mangaupdates
+        TrackerService.Shikimori -> R.drawable.ic_tracker_shikimori
+        TrackerService.Bangumi -> R.drawable.ic_tracker_bangumi
+        TrackerService.Hikka -> R.drawable.ic_tracker_hikka
+        TrackerService.Comick -> R.drawable.ic_tracker_comick
+    }
+    val fullBleed = service in setOf(
+        TrackerService.MangaBaka,
+        TrackerService.Bangumi,
+        TrackerService.Hikka,
+        TrackerService.Comick,
+    )
     Box(
         modifier = Modifier
-            .size(44.dp)
+            .size(size.dp)
             .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
-            .background(color),
+            .background(Color(service.brandColor)),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge
-                .copy(fontWeight = FontWeight.Bold),
-            color = Color.White,
-        )
+        if (iconRes == null) {
+            Text(
+                service.badge,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = if (size < 44) 12.sp else 14.sp,
+                ),
+                color = Color.White,
+            )
+        } else {
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = if (fullBleed) {
+                    Modifier.size(size.dp)
+                } else {
+                    Modifier.size((size * 0.68f).dp)
+                },
+            )
+        }
     }
 }
