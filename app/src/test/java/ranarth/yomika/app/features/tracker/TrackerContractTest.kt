@@ -59,7 +59,8 @@ class TrackerContractTest {
         // never share a filter with the host-only returns, or
         // yomika://<service>-auth (empty path) stops matching and
         // the browser stays on the Allow page.
-        val filters = manifest.split("<intent-filter>")
+        val filters = Regex("""<intent-filter(?:\s[^>]*)?>""")
+            .split(manifest)
             .drop(1)
             .map { it.substringBefore("</intent-filter>") }
         filters.forEach { filter ->
@@ -69,6 +70,18 @@ class TrackerContractTest {
                     filter.contains("android:host="),
             )
         }
+        // Comick's host-less return (path only) trips lint's
+        // AppLinkUrlError; the suppression stays scoped to that
+        // one filter, never the host-based returns.
+        assertEquals(
+            1,
+            manifest.split("""tools:ignore="AppLinkUrlError"""").size - 1,
+        )
+        assertTrue(
+            manifest.contains(
+                """<intent-filter tools:ignore="AppLinkUrlError">""",
+            ),
+        )
         // Comick uses a native reverse-domain scheme with the naming
         // authority omitted (single slash, path only); MyAnimeList and
         // the rest use yomika://<service>-auth. TrackerConnect shows

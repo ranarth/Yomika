@@ -87,7 +87,14 @@
                 <data android:scheme="yomika" android:host="hikka-auth" />
                 <data android:scheme="yomika" android:host="mangabaka-auth" />
             </intent-filter>
-            <intent-filter>
+            <!-- Comick's registered redirect is
+                 ranarth.yomika.app:/comick-auth: reverse-domain
+                 scheme, no naming authority, so the return URI has
+                 a path and NO host. Lint's AppLinkUrlError assumes
+                 a path needs a host, but adding android:host here
+                 would stop the host-less return from matching, so
+                 the error is suppressed on this filter only. -->
+            <intent-filter tools:ignore="AppLinkUrlError">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
