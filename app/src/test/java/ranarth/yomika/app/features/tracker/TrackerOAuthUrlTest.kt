@@ -58,6 +58,29 @@ class TrackerOAuthUrlTest {
     }
 
     @Test
+    fun `mal authorize url sends plain method and redirect uri`() {
+        // Current MAL shape from TrackerStore.beginLogin: client_id,
+        // code_challenge, code_challenge_method=plain, response_type,
+        // redirect_uri encoded exactly once. No state.
+        assertEquals(
+            "https://myanimelist.net/v1/oauth2/authorize" +
+                "?client_id=abc123&code_challenge=verifier-_1" +
+                "&code_challenge_method=plain&response_type=code" +
+                "&redirect_uri=yomika%3A%2F%2Fmyanimelist-auth",
+            oauthAuthorizeUrl(
+                "https://myanimelist.net/v1/oauth2/authorize",
+                linkedMapOf(
+                    "client_id" to "abc123",
+                    "code_challenge" to "verifier-_1",
+                    "code_challenge_method" to "plain",
+                    "response_type" to "code",
+                    "redirect_uri" to "yomika://myanimelist-auth",
+                ),
+            ),
+        )
+    }
+
+    @Test
     fun `pkce challenge is base64url without padding or tilde`() {
         repeat(50) {
             val challenge = TrackerOAuth.pkceChallenge(TrackerStore.randomToken(64))

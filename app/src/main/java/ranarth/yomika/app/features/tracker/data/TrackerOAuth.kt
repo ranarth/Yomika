@@ -1,7 +1,6 @@
 package ranarth.yomika.app.features.tracker.data
 
 import android.net.Uri
-import android.util.Base64
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.Credentials
@@ -9,6 +8,7 @@ import okhttp3.FormBody
 import okhttp3.Request
 import org.json.JSONObject
 import java.security.MessageDigest
+import java.util.Base64
 
 /**
  * Shared OAuth2 authorization-code flow for tracker services: PKCE S256
@@ -24,9 +24,9 @@ object TrackerOAuth {
     fun pkceChallenge(verifier: String): String {
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(verifier.toByteArray(Charsets.US_ASCII))
-        return Base64.encodeToString(
-            digest, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING,
-        )
+        // java.util.Base64, not android.util.Base64: the Android stub
+        // returns null in unit tests (NPE) and this needs no Android.
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(digest)
     }
 
     /**
