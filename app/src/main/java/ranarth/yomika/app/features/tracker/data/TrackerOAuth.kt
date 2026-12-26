@@ -44,17 +44,18 @@ object TrackerOAuth {
         val verifier = TrackerStore.randomToken(64)
         val state = TrackerStore.randomToken(24)
         TrackerStore.savePendingAuth(service, verifier, state)
-        val builder = Uri.parse(authorizeUrl).buildUpon()
-            .appendQueryParameter("response_type", "code")
-            .appendQueryParameter("client_id", clientId)
-            .appendQueryParameter("redirect_uri", service.redirectUri)
-            .appendQueryParameter("state", state)
+        val query = linkedMapOf(
+            "response_type" to "code",
+            "client_id" to clientId,
+            "redirect_uri" to service.redirectUri,
+            "state" to state,
+        )
         if (pkce) {
-            builder.appendQueryParameter("code_challenge", pkceChallenge(verifier))
-                .appendQueryParameter("code_challenge_method", "S256")
+            query["code_challenge"] = pkceChallenge(verifier)
+            query["code_challenge_method"] = "S256"
         }
-        params.forEach { (k, v) -> builder.appendQueryParameter(k, v) }
-        return builder.build().toString()
+        query.putAll(params)
+        return oauthAuthorizeUrl(authorizeUrl, query)
     }
 
     data class Tokens(val access: String, val refresh: String, val scope: String)
@@ -167,4 +168,29 @@ object TrackerOAuth {
             .header("User-Agent", TrackerHttp.USER_AGENT)
             .header("Accept", "application/json")
             .header("Authorization", "Bearer $token")
+}
+
+/**
+ * Pure authorize-URL builder shared by every tracker OAuth flow.
+ * Each value is percent-encoded exactly once (RFC 3986 unreserved
+ * characters pass through), so redirect URIs, scopes and the
+ * base64url PKCE challenge/state never get double-encoded or carry
+ * characters Android would encode differently (the MAL 400 bug).
+ */
+internal fun oauthAuthorizeUrl(base: String, params: Map<String, String>): String =
+    params.entries.joinToString("&", prefix = "$base?") { (k, v) ->
+        "${percentEncode(k)}=${percentEncode(v)}"
+    }
+
+private fun percentEncode(value: String): String = buildString {
+    value.toByteArray(Charsets.UTF_8).forEach { byte ->
+        val c = byte.toInt().toChar()
+        if (c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' ||
+            c == '-' || c == '.' || c == '_' || c == '~'
+        ) {
+            append(c)
+        } else {
+            append('%').append("%02X".format(byte.toInt() and 0xFF))
+        }
+    }
 }

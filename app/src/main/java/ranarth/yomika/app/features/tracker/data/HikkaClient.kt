@@ -26,10 +26,13 @@ object HikkaClient : TrackerClient {
     override fun beginLogin(): String? {
         val reference = TrackerStore.clientIdFor(service)
         if (reference.isBlank()) return null
-        return Uri.parse("https://hikka.io/oauth").buildUpon()
-            .appendQueryParameter("reference", reference)
-            .appendQueryParameter("scope", "readlist,read:user-details")
-            .build().toString()
+        return oauthAuthorizeUrl(
+            "https://hikka.io/oauth",
+            linkedMapOf(
+                "reference" to reference,
+                "scope" to "readlist,read:user-details",
+            ),
+        )
     }
 
     override suspend fun handleAuthRedirect(uri: Uri): Result<String> = runCatching {
