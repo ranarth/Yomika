@@ -165,27 +165,19 @@ fun TrackerSettingsScreen(contentPadding: PaddingValues) {
                                 ),
                                 tint = Color(0xFF4CAF50),
                             )
-                        }
-                    }
-                    Spacer(Modifier.height(MiruSpace.S))
-                    if (account.connected) {
-                        MiruButton(
-                            onClick = { TrackerStore.disconnect(service) },
-                            style = MiruButtonStyle.Secondary,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(R.string.trk_disconnect)) }
-                    } else {
-                        MiruButton(
-                            onClick = { connectService = service },
-                            style = MiruButtonStyle.Primary,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(
-                                stringResource(
+                            MiruButton(
+                                onClick = { TrackerStore.disconnect(service) },
+                                style = MiruButtonStyle.Secondary,
+                            ) { Text(stringResource(R.string.trk_disconnect)) }
+                        } else {
+                            MiruButton(
+                                onClick = { connectService = service },
+                                style = MiruButtonStyle.Primary,
+                                contentDescription = stringResource(
                                     R.string.trk_login_service,
                                     service.displayName,
                                 ),
-                            )
+                            ) { Text(stringResource(R.string.trk_login)) }
                         }
                     }
                 }
