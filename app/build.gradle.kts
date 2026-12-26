@@ -89,8 +89,10 @@ android {
         // yomika://bangumi-auth). Public client id of the registered
         // Yomika app; -PBANGUMI_CLIENT_ID=... or env can still override
         // it, and a client id pasted in Tracker settings takes
-        // precedence. The client secret is never committed: the user
-        // pastes it in Tracker settings (stored on device only).
+        // precedence. The client secret is never committed: release /
+        // debug workflows pass it from the BANGUMI_CLIENT_SECRET Actions
+        // secret (see the env list below), so login works directly like
+        // Mihon; a secret pasted in Tracker settings still overrides it.
         val bangumiClientId = providers.gradleProperty("BANGUMI_CLIENT_ID").orNull
             ?: System.getenv("BANGUMI_CLIENT_ID")
             ?: "bgm81376b2f07e1452fe"
