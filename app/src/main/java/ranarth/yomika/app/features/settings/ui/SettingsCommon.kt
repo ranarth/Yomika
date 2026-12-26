@@ -26,6 +26,7 @@ object SettingsRoutes {
     const val Updates = "settings/section/updates"
     const val Downloads = "settings/downloads"
     const val Reader = "settings/section/reader"
+    const val Tracker = "settings/section/tracker"
     const val Translation = "settings/section/translation"
     const val NovelPrompts = "settings/translation/novels"
     const val NovelTranslation = "settings/translation/books"
@@ -47,6 +48,7 @@ object SettingsRoutes {
         Updates -> "updates"
         Downloads -> "downloads"
         Reader -> "reader"
+        Tracker -> "tracker"
         Translation -> "translation"
         NovelPrompts -> "novel_prompts"
         NovelTranslation -> "novel_translation"
@@ -174,6 +176,7 @@ fun settingsHeaderRes(route: String?): Pair<Int, Int>? = when (SettingsRoutes.ti
     "updates" -> R.string.st_updates to R.string.st_updates_header_desc
     "downloads" -> R.string.st_downloads to R.string.st_downloads_header_desc
     "reader" -> R.string.st_reader to R.string.st_reader_header_desc
+    "tracker" -> R.string.st_tracker to R.string.st_tracker_desc
     "translation" -> R.string.st_translation to R.string.st_translation_header_desc
     "novel_prompts" -> R.string.st_tr_novel_prompts to R.string.st_np_header_desc
     "novel_translation" -> R.string.st_tr_novels to R.string.st_tr_novels_header_desc

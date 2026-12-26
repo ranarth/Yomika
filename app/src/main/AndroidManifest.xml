@@ -51,11 +51,27 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Tracker OAuth returns: yomika://<service>-auth, except
+                 Comick which requires a reverse-domain scheme with the
+                 naming authority omitted (path only, no host). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="yomika" android:host="myanimelist-auth" />
+                <data android:scheme="yomika" android:host="anilist-auth" />
+                <data android:scheme="yomika" android:host="shikimori-auth" />
+                <data android:scheme="yomika" android:host="bangumi-auth" />
+                <data android:scheme="yomika" android:host="hikka-auth" />
+                <data android:scheme="ranarth.yomika.app" android:path="/comick-auth" />
+                <data android:scheme="yomika" android:host="mangabaka-auth" />
             </intent-filter>
         </activity>
 

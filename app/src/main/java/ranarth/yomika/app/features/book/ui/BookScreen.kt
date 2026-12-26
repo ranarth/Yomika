@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -179,6 +180,8 @@ import ranarth.yomika.app.core.buildPluginErrorReport
 import ranarth.yomika.app.core.PluginErrorReport
 import ranarth.yomika.app.design.components.PluginErrorState
 import ranarth.yomika.app.features.book.data.BookDataProvider
+import ranarth.yomika.app.features.tracker.data.TrackerSync
+import ranarth.yomika.app.features.tracker.ui.TrackerSheet
 import ranarth.yomika.app.features.book.data.MembershipResult
 import ranarth.yomika.app.features.book.data.PluginBookIndex
 import ranarth.yomika.app.shell.LocalImeBottom
@@ -450,6 +453,7 @@ internal fun BookScreen(
     var translatorSheetOpen by rememberSaveable { mutableStateOf(false) }
     var glossarySheetOpen by rememberSaveable { mutableStateOf(false) }
     var editTitleSheetOpen by rememberSaveable { mutableStateOf(false) }
+    var trackerSheetOpen by rememberSaveable { mutableStateOf(false) }
     var migrationSheetOpen by rememberSaveable { mutableStateOf(false) }
     var epubSheetOpen by rememberSaveable { mutableStateOf(false) }
     var selectSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -1756,6 +1760,7 @@ internal fun BookScreen(
                     onOpenCatalog = { current.originCatalogUrl?.let(onOpenCatalog) },
                     hasCustomCover = hasCustomCover,
                     onEditTitle = { editTitleSheetOpen = true },
+                    onOpenTracker = { trackerSheetOpen = true },
                     onChangeCover = {
                         coverPickerLauncher.launch(arrayOf("image/*"))
                     },
@@ -2150,6 +2155,14 @@ internal fun BookScreen(
                                 ioScope.launch {
                                     provider.ensureHistoryBook(current.bookUrl)
                                     provider.markChaptersRead(current.bookUrl, indexes, read)
+                                    if (read) {
+                                        indexes.maxOrNull()?.let { latest ->
+                                            TrackerSync.onChapterRead(
+                                                current.bookUrl, latest,
+                                                TrackerSync.Source.MarkedRead,
+                                            )
+                                        }
+                                    }
                                     // Stats/Continue/last-read live on the book
                                     // object, not the chapter list: reload both.
                                     reload()
@@ -2459,6 +2472,15 @@ internal fun BookScreen(
                 },
             )
         }
+        if (trackerSheetOpen) {
+            TrackerSheet(
+                bookUrl = current.bookUrl,
+                bookTitle = current.title,
+                bookAuthor = current.author,
+                readChapter = current.lastReadIndex,
+                onClose = { trackerSheetOpen = false },
+            )
+        }
         if (translatorSheetOpen) {
             TranslatorSheet(
                 bookUrl = current.bookUrl,
@@ -2577,6 +2599,14 @@ internal fun BookScreen(
                             ioScope.launch {
                                 provider.ensureHistoryBook(current.bookUrl)
                                 provider.markChaptersRead(current.bookUrl, indexes, read)
+                                    if (read) {
+                                        indexes.maxOrNull()?.let { latest ->
+                                            TrackerSync.onChapterRead(
+                                                current.bookUrl, latest,
+                                                TrackerSync.Source.MarkedRead,
+                                            )
+                                        }
+                                    }
                                 reload()
                                 reloadChapters()
                                 bookToast(
@@ -2823,7 +2853,7 @@ private fun EditTitleSheet(
 }
 
 // Book header card: cover left, texts right, the shelf chip pinned to the
-// bottom of the text column, then a hairline and the genre/tag pool — one
+// bottom of the text column, then the genre/tag pool directly below — one
 // plate instead of three loose blocks (card + shelf row + chip strip). The
 // title is tap → global search, long-press → copy to the clipboard.
 @OptIn(ExperimentalFoundationApi::class)
@@ -2850,6 +2880,7 @@ private fun AnnounceCard(
     onOpenCatalog: () -> Unit = {},
     hasCustomCover: Boolean = false,
     onEditTitle: () -> Unit = {},
+    onOpenTracker: () -> Unit = {},
     onChangeCover: () -> Unit = {},
     onResetCover: () -> Unit = {},
     onReloadChapters: () -> Unit = {},
@@ -2859,9 +2890,6 @@ private fun AnnounceCard(
     val clipboard = LocalClipboardManager.current
     val resources = LocalResources.current
     val largeText = isLargeText()
-    val fontScale = LocalDensity.current.fontScale
-    var titleExpanded by rememberSaveable(title, fontScale) { mutableStateOf(false) }
-    var titleOverflow by remember(title, fontScale) { mutableStateOf(false) }
     val shelf = if (shelvesLoading) {
         stringResource(R.string.book_stat_unknown)
     } else {
@@ -2938,6 +2966,13 @@ private fun AnnounceCard(
                                     },
                                 )
                                 DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.st_tracker)) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        onOpenTracker()
+                                    },
+                                )
+                                DropdownMenuItem(
                                     text = { Text(stringResource(R.string.book_action_change_cover)) },
                                     onClick = {
                                         menuExpanded = false
@@ -2968,28 +3003,30 @@ private fun AnnounceCard(
                 // rendered one is the translation and is useless for searching
                 // the source.
                 val originalTitle = book.title.trim()
+                // Single line; a long manga/LN title scrolls marquee-style
+                // instead of wrapping or needing a Show full/Collapse toggle.
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = if (titleExpanded) Int.MAX_VALUE else 2,
-                    overflow = TextOverflow.Ellipsis,
-                    onTextLayout = { layout ->
-                        if (!titleExpanded && layout.hasVisualOverflow) titleOverflow = true
-                    },
-                    modifier = Modifier.combinedClickable(
-                        role = Role.Button,
-                        onClick = { onOpenSearch() },
-                        onLongClick = {
-                            clipboard.setText(
-                                AnnotatedString(originalTitle.ifEmpty { title.trim() }),
-                            )
-                            bookToast(
-                                context,
-                                resources.getString(R.string.book_title_copied),
-                            )
-                        },
-                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .basicMarquee(iterations = Int.MAX_VALUE)
+                        .combinedClickable(
+                            role = Role.Button,
+                            onClick = { onOpenSearch() },
+                            onLongClick = {
+                                clipboard.setText(
+                                    AnnotatedString(originalTitle.ifEmpty { title.trim() }),
+                                )
+                                bookToast(
+                                    context,
+                                    resources.getString(R.string.book_title_copied),
+                                )
+                            },
+                        ),
                 )
                 if (originalTitle.isNotEmpty() &&
                     !originalTitle.equals(title.trim(), ignoreCase = true)
@@ -3000,29 +3037,11 @@ private fun AnnounceCard(
                         text = originalTitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (titleOverflow || titleExpanded) {
-                    Text(
-                        text = stringResource(
-                            if (titleExpanded) {
-                                R.string.book_title_collapse
-                            } else {
-                                R.string.book_title_show_full
-                            },
-                        ),
-                        style = MiruCardType.Meta,
-                        color = extra.accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(MiruRadius.Split))
-                            .clickable(
-                                role = Role.Button,
-                                onClick = { titleExpanded = !titleExpanded },
-                            )
-                            .compactTouchTarget(MiruSize.ChipCompact)
-                            .padding(vertical = MiruSpace.Xxs),
+                            .fillMaxWidth()
+                            .basicMarquee(iterations = Int.MAX_VALUE),
                     )
                 }
                 Spacer(modifier = Modifier.height(MiruSpace.Xs))
@@ -3032,9 +3051,10 @@ private fun AnnounceCard(
                         text = stringResource(R.string.book_by_author_fmt, author),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Spacer(modifier = Modifier.height(MiruSpace.Xxs))
                 }
                 if (status.isNotEmpty()) {
                     Row(
@@ -3060,8 +3080,8 @@ private fun AnnounceCard(
         }
         val shownGenres = genres.distinct()
         if (shownGenres.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(MiruSpace.M))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            // Genre row sits directly under the cover/status header with
+            // no divider above or below it.
             Spacer(modifier = Modifier.height(MiruSpace.S))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
                 // Translated names can collide even when the sources differ:
@@ -3071,8 +3091,6 @@ private fun AnnounceCard(
         }
         if (!catalogEntry) {
             Spacer(modifier = Modifier.height(MiruSpace.M))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            Spacer(modifier = Modifier.height(MiruSpace.S))
             val shelfButton: @Composable (Modifier) -> Unit = { modifier ->
                 MiruCompactButton(
                     icon = Icons.Filled.DriveFileMove,

@@ -46,6 +46,9 @@ Pembaca novel, manga, dan video gratis dan open source untuk Android, dengan ter
 - Response JSON path dan tombol Test model untuk penyedia terjemahan OpenAI-compatible
 - Log terjemahan gaya MiruProxy untuk semua penyedia: model, API key tersamar, status, dan durasi, dikelompokkan per sesi bab
 - Cache terjemahan parsial yang bisa dilanjutkan: kalau sebagian bab gagal, pengulangan hanya menerjemahkan potongan yang kurang; terjemahan yang sudah selesai tidak pernah terhapus saat cache dibersihkan, dan masa berlakunya bisa diatur (20 menit sampai 3 hari)
+- Tracker bacaan untuk MyAnimeList, AniList, Kitsu, MangaUpdates, Shikimori, Bangumi, Hikka, Comick, dan MangaBaka: tautkan buku dari halaman detailnya lewat Select tracker, lalu sinkronkan status, progres bab, skor, dan tanggal. Progres bisa terupdate sendiri setelah membaca atau saat bab ditandai sudah dibaca, dan skor bisa memakai desimal di layanan yang mendukungnya
+- Detail buku yang menampilkan nama author di atas status, dengan judul panjang yang bergeser dalam satu baris
+- Glossary untuk istilah global dan per buku, supaya nama dan istilah tetap konsisten di hasil terjemahan
 
 ## Lisensi
 

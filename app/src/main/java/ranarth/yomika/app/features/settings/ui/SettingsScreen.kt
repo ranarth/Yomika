@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,6 +67,7 @@ import ranarth.yomika.uikit.SettingsPage
 import ranarth.yomika.feature.reader.ReaderStyle
 import ranarth.yomika.app.features.settings.data.AppSettings
 import ranarth.yomika.app.features.settings.data.StorageBucket
+import ranarth.yomika.app.features.tracker.data.TrackerStore
 
 // Settings home: NOT a wall of switches. Every
 // section is its own screen; this page lists them in three groups, each row
@@ -79,6 +82,7 @@ fun SettingsScreen(
     onAppUpdateClick: () -> Unit = {},
 ) {
     val settings = AppSettings
+    val trackerState by TrackerStore.state.collectAsState()
     val perNovel = !settings.translationGlobalMode
     val locale = LocalMiruLocale.current
     val context = LocalContext.current
@@ -156,6 +160,21 @@ fun SettingsScreen(
                         (readerStyle.lineHeight * 100).toInt(),
                     ),
                     onClick = { onOpen(SettingsRoutes.Reader) },
+                )
+                SettingsMenuDivider()
+                SettingsMenuRow(
+                    icon = Icons.Filled.Sync,
+                    title = stringResource(R.string.st_tracker),
+                    subtitle = if (trackerState.connectedCount > 0) {
+                        stringResource(
+                            R.string.trk_connected_count,
+                            trackerState.connectedCount,
+                            9,
+                        )
+                    } else {
+                        stringResource(R.string.trk_not_connected)
+                    },
+                    onClick = { onOpen(SettingsRoutes.Tracker) },
                 )
                 SettingsMenuDivider()
                 SettingsMenuRow(

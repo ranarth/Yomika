@@ -24,7 +24,7 @@ val signingProperties = Properties().apply {
 // suffix ("1.0.0-rc1"). versionCode is derived from it, so the two can never
 // disagree; a prerelease keeps the code of its final build, which only matters
 // for sideloaded builds (GitHub releases, never Play).
-val appVersionName = "1.2.0"
+val appVersionName = "1.3.0"
 
 // MAJOR*10000 + MINOR*100 + PATCH: 1.0.0 -> 10000, 1.2.3 -> 10203.
 val appVersionCode = appVersionName.substringBefore('-').split('.').let { parts ->
@@ -50,6 +50,75 @@ android {
             commandLine("git", "rev-parse", "--short", "HEAD")
         }.standardOutput.asText.get().trim().ifBlank { "dev" }
         buildConfigField("String", "GIT_COMMIT", "\"$gitCommit\"")
+        // MyAnimeList OAuth client id (Mihon-style: own registered app,
+        // type android, redirect yomika://myanimelist-auth; no secret).
+        // Public client id of the registered Yomika app (android + PKCE,
+        // no secret); -PMAL_CLIENT_ID=... or env can still override it.
+        val malClientId = providers.gradleProperty("MAL_CLIENT_ID").orNull
+            ?: System.getenv("MAL_CLIENT_ID")
+            ?: "b54d9ae4577050e99b2447fce1e2dd1d"
+        buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
+        // AniList OAuth client id (implicit grant, redirect
+        // yomika://anilist-auth; no secret). Public client id of the
+        // registered Yomika app; -PANILIST_CLIENT_ID=... or env can
+        // still override it, and a client id pasted in Tracker settings
+        // takes precedence over this default.
+        val anilistClientId = providers.gradleProperty("ANILIST_CLIENT_ID").orNull
+            ?: System.getenv("ANILIST_CLIENT_ID")
+            ?: "61586"
+        buildConfigField("String", "ANILIST_CLIENT_ID", "\"$anilistClientId\"")
+        // MangaBaka OAuth client id (authorization code + PKCE, public
+        // native client, redirect yomika://mangabaka-auth; no secret).
+        // Public client id of the registered Yomika app;
+        // -PMANGABAKA_CLIENT_ID=... or env can still override it, and a
+        // client id pasted in Tracker settings takes precedence.
+        val mangabakaClientId = providers.gradleProperty("MANGABAKA_CLIENT_ID").orNull
+            ?: System.getenv("MANGABAKA_CLIENT_ID")
+            ?: "VPUJZjDScaNQTGmmsMDxXKWeoOizwkFd"
+        buildConfigField("String", "MANGABAKA_CLIENT_ID", "\"$mangabakaClientId\"")
+        // Comick OAuth client id (authorization code + PKCE, public
+        // native client, redirect ranarth.yomika.app:/comick-auth; no
+        // secret). Public client id of the registered Yomika app;
+        // -PCOMICK_CLIENT_ID=... or env can still override it, and a
+        // client id pasted in Tracker settings takes precedence.
+        val comickClientId = providers.gradleProperty("COMICK_CLIENT_ID").orNull
+            ?: System.getenv("COMICK_CLIENT_ID")
+            ?: "qwUfJCOVzzHAOfDniAXpDCFQWnjXnULR"
+        buildConfigField("String", "COMICK_CLIENT_ID", "\"$comickClientId\"")
+        // Bangumi OAuth client id (authorization code, redirect
+        // yomika://bangumi-auth). Public client id of the registered
+        // Yomika app; -PBANGUMI_CLIENT_ID=... or env can still override
+        // it, and a client id pasted in Tracker settings takes
+        // precedence. The client secret is never committed: the user
+        // pastes it in Tracker settings (stored on device only).
+        val bangumiClientId = providers.gradleProperty("BANGUMI_CLIENT_ID").orNull
+            ?: System.getenv("BANGUMI_CLIENT_ID")
+            ?: "bgm81376b2f07e1452fe"
+        buildConfigField("String", "BANGUMI_CLIENT_ID", "\"$bangumiClientId\"")
+        // Hikka OAuth client id (app reference, redirect
+        // yomika://hikka-auth). Public client id of the registered
+        // Yomika app; -PHIKKA_CLIENT_ID=... or env can still override
+        // it, and a client id pasted in Tracker settings takes
+        // precedence. The app key (secret) is never committed: the
+        // user pastes it in Tracker settings (stored on device only).
+        val hikkaClientId = providers.gradleProperty("HIKKA_CLIENT_ID").orNull
+            ?: System.getenv("HIKKA_CLIENT_ID")
+            ?: "da02ce8a-2ad4-4be4-bf25-0375ccee3a60"
+        buildConfigField("String", "HIKKA_CLIENT_ID", "\"$hikkaClientId\"")
+        // Other tracker OAuth clients: user registers their own app and
+        // either pastes id/secret in Tracker settings (stored on device)
+        // or a build supplies them via gradle property / env. No secrets
+        // are committed.
+        listOf(
+            "SHIKIMORI_CLIENT_ID", "SHIKIMORI_CLIENT_SECRET",
+            "BANGUMI_CLIENT_SECRET",
+            "HIKKA_CLIENT_SECRET",
+            "COMICK_CLIENT_SECRET",
+        ).forEach { name ->
+            val value = providers.gradleProperty(name).orNull
+                ?: System.getenv(name) ?: ""
+            buildConfigField("String", name, "\"$value\"")
+        }
     }
 
     // Manga translation ships as its own APK: the engine is arm64-only and the

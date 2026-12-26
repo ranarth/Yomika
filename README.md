@@ -46,6 +46,9 @@ English · [Bahasa Indonesia](README.id.md)
 - Response JSON path and a Test model button for the OpenAI-compatible translation provider
 - MiruProxy-style translation logs for every provider: model, masked API key, status and duration, grouped per chapter session
 - Resumable partial translation cache: if part of a chapter fails, retrying only re-translates the missing chunks; finished translations are never deleted by clearing it, and its lifetime is configurable (20 minutes to 3 days)
+- Reading trackers for MyAnimeList, AniList, Kitsu, MangaUpdates, Shikimori, Bangumi, Hikka, Comick and MangaBaka: link a book from its detail page through Select tracker, then sync status, chapter progress, score and dates. Progress can update on its own after reading or when chapters are marked as read, and scores can use decimals where the service allows it
+- Book details that show the author above the status, with long titles scrolling on one line instead of wrapping
+- Glossary for global and per-book terms, so names and terms stay consistent across translations
 
 ## Screenshots
 

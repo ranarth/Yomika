@@ -56,6 +56,8 @@ import ranarth.yomika.app.design.themePrefsChanges
 import ranarth.yomika.app.features.settings.data.AppLanguage
 import ranarth.yomika.app.features.settings.data.AppSettings
 import ranarth.yomika.app.features.settings.ui.uiLocale
+import ranarth.yomika.app.features.tracker.data.TrackerClients
+import ranarth.yomika.app.features.tracker.data.TrackerService
 import ranarth.yomika.app.features.webview.ui.LocalWebUserAgent
 import ranarth.yomika.app.shell.MiruShell
 import kotlinx.coroutines.Dispatchers
@@ -98,6 +100,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openFromIntent(intent: android.content.Intent?) {
+        // Tracker OAuth return (yomika://<service>-auth; Comick uses the
+        // path-based ranarth.yomika.app:/comick-auth, no host).
+        val data = intent?.data
+        val trackerService = TrackerService.fromAuthRedirect(
+            data?.scheme, data?.host, data?.path,
+        )
+        if (data != null && trackerService != null) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                TrackerClients.client(trackerService)?.handleAuthRedirect(data)
+            }
+            return
+        }
         if (intent?.getBooleanExtra(EXTRA_OPEN_UPDATES, false) == true) {
             pendingOpenUpdates.value = true
         }

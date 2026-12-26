@@ -125,7 +125,7 @@
     <string name="rd_prev_chapter">Önceki bölüm</string>
     <string name="rd_chapter_loading">Bölüm yükleniyor</string>
     <string name="rd_reading">Okuma</string>
-    <string name="rd_regex">Terim değiştirme</string>
+    <string name="rd_regex">Glossary</string>
     <string name="rd_regex_desc">Kurallarla kitap genelinde terimleri yeniden adlandır</string>
     <string name="rd_reset">Sıfırla</string>
     <string name="rd_reset_confirm_desc">Tüm okuyucu ayarları varsayılanlarına dönecek.</string>

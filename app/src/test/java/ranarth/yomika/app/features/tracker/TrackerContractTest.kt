@@ -1,0 +1,118 @@
+package ranarth.yomika.app.features.tracker
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import ranarth.yomika.app.features.tracker.data.TrackStatus
+import ranarth.yomika.app.features.tracker.data.TrackerAuthKind
+import ranarth.yomika.app.features.tracker.data.TrackerService
+
+class TrackerContractTest {
+
+    @Test
+    fun `status maps to MAL list values`() {
+        assertEquals("reading", TrackStatus.Reading.malValue)
+        assertEquals("plan_to_read", TrackStatus.PlanToRead.malValue)
+        assertEquals("completed", TrackStatus.Complete.malValue)
+        assertEquals(TrackStatus.Complete, TrackStatus.fromMal("completed"))
+        assertEquals(TrackStatus.Reading, TrackStatus.fromMal("on_hold"))
+    }
+
+    @Test
+    fun `tracker surfaces are wired`() {
+        val root = generateSequence(File(requireNotNull(System.getProperty("user.dir")))) {
+            it.parentFile
+        }.first { File(it, "settings.gradle.kts").isFile }
+        fun read(path: String) = File(root, path).readText()
+        // Settings row under Reader + its own page.
+        assertTrue(
+            read(
+                "app/src/main/java/ranarth/yomika/app/features/settings/ui/SettingsScreen.kt",
+            ).contains("SettingsRoutes.Tracker"),
+        )
+        // Gear menu item directly below Edit title.
+        val book = read(
+            "app/src/main/java/ranarth/yomika/app/features/book/ui/BookScreen.kt",
+        )
+        val editTitle = book.indexOf("book_action_edit_title")
+        val tracker = book.indexOf("R.string.st_tracker", editTitle)
+        val changeCover = book.indexOf("book_action_change_cover", editTitle)
+        assertTrue(editTitle >= 0 && tracker in (editTitle + 1) until changeCover)
+        // OAuth return deep links for every browser-OAuth service.
+        val manifest = read("app/src/main/AndroidManifest.xml")
+        TrackerService.entries
+            .filter { it.authKind == TrackerAuthKind.BrowserOAuth }
+            .forEach { service ->
+                val data = if (service.authPath.isNotBlank()) {
+                    "android:scheme=\"${service.authScheme}\" " +
+                        "android:path=\"${service.authPath}\""
+                } else {
+                    "android:scheme=\"${service.authScheme}\" " +
+                        "android:host=\"${service.authHost}\""
+                }
+                assertTrue(service.displayName, manifest.contains(data))
+            }
+        // Comick requires a native reverse-domain scheme with the naming
+        // authority omitted (single slash, path only); the rest keep
+        // yomika://<service>-auth. TrackerConnect shows redirectUri, and
+        // TrackerOAuth sends it as redirect_uri in authorize + exchange.
+        assertEquals(
+            "ranarth.yomika.app:/comick-auth",
+            TrackerService.Comick.redirectUri,
+        )
+        TrackerService.entries
+            .filter {
+                it.authKind == TrackerAuthKind.BrowserOAuth &&
+                    it != TrackerService.Comick
+            }
+            .forEach { service ->
+                assertEquals(
+                    service.displayName,
+                    "yomika://${service.authHost}",
+                    service.redirectUri,
+                )
+            }
+        assertEquals(
+            TrackerService.Comick,
+            TrackerService.fromAuthRedirect(
+                "ranarth.yomika.app", null, "/comick-auth",
+            ),
+        )
+        assertEquals(
+            null,
+            TrackerService.fromAuthRedirect("yomika", "comick-auth", null),
+        )
+        assertEquals(
+            null,
+            TrackerService.fromAuthRedirect(
+                "ranarth.yomika.app", "comick-auth", null,
+            ),
+        )
+        // Book Detail shortcut opens Select tracker, not a MAL login.
+        val sheet = read(
+            "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerSheet.kt",
+        )
+        assertTrue(sheet.contains("trk_select_tracker"))
+        assertTrue(sheet.contains("TrackerService.entries"))
+    }
+
+    @Test
+    fun `all nine Mihon services are present`() {
+        assertEquals(9, TrackerService.entries.size)
+        assertEquals(
+            setOf(
+                "MangaBaka", "MyAnimeList", "AniList", "Kitsu",
+                "MangaUpdates", "Shikimori", "Bangumi", "Hikka", "Comick",
+            ),
+            TrackerService.entries.map { it.displayName }.toSet(),
+        )
+        // Password services need no app registration.
+        assertEquals(
+            setOf("Kitsu", "MangaUpdates"),
+            TrackerService.entries
+                .filter { it.authKind == TrackerAuthKind.Password }
+                .map { it.displayName }.toSet(),
+        )
+    }
+}
