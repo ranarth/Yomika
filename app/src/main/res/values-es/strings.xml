@@ -1757,6 +1757,8 @@
     <string name="book_dl_stop_confirm">Detener</string>
     <string name="dl_downloading_fmt">Descargando %1$d%%</string>
     <string name="book_action_source">Sitio / Inicio de sesión</string>
+    <string name="book_action_tracker_inactive">Rastreador inactivo</string>
+    <string name="book_action_tracker_active">Rastreador activo</string>
     <string name="book_action_options_fmt">Opciones (%1$d)</string>
     <string name="book_synopsis">Sinopsis</string>
     <string name="book_stat_downloaded_fmt">%1$d descargados</string>

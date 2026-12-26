@@ -1743,6 +1743,8 @@
     <string name="book_dl_stop_confirm">Durdur</string>
     <string name="dl_downloading_fmt">İndiriliyor %1$d%%</string>
     <string name="book_action_source">Site / Giriş</string>
+    <string name="book_action_tracker_inactive">İzleyici etkin değil</string>
+    <string name="book_action_tracker_active">İzleyici etkin</string>
     <string name="book_action_options_fmt">Seçenekler (%1$d)</string>
     <string name="book_synopsis">Özet</string>
     <string name="book_stat_downloaded_fmt">%1$d indirildi</string>

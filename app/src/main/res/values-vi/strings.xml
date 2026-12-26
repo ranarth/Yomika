@@ -1729,6 +1729,8 @@
     <string name="book_dl_stop_confirm">Dừng</string>
     <string name="dl_downloading_fmt">Đang tải %1$d%%</string>
     <string name="book_action_source">Trang / Đăng nhập</string>
+    <string name="book_action_tracker_inactive">Trình theo dõi không hoạt động</string>
+    <string name="book_action_tracker_active">Trình theo dõi đang hoạt động</string>
     <string name="book_action_options_fmt">Tùy chọn (%1$d)</string>
     <string name="book_synopsis">Tóm tắt</string>
     <string name="book_stat_downloaded_fmt">%1$d đã tải</string>

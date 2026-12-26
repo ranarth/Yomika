@@ -1817,6 +1817,8 @@
     <string name="book_dl_stop_confirm">Stop</string>
     <string name="dl_downloading_fmt">Downloading %1$d%%</string>
     <string name="book_action_source">Site / Login</string>
+    <string name="book_action_tracker_inactive">Tracker inactive</string>
+    <string name="book_action_tracker_active">Tracker active</string>
     <string name="book_action_options_fmt">Options (%1$d)</string>
     <string name="book_synopsis">Synopsis</string>
     <string name="book_stat_downloaded_fmt">%1$d downloaded</string>
