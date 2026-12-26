@@ -815,7 +815,6 @@ fun TranslationSettingsScreen(
 }
 
 @Composable
-@Composable
 private fun DeepThinkingRow() {
     val s = AppSettings
     val extra = LocalMiruExtraColors.current
@@ -853,6 +852,7 @@ private fun DeepThinkingRow() {
     }
 }
 
+@Composable
 private fun ModelChips(models: List<String>, selected: String, onPick: (String) -> Unit) {
     MiruChipFlow(
         modifier = Modifier
