@@ -1,6 +1,7 @@
 package ranarth.yomika.uikit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,7 @@ fun MiruCompactButton(
     progress: Float? = null,
     selected: Boolean = false,
     muted: Boolean = false,
+    marquee: Boolean = false,
     ink: Color? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -136,7 +138,11 @@ fun MiruCompactButton(
                 color = textInk,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = if (trailing != null) Modifier.weight(1f, fill = false) else Modifier,
+                modifier = when {
+                    marquee -> Modifier.weight(1f, fill = false).basicMarquee(iterations = Int.MAX_VALUE)
+                    trailing != null -> Modifier.weight(1f, fill = false)
+                    else -> Modifier
+                },
             )
             if (trailing != null) {
                 Spacer(modifier = Modifier.width(MiruSpace.Xs))

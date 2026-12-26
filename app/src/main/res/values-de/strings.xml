@@ -1743,6 +1743,11 @@
     <string name="book_dl_stop_confirm">Stoppen</string>
     <string name="dl_downloading_fmt">Wird geladen: %1$d%%</string>
     <string name="book_action_source">Website / Anmeldung</string>
+    <string name="book_action_tracker_inactive">Tracker inaktiv</string>
+    <plurals name="book_action_tracker_active">
+        <item quantity="one">%1$d Tracker</item>
+        <item quantity="other">%1$d Tracker</item>
+    </plurals>
     <string name="book_action_options_fmt">Optionen (%1$d)</string>
     <string name="book_synopsis">Inhaltsangabe</string>
     <string name="book_stat_downloaded_fmt">%1$d heruntergeladen</string>

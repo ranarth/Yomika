@@ -1798,6 +1798,15 @@
     <string name="book_dl_stop_confirm">إيقاف</string>
     <string name="dl_downloading_fmt">جارٍ التنزيل %1$d%%</string>
     <string name="book_action_source">الموقع / تسجيل الدخول</string>
+    <string name="book_action_tracker_inactive">المتتبع غير نشط</string>
+    <plurals name="book_action_tracker_active">
+        <item quantity="zero">لا يوجد متتبع</item>
+        <item quantity="one">متتبع واحد</item>
+        <item quantity="two">متتبعان</item>
+        <item quantity="few">%1$d متتبعات</item>
+        <item quantity="many">%1$d متتبعًا</item>
+        <item quantity="other">%1$d متتبع</item>
+    </plurals>
     <string name="book_action_options_fmt">خيارات (%1$d)</string>
     <string name="book_synopsis">الملخص</string>
     <string name="book_stat_downloaded_fmt">%1$d منزّل</string>

@@ -180,6 +180,7 @@ import ranarth.yomika.app.core.buildPluginErrorReport
 import ranarth.yomika.app.core.PluginErrorReport
 import ranarth.yomika.app.design.components.PluginErrorState
 import ranarth.yomika.app.features.book.data.BookDataProvider
+import ranarth.yomika.app.features.tracker.data.TrackerStore
 import ranarth.yomika.app.features.tracker.data.TrackerSync
 import ranarth.yomika.app.features.tracker.ui.TrackerSheet
 import ranarth.yomika.app.features.book.data.MembershipResult
@@ -454,6 +455,7 @@ internal fun BookScreen(
     var glossarySheetOpen by rememberSaveable { mutableStateOf(false) }
     var editTitleSheetOpen by rememberSaveable { mutableStateOf(false) }
     var trackerSheetOpen by rememberSaveable { mutableStateOf(false) }
+    val trackerState by TrackerStore.state.collectAsState()
     var migrationSheetOpen by rememberSaveable { mutableStateOf(false) }
     var epubSheetOpen by rememberSaveable { mutableStateOf(false) }
     var selectSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -1854,9 +1856,7 @@ internal fun BookScreen(
                     downloadQueued = downloadQueued,
                     downloadPercent = downloadProgress,
                     onStopDownload = { stopDownloadsConfirm = true },
-                    showSource = current.sourceUrl.isNotBlank(),
-                    sourceEnabled = !isLocalBook &&
-                        !isLocalBookIdentity(current.bookUrl, current.installId),
+                    trackerCount = trackerState.entriesForBook(current.bookUrl).size,
                     // ToolsSection always paints Migrate, even when disabled: text books show
                     // translator/export/glossary + migrate, manga adds the translator in the manga
                     // build (export + migrate otherwise), video shows source + migrate.
@@ -1880,7 +1880,7 @@ internal fun BookScreen(
                         }
                     },
                     onOpenDownloadPanel = { downloadPanelOpen = true },
-                    onOpenSourcePanel = { sourcePanelOpen = true },
+                    onOpenTracker = { trackerSheetOpen = true },
                     onToggleTools = { toolsExpanded = !toolsExpanded },
                 )
             }
@@ -3478,7 +3478,7 @@ private fun OpdsActions(
 }
 
 // Continue / Start / Read again as the page's loudest primary CTA. Under it a
-// pair of compact pills — download, site/login, and options (download refuses
+// pair of compact pills — download, tracker, and options (download refuses
 // with a hint until the book is in the library and shows progress in place).
 @Composable
 private fun ActionRow(
@@ -3499,13 +3499,12 @@ private fun ActionRow(
     downloadQueued: Boolean = false,
     downloadPercent: Float? = null,
     onStopDownload: () -> Unit = {},
-    showSource: Boolean,
-    sourceEnabled: Boolean = true,
+    trackerCount: Int,
     toolCount: Int,
     toolsExpanded: Boolean,
     onContinue: () -> Unit,
     onOpenDownloadPanel: () -> Unit,
-    onOpenSourcePanel: () -> Unit,
+    onOpenTracker: () -> Unit,
     onToggleTools: () -> Unit,
 ) {
     val continueChapter = book.continueChapter
@@ -3614,12 +3613,21 @@ private fun ActionRow(
                 )
             }
         }
-        val source: @Composable (Modifier) -> Unit = { modifier ->
+        val tracker: @Composable (Modifier) -> Unit = { modifier ->
             MiruCompactButton(
-                icon = Icons.Filled.Public,
-                label = stringResource(R.string.book_action_source),
-                enabled = sourceEnabled,
-                onClick = onOpenSourcePanel,
+                icon = if (trackerCount > 0) Icons.Filled.Check else Icons.Filled.Refresh,
+                label = if (trackerCount > 0) {
+                    pluralStringResource(
+                        R.plurals.book_action_tracker_active,
+                        trackerCount,
+                        trackerCount,
+                    )
+                } else {
+                    stringResource(R.string.book_action_tracker_inactive)
+                },
+                selected = trackerCount > 0,
+                marquee = true,
+                onClick = onOpenTracker,
                 modifier = modifier,
             )
         }
@@ -3635,13 +3643,13 @@ private fun ActionRow(
         if (largeText) {
             Column(verticalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
                 if (showDownload) download(Modifier.fillMaxWidth())
-                if (showSource) source(Modifier.fillMaxWidth())
+                tracker(Modifier.fillMaxWidth())
                 if (showTools) options(Modifier.fillMaxWidth())
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(MiruSpace.S)) {
                 if (showDownload) download(Modifier.weight(1f))
-                if (showSource) source(Modifier.weight(1f))
+                tracker(Modifier.weight(1f))
                 if (showTools) options(Modifier.weight(1f))
             }
         }

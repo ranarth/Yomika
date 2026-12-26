@@ -1757,6 +1757,12 @@
     <string name="book_dl_stop_confirm">Ferma</string>
     <string name="dl_downloading_fmt">Download %1$d%%</string>
     <string name="book_action_source">Sito / Accesso</string>
+    <string name="book_action_tracker_inactive">Tracker inattivo</string>
+    <plurals name="book_action_tracker_active">
+        <item quantity="one">%1$d tracker</item>
+        <item quantity="many">%1$d tracker</item>
+        <item quantity="other">%1$d tracker</item>
+    </plurals>
     <string name="book_action_options_fmt">Opzioni (%1$d)</string>
     <string name="book_synopsis">Sinossi</string>
     <string name="book_stat_downloaded_fmt">%1$d scaricati</string>
