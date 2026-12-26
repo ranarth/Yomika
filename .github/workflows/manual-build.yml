@@ -8,7 +8,9 @@ on:
 
 permissions:
   contents: write
-
+env:
+  BANGUMI_CLIENT_SECRET: ${{ secrets.BANGUMI_CLIENT_SECRET }}
+  
 # The nightly tag and release are shared by every run, so runs must be
 # serialized even when dispatched from different refs. Never cancel: a
 # half-finished run can leave a moved tag with missing assets.
