@@ -41,8 +41,8 @@ enum class TrackerService(
     /** Deep-link host for the OAuth return, BrowserOAuth only. */
     val authHost: String = "",
     /**
-     * Deep-link scheme for the OAuth return. Comick and MAL use a
-     * native reverse-domain scheme.
+     * Deep-link scheme for the OAuth return. Comick uses a native
+     * reverse-domain scheme; the rest use yomika://.
      */
     val authScheme: String = "yomika",
     /**
@@ -51,9 +51,11 @@ enum class TrackerService(
      */
     val authPath: String = "",
     /**
-     * Legacy host-based return still accepted for compatibility
-     * (yomika://<legacyAuthHost>), e.g. MAL's original redirect.
+     * Alternate host-based return still accepted for compatibility
+     * (<legacyAuthScheme>://<legacyAuthHost>), e.g. MAL's
+     * reverse-domain redirect.
      */
+    val legacyAuthScheme: String = "yomika",
     val legacyAuthHost: String = "",
 ) {
     MangaBaka(
@@ -66,12 +68,12 @@ enum class TrackerService(
     MyAnimeList(
         "mal", "MyAnimeList", "MAL", 0xFF2E51A2,
         TrackerAuthKind.BrowserOAuth,
-        // Reverse-domain redirect (registered in MAL apiconfig):
-        // ranarth.yomika.app://myanimelist-auth — host form; MAL
-        // apiconfig rejects the single-slash path form. The original
-        // yomika://myanimelist-auth return is still handled.
-        authScheme = "ranarth.yomika.app",
+        // Registered redirect (MAL apiconfig + TrackerConnect hint):
+        // yomika://myanimelist-auth. The reverse-domain
+        // ranarth.yomika.app://myanimelist-auth return is still
+        // handled for compatibility.
         authHost = "myanimelist-auth",
+        legacyAuthScheme = "ranarth.yomika.app",
         legacyAuthHost = "myanimelist-auth",
     ),
     AniList(
@@ -146,7 +148,7 @@ enum class TrackerService(
                 } else {
                     it.authHost.isNotBlank() && it.authHost == host
                 }) ||
-                (scheme == "yomika" &&
+                (scheme == it.legacyAuthScheme &&
                     it.legacyAuthHost.isNotBlank() &&
                     it.legacyAuthHost == host)
         }
