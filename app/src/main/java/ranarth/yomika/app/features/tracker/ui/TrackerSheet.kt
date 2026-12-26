@@ -1077,7 +1077,7 @@ private fun SearchContent(
     searched: Boolean,
     fallbackNote: String,
     results: List<TrackSearchResult>,
-    selectedId: Long?,
+    selectedId: String?,
     onPick: (TrackSearchResult) -> Unit,
 ) {
     val extra = LocalMiruExtraColors.current
