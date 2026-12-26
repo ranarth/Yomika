@@ -1,5 +1,5 @@
 <div align="center">
-<img src="assets/yomika-banner.png" alt="Yomika — Manga & Light Novels, Translated In-App" width="100%"/>
+<img src="assets/showcase/en/00_cover_banner_1024_500.png" alt="Yomika — Manga & Light Novels, Translated In-App" width="100%"/>
 </div>
 
 <div align="center">
@@ -7,7 +7,7 @@
 
 # Yomika
 
-Free and open source reader for novels, manga and video on Android, with built-in AI translation.
+A free, open source Android reader for novels, manga and video. Translation is built in, so you can read in your own language without leaving the app.
 
 English · [Bahasa Indonesia](README.id.md)
 
@@ -17,7 +17,7 @@ English · [Bahasa Indonesia](README.id.md)
 
 </div>
 
-> Yomika is a fork of [MiruTime](https://github.com/HnDK0/MiruTime) by HnDK0, with a redesigned interface and extra translation features. All credit for the original app goes to its author.
+> Yomika started as a fork of [MiruTime](https://github.com/HnDK0/MiruTime) by HnDK0. The interface has been redesigned and a few translation features were added along the way, but the original app is HnDK0's work, and the credit for it stays with them.
 
 ## Download
 
@@ -25,36 +25,37 @@ English · [Bahasa Indonesia](README.id.md)
 
 ## Features
 
-- Sources as Lua plugins, installed from a repository or a local `.lua` file
-- Source catalog with filters, pinned sources and search
-- Local EPUB, FB2, TXT and PDF library — single books or bulk import
-- OPDS catalogues as library sources, including audiobooks
-- Reader with font, theme, background and line-spacing settings, plus a live preview
-- In-reader translation with standard and parallel (original next to translation) modes
-- Translation for a single book or selected chapters without touching global settings
-- Text-to-speech with background playback and player controls
-- Manga reader with on-device page translation (text detection, OCR and lettering)
-- Video player with working-source selection and video downloads
-- Download manager, background library updates and in-app update checks
-- Regex text cleanup with preview and rule import/export
-- Book migration between sources with progress, text and translations
-- Backup and restore: manual and scheduled, with backup merging
+- Sources are Lua plugins. Install them from a repository, or add a local `.lua` file yourself
+- A source catalog you can filter and search, with your most-used sources pinned at the top
+- Your own EPUB, FB2, TXT and PDF files, imported one by one or in bulk
+- OPDS catalogues work as library sources too, audiobooks included
+- Font, theme, background and line spacing settings for the reader, with a live preview while you change them
+- Translation inside the reader, either replacing the text or showing the original next to it
+- Per-book and per-chapter translation settings, so one book does not have to follow your global setup
+- Text-to-speech that keeps playing in the background, with normal player controls
+- A manga reader that translates pages on the device: it finds the text, reads it, and letters the translation back in
+- A video player that picks a working source for you, plus video downloads
+- Downloads, background library updates, and update checks inside the app
+- Regex cleanup for messy text, with a preview before you apply it and import/export for your rules
+- Move a book to another source and take your progress, text and translations with it
+- Backups you can run by hand or on a schedule, and restore by merging instead of overwriting
 
 ## What Yomika adds
 
-- A redesigned, modern interface across the whole app, keeping the original themes
-- Response JSON path and a Test model button for the OpenAI-compatible translation provider
-- MiruProxy-style translation logs for every provider: model, masked API key, status and duration, grouped per chapter session
-- Resumable partial translation cache: if part of a chapter fails, retrying only re-translates the missing chunks; finished translations are never deleted by clearing it, and its lifetime is configurable (20 minutes to 3 days)
-- Reading trackers for MyAnimeList, AniList, Kitsu, MangaUpdates, Shikimori, Bangumi, Hikka, Comick and MangaBaka: link a book from its detail page through Select tracker, then sync status, chapter progress, score and dates. Progress can update on its own after reading or when chapters are marked as read, and scores can use decimals where the service allows it
-- Book details that show the author above the status, with long titles scrolling on one line instead of wrapping
-- Glossary for global and per-book terms, so names and terms stay consistent across translations
+- The whole interface was redesigned, with 24 themes of its own: soft light and dark palettes, plus iOS-style Frosted Glass and Dark Glass. System follows your phone between the two glass themes, and Custom builds a theme around your own background
+- For the OpenAI-compatible provider: a response JSON path setting and a Test model button, so you can check your setup before translating a chapter with it
+- Translation logs in the MiruProxy style, for every provider. Each entry shows the model, a masked API key, the status and how long it took, grouped by chapter session
+- If part of a chapter fails to translate, you do not start over. Retrying only redoes the missing chunks, clearing that partial cache never deletes finished translations, and you can set how long it is kept (20 minutes to 3 days)
+- Reading trackers for MyAnimeList, AniList, Kitsu, MangaUpdates, Shikimori, Bangumi, Hikka, Comick and MangaBaka. Link a book from its detail page through Select tracker, then sync status, chapter progress, score and dates. Progress can update on its own after reading or when you mark chapters as read, and scores can use decimals where the service allows it
+- Book details show the author above the status, and long titles scroll on one line instead of wrapping into a block
+- A glossary for global and per-book terms, so names stay the same from one chapter to the next
 
 ## Screenshots
 
-| <img src="assets/showcase/01_meet_yomika.png" width="160" alt="01_meet_yomika.png"/> | <img src="assets/showcase/02_organized_library.png" width="160" alt="02_organized_library.png"/> | <img src="assets/showcase/03_manga_comics.png" width="160" alt="03_manga_comics.png"/> | <img src="assets/showcase/04_instant_translation.png" width="160" alt="04_instant_translation.png"/> | <img src="assets/showcase/05_per_book_tools.png" width="160" alt="05_per_book_tools.png"/> |
-| <img src="assets/showcase/06_book_glossary.png" width="160" alt="06_book_glossary.png"/> | <img src="assets/showcase/07_global_glossary.png" width="160" alt="07_global_glossary.png"/> | <img src="assets/showcase/08_local_sources.png" width="160" alt="08_local_sources.png"/> | <img src="assets/showcase/09_lightweight_plugins.png" width="160" alt="09_lightweight_plugins.png"/> | <img src="assets/showcase/10_custom_reader_api.png" width="160" alt="10_custom_reader_api.png"/> |
+| <img src="assets/showcase/en/01_meet_yomika.png" width="180" alt="01_meet_yomika.png"/> | <img src="assets/showcase/en/02_unified_library.png" width="180" alt="02_unified_library.png"/> | <img src="assets/showcase/en/03_series_hub_book_tools.png" width="180" alt="03_series_hub_book_tools.png"/> | <img src="assets/showcase/en/04_manga_webtoon_reader.png" width="180" alt="04_manga_webtoon_reader.png"/> |
+| <img src="assets/showcase/en/05_light_novel_reader.png" width="180" alt="05_light_novel_reader.png"/> | <img src="assets/showcase/en/06_instant_translation_api.png" width="180" alt="06_instant_translation_api.png"/> | <img src="assets/showcase/en/07_smart_glossary.png" width="180" alt="07_smart_glossary.png"/> | <img src="assets/showcase/en/08_local_online_sources.png" width="180" alt="08_local_online_sources.png"/> |
+| <img src="assets/showcase/en/09_lightweight_extensions.png" width="180" alt="09_lightweight_extensions.png"/> | <img src="assets/showcase/en/10_progress_trackers.png" width="180" alt="10_progress_trackers.png"/> | <img src="assets/showcase/en/11_themes_backgrounds.png" width="180" alt="11_themes_backgrounds.png"/> | <img src="assets/showcase/en/12_clean_settings.png" width="180" alt="12_clean_settings.png"/> |
 
 ## License
 
-GPL-3.0, same as the original project. See [LICENSE](LICENSE).
+GPL-3.0, same as MiruTime. The full text is in [LICENSE](LICENSE).

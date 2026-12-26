@@ -1,5 +1,5 @@
 <div align="center">
-<img src="assets/yomika-banner.png" alt="Yomika — Manga & Light Novels, Translated In-App" width="100%"/>
+<img src="assets/showcase/id/00_banner_utama_1024_500.png" alt="Yomika — Manga & Light Novels, Translated In-App" width="100%"/>
 </div>
 
 <div align="center">
@@ -42,7 +42,7 @@ Pembaca novel, manga, dan video gratis dan open source untuk Android, dengan ter
 
 ## Tambahan di Yomika
 
-- Tampilan modern yang dirombak di seluruh aplikasi, tema aslinya dipertahankan
+- Tampilan modern yang dirombak di seluruh aplikasi, dengan 24 tema sendiri: palet terang dan gelap yang lembut, plus Frosted Glass dan Dark Glass gaya iOS. Mode System mengikuti ponselmu di antara dua tema glass itu, dan Custom membuat tema dari latar belakang pilihanmu sendiri
 - Response JSON path dan tombol Test model untuk penyedia terjemahan OpenAI-compatible
 - Log terjemahan gaya MiruProxy untuk semua penyedia: model, API key tersamar, status, dan durasi, dikelompokkan per sesi bab
 - Cache terjemahan parsial yang bisa dilanjutkan: kalau sebagian bab gagal, pengulangan hanya menerjemahkan potongan yang kurang; terjemahan yang sudah selesai tidak pernah terhapus saat cache dibersihkan, dan masa berlakunya bisa diatur (20 menit sampai 3 hari)
@@ -56,5 +56,6 @@ GPL-3.0, sama seperti proyek aslinya. Lihat [LICENSE](LICENSE).
 
 ## Tangkapan Layar
 
-| <img src="assets/showcase/01_meet_yomika.png" width="160" alt="01_meet_yomika.png"/> | <img src="assets/showcase/02_organized_library.png" width="160" alt="02_organized_library.png"/> | <img src="assets/showcase/03_manga_comics.png" width="160" alt="03_manga_comics.png"/> | <img src="assets/showcase/04_instant_translation.png" width="160" alt="04_instant_translation.png"/> | <img src="assets/showcase/05_per_book_tools.png" width="160" alt="05_per_book_tools.png"/> |
-| <img src="assets/showcase/06_book_glossary.png" width="160" alt="06_book_glossary.png"/> | <img src="assets/showcase/07_global_glossary.png" width="160" alt="07_global_glossary.png"/> | <img src="assets/showcase/08_local_sources.png" width="160" alt="08_local_sources.png"/> | <img src="assets/showcase/09_lightweight_plugins.png" width="160" alt="09_lightweight_plugins.png"/> | <img src="assets/showcase/10_custom_reader_api.png" width="160" alt="10_custom_reader_api.png"/> |
+| <img src="assets/showcase/id/01_kenali_yomika.png" width="180" alt="01_kenali_yomika.png"/> | <img src="assets/showcase/id/02_pustaka_terpadu.png" width="180" alt="02_pustaka_terpadu.png"/> | <img src="assets/showcase/id/03_detail_seri_alat_buku.png" width="180" alt="03_detail_seri_alat_buku.png"/> | <img src="assets/showcase/id/04_pembaca_manga_webtoon.png" width="180" alt="04_pembaca_manga_webtoon.png"/> |
+| <img src="assets/showcase/id/05_pembaca_light_novel.png" width="180" alt="05_pembaca_light_novel.png"/> | <img src="assets/showcase/id/06_terjemahan_instan_api.png" width="180" alt="06_terjemahan_instan_api.png"/> | <img src="assets/showcase/id/07_glosarium_cerdas.png" width="180" alt="07_glosarium_cerdas.png"/> | <img src="assets/showcase/id/08_sumber_lokal_online.png" width="180" alt="08_sumber_lokal_online.png"/> |
+| <img src="assets/showcase/id/09_ekstensi_ringan.png" width="180" alt="09_ekstensi_ringan.png"/> | <img src="assets/showcase/id/10_sinkronisasi_tracker.png" width="180" alt="10_sinkronisasi_tracker.png"/> | <img src="assets/showcase/id/11_tema_latar_belakang.png" width="180" alt="11_tema_latar_belakang.png"/> | <img src="assets/showcase/id/12_pengaturan_lengkap.png" width="180" alt="12_pengaturan_lengkap.png"/> |
