@@ -147,7 +147,8 @@ class MiruControlsContractTest {
         assertTrue(frame.contains("minHeight: Dp = MiruSize.Control"))
         assertTrue(frame.contains("MiruSize.StrokeFocus"))
         assertTrue(frame.contains("MiruSize.Stroke"))
-        assertTrue(frame.contains("miruCardSurface()"))
+        assertTrue(frame.contains("scheme.surfaceVariant"))
+        assertTrue(frame.contains("extra.muted.copy(alpha = 0.60f)"))
         assertFalse(frame.contains("Color(0x"))
     }
 

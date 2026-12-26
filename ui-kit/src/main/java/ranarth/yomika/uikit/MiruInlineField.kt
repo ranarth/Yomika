@@ -68,13 +68,13 @@ fun MiruInlineField(
         modifier = modifier
             .heightIn(min = compactTouchTarget(MiruSize.ControlCompact))
             .clip(shape)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .border(
                 MiruSize.Stroke,
                 when {
                     isError -> MaterialTheme.colorScheme.error
                     focused -> extra.accent
-                    else -> MaterialTheme.colorScheme.outline
+                    else -> extra.muted.copy(alpha = 0.60f)
                 },
                 shape,
             )
