@@ -2,6 +2,7 @@ package ranarth.yomika.app.features.tracker
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import ranarth.yomika.app.features.tracker.data.TrackStatus
@@ -53,13 +54,69 @@ class TrackerContractTest {
                 }
                 assertTrue(service.displayName, manifest.contains(data))
             }
-        // Comick requires a native reverse-domain scheme with the naming
-        // authority omitted (single slash, path only); the rest keep
-        // yomika://<service>-auth. TrackerConnect shows redirectUri, and
-        // TrackerOAuth sends it as redirect_uri in authorize + exchange.
+        // Android merges every <data> in one intent-filter into the
+        // cross product of schemes/hosts/paths. Comick's path must
+        // never share a filter with the host-only returns, or
+        // yomika://<service>-auth (empty path) stops matching and
+        // the browser stays on the Allow page.
+        val filters = Regex("""<intent-filter(?:\s[^>]*)?>""")
+            .split(manifest)
+            .drop(1)
+            .map { it.substringBefore("</intent-filter>") }
+        filters.forEach { filter ->
+            assertFalse(
+                "path and host in one filter: $filter",
+                filter.contains("android:path=") &&
+                    filter.contains("android:host="),
+            )
+        }
+        // Comick's host-less return (path only) trips lint's
+        // AppLinkUrlError; the suppression stays scoped to that
+        // one filter, never the host-based returns.
+        assertEquals(
+            1,
+            manifest.split("""tools:ignore="AppLinkUrlError"""").size - 1,
+        )
+        assertTrue(
+            manifest.contains(
+                """<intent-filter tools:ignore="AppLinkUrlError">""",
+            ),
+        )
+        // Comick uses a native reverse-domain scheme with the naming
+        // authority omitted (single slash, path only); MyAnimeList and
+        // the rest use yomika://<service>-auth. TrackerConnect shows
+        // redirectUri as the registration hint.
         assertEquals(
             "ranarth.yomika.app:/comick-auth",
             TrackerService.Comick.redirectUri,
+        )
+        assertEquals(
+            "yomika://myanimelist-auth",
+            TrackerService.MyAnimeList.redirectUri,
+        )
+        // Reverse-domain MAL return stays handled, manifest keeps
+        // its handler.
+        assertTrue(
+            manifest.contains(
+                "android:scheme=\"ranarth.yomika.app\" " +
+                    "android:host=\"myanimelist-auth\"",
+            ),
+        )
+        assertEquals(
+            TrackerService.MyAnimeList,
+            TrackerService.fromAuthRedirect(
+                "ranarth.yomika.app", "myanimelist-auth", null,
+            ),
+        )
+        assertEquals(
+            TrackerService.MyAnimeList,
+            TrackerService.fromAuthRedirect("yomika", "myanimelist-auth", null),
+        )
+        assertEquals(
+            null,
+            TrackerService.fromAuthRedirect(
+                "ranarth.yomika.app", null, "/myanimelist-auth",
+            ),
         )
         TrackerService.entries
             .filter {
@@ -89,6 +146,44 @@ class TrackerContractTest {
                 "ranarth.yomika.app", "comick-auth", null,
             ),
         )
+        // MAL authorize explicitly sends the plain PKCE method and
+        // registered redirect URI, in this order: client_id,
+        // code_challenge, code_challenge_method, response_type,
+        // redirect_uri. No state.
+        val mal = read(
+            "app/src/main/java/ranarth/yomika/app/features/tracker/data/TrackerData.kt",
+        )
+        val clientIdx = mal.indexOf("appendQueryParameter(\"client_id\", clientId)")
+        val challengeIdx =
+            mal.indexOf("appendQueryParameter(\"code_challenge\", verifier)")
+        val methodIdx = mal.indexOf(
+            "appendQueryParameter(\"code_challenge_method\", \"plain\")",
+        )
+        val responseIdx =
+            mal.indexOf("appendQueryParameter(\"response_type\", \"code\")")
+        val redirectIdx = mal.indexOf(
+            "appendQueryParameter(" +
+                "\"redirect_uri\", \"yomika://myanimelist-auth\")",
+        )
+        assertTrue(clientIdx in 0 until challengeIdx)
+        assertTrue(challengeIdx < methodIdx)
+        assertTrue(methodIdx < responseIdx)
+        assertTrue(responseIdx < redirectIdx)
+        assertFalse(mal.contains("appendQueryParameter(\"state\""))
+        // Token exchange repeats the exact same redirect_uri.
+        assertTrue(
+            mal.contains(
+                ".add(\"redirect_uri\", \"yomika://myanimelist-auth\")",
+            ),
+        )
+        // Tracker login opens like Mihon: ACTION_VIEW pinned to the
+        // default browser package, not a Custom Tab.
+        val connect = read(
+            "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerConnect.kt",
+        )
+        assertTrue(connect.contains("openTrackerLoginInBrowser"))
+        assertTrue(connect.contains("defaultBrowserPackageName()"))
+        assertTrue(connect.contains("setPackage(it)"))
         // Book Detail shortcut opens Select tracker, not a MAL login.
         val sheet = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerSheet.kt",

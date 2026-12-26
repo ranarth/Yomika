@@ -1,5 +1,6 @@
 package ranarth.yomika.uikit
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -55,7 +56,7 @@ fun MiruCompactTextField(
     val border = when {
         isError -> MaterialTheme.colorScheme.error
         focused -> extra.accent
-        else -> MaterialTheme.colorScheme.outlineVariant
+        else -> extra.muted.copy(alpha = if (enabled) 0.60f else 0.35f)
     }
     val description = contentDescription
     val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
@@ -78,6 +79,7 @@ fun MiruCompactTextField(
                 .fillMaxWidth()
                 .height(visualHeight)
                 .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceVariant, shape)
                 .border(MiruSize.Stroke, border, shape),
         )
         BasicTextField(

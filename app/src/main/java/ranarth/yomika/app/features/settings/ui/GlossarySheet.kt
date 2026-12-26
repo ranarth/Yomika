@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,6 +68,7 @@ import ranarth.yomika.uikit.MiruRowDivider
 import ranarth.yomika.uikit.MiruSearchField
 import ranarth.yomika.uikit.MiruSegmentedTabs
 import ranarth.yomika.uikit.MiruSpace
+import ranarth.yomika.uikit.MiruSwitch
 import ranarth.yomika.uikit.MiruTextField
 
 // Glossary management: one storage (AppSettings.glossary global +
@@ -338,7 +338,7 @@ private fun GlossaryTermEditorSheet(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Switch(checked = preserve, onCheckedChange = { preserve = it })
+                MiruSwitch(checked = preserve, onCheckedChange = { preserve = it })
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -346,7 +346,7 @@ private fun GlossaryTermEditorSheet(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Switch(checked = caseSensitive, onCheckedChange = { caseSensitive = it })
+                MiruSwitch(checked = caseSensitive, onCheckedChange = { caseSensitive = it })
             }
             MiruTextField(
                 value = note,

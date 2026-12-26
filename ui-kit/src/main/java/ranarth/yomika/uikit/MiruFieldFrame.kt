@@ -34,15 +34,20 @@ internal fun MiruFieldFrame(
     // slim near-rectangle.
     val shape = if (pill) RoundedCornerShape(50) else RoundedCornerShape(MiruRadius.Xl)
     val stroke = if (isError || focused) MiruSize.StrokeFocus else MiruSize.Stroke
+    // Idle border/fill must read against the host surface: on the light
+    // glass themes outlineVariant and the card surface are both white, so a
+    // field on a white modal vanished. Muted ink border + the tinted
+    // surfaceVariant fill stay visible in light, dark and glass.
     val borderColor = when {
         isError -> scheme.error
         focused && enabled -> extra.accent
-        else -> scheme.outlineVariant
+        enabled -> extra.muted.copy(alpha = 0.60f)
+        else -> extra.muted.copy(alpha = 0.35f)
     }
     val fill = when {
         !plate -> Color.Transparent
-        enabled -> miruCardSurface()
-        else -> miruCardSurface().copy(alpha = 0.12f)
+        enabled -> scheme.surfaceVariant
+        else -> scheme.surfaceVariant.copy(alpha = 0.45f)
     }
     Row(
         modifier = modifier

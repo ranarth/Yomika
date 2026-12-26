@@ -34,6 +34,13 @@
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />
         </intent>
+        <!-- Tracker login resolves the default browser to pin the
+             authorize page to it (Mihon forceDefaultBrowser). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
     </queries>
     <!-- Settings → Network: real system opt-out dialog, never a local flag. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -59,8 +66,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- Tracker OAuth returns: yomika://<service>-auth, except
-                 Comick which requires a reverse-domain scheme with the
-                 naming authority omitted (path only, no host). -->
+                 Comick (reverse-domain scheme, path only, no host).
+                 MyAnimeList's reverse-domain
+                 ranarth.yomika.app://myanimelist-auth return stays
+                 handled for compatibility.
+                 Each shape gets its OWN intent-filter: Android merges
+                 every <data> in one filter into the cross product of
+                 schemes, hosts and paths, so Comick's path in the
+                 host filter made yomika://<service>-auth (no path)
+                 fail to match and the browser stayed on the Allow
+                 page. Mihon splits Comick the same way. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -70,8 +85,26 @@
                 <data android:scheme="yomika" android:host="shikimori-auth" />
                 <data android:scheme="yomika" android:host="bangumi-auth" />
                 <data android:scheme="yomika" android:host="hikka-auth" />
-                <data android:scheme="ranarth.yomika.app" android:path="/comick-auth" />
                 <data android:scheme="yomika" android:host="mangabaka-auth" />
+            </intent-filter>
+            <!-- Comick's registered redirect is
+                 ranarth.yomika.app:/comick-auth: reverse-domain
+                 scheme, no naming authority, so the return URI has
+                 a path and NO host. Lint's AppLinkUrlError assumes
+                 a path needs a host, but adding android:host here
+                 would stop the host-less return from matching, so
+                 the error is suppressed on this filter only. -->
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ranarth.yomika.app" android:path="/comick-auth" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ranarth.yomika.app" android:host="myanimelist-auth" />
             </intent-filter>
         </activity>
 

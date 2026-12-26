@@ -49,8 +49,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,7 +62,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -83,6 +80,7 @@ import ranarth.yomika.app.R
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.MiruSize
 import ranarth.yomika.uikit.MiruSpace
+import ranarth.yomika.uikit.MiruSwitch
 import ranarth.yomika.uikit.AppBottomSheet
 import ranarth.yomika.uikit.ChipRail
 import ranarth.yomika.uikit.MiruActionRow
@@ -1131,20 +1129,9 @@ private fun InstalledRow(
                                     .compactTouchTarget(MiruSize.ControlCompactLarge),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Switch(
-                                    modifier = Modifier.scale(0.82f),
+                                MiruSwitch(
                                     checked = plugin.enabled,
                                     onCheckedChange = null,
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = extra.onAccent,
-                                        checkedTrackColor = extra.accent,
-                                        checkedBorderColor = extra.accent,
-                                        checkedIconColor = extra.onAccent,
-                                        uncheckedThumbColor = extra.muted,
-                                        uncheckedTrackColor = extra.muted.copy(alpha = 0.32f),
-                                        uncheckedBorderColor = extra.muted.copy(alpha = 0.55f),
-                                        uncheckedIconColor = extra.muted,
-                                    ),
                                 )
                             }
                         }

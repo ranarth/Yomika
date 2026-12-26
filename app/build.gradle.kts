@@ -24,7 +24,7 @@ val signingProperties = Properties().apply {
 // suffix ("1.0.0-rc1"). versionCode is derived from it, so the two can never
 // disagree; a prerelease keeps the code of its final build, which only matters
 // for sideloaded builds (GitHub releases, never Play).
-val appVersionName = "1.3.0"
+val appVersionName = "1.3.1"
 
 // MAJOR*10000 + MINOR*100 + PATCH: 1.0.0 -> 10000, 1.2.3 -> 10203.
 val appVersionCode = appVersionName.substringBefore('-').split('.').let { parts ->
@@ -56,7 +56,7 @@ android {
         // no secret); -PMAL_CLIENT_ID=... or env can still override it.
         val malClientId = providers.gradleProperty("MAL_CLIENT_ID").orNull
             ?: System.getenv("MAL_CLIENT_ID")
-            ?: "b54d9ae4577050e99b2447fce1e2dd1d"
+            ?: "b2c48be88b00be052e53f6bff86a2b36"
         buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
         // AniList OAuth client id (implicit grant, redirect
         // yomika://anilist-auth; no secret). Public client id of the

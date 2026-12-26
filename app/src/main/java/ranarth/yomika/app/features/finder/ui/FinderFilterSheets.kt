@@ -15,8 +15,6 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +31,7 @@ import ranarth.yomika.app.R
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.MiruSize
 import ranarth.yomika.uikit.MiruSpace
+import ranarth.yomika.uikit.MiruSwitch
 import ranarth.yomika.uikit.AppBottomSheet
 import ranarth.yomika.uikit.MiruButton
 import ranarth.yomika.uikit.MiruButtonStyle
@@ -236,31 +234,10 @@ fun BrowseFilterSheet(
                                 )
                             }
                         }
-                        Switch(
-                            modifier = Modifier.scale(0.82f),
+                        MiruSwitch(
                             checked = source.pinned,
                             onCheckedChange = null,
                             enabled = pinningId == null,
-                            // Same pair as SettingsSwitchRow: accent/onAccent
-                            // when on, muted ink when off. No primary/accent
-                            // mismatch on photo palettes.
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = extra.onAccent,
-                                checkedTrackColor = extra.accent,
-                                checkedBorderColor = extra.accent,
-                                checkedIconColor = extra.onAccent,
-                                uncheckedThumbColor = extra.muted,
-                                uncheckedTrackColor = extra.muted.copy(alpha = 0.32f),
-                                uncheckedBorderColor = extra.muted.copy(alpha = 0.55f),
-                                uncheckedIconColor = extra.muted,
-                                disabledCheckedThumbColor = extra.onAccent.copy(alpha = 0.70f),
-                                disabledCheckedTrackColor = extra.accent.copy(alpha = 0.40f),
-                                disabledCheckedBorderColor = extra.accent.copy(alpha = 0.40f),
-                                disabledCheckedIconColor = extra.onAccent.copy(alpha = 0.50f),
-                                disabledUncheckedThumbColor = extra.muted.copy(alpha = 0.60f),
-                                disabledUncheckedTrackColor = extra.muted.copy(alpha = 0.22f),
-                                disabledUncheckedBorderColor = extra.muted.copy(alpha = 0.40f),
-                            ),
                         )
                     }
                 }

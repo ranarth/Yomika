@@ -20,6 +20,7 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.SecureRandom
+import java.util.Base64
 import java.util.concurrent.TimeUnit
 import kotlin.math.round
 import kotlin.math.roundToInt
@@ -326,10 +327,13 @@ object TrackerStore {
     private fun stateKey(service: TrackerService) = "${service.id}_oauth_state"
 
     internal fun savePendingAuth(service: TrackerService, verifier: String, state: String) {
+        // commit(), not apply(): the browser takes over next and Android
+        // may kill our process before an async apply() reaches disk,
+        // which would lose the verifier and fail the return.
         prefs?.edit()
             ?.putString(verifierKey(service), verifier)
             ?.putString(stateKey(service), state)
-            ?.apply()
+            ?.commit()
     }
 
     internal fun pendingAuth(service: TrackerService, state: String?): String? {
@@ -340,19 +344,34 @@ object TrackerStore {
 
     internal fun saveError(message: String) = update { it.copy(lastError = message) }
 
-    /** Builds the authorize URL and stashes verifier+state for the return. */
+    /** Builds the authorize URL and stashes the verifier for the return. */
     fun beginLogin(): String? {
         if (!clientIdConfigured) return null
-        val verifier = randomToken(64)
-        val state = randomToken(24)
-        savePendingAuth(TrackerService.MyAnimeList, verifier, state)
+        val verifier = generateCodeVerifier()
+        // No state: Mihon's MAL login sends none, and the stored
+        // verifier is the proof the return belongs to this login.
+        savePendingAuth(TrackerService.MyAnimeList, verifier, "")
+        // Send the plain PKCE method and the registered redirect URI
+        // explicitly so MAL knows where to return after Allow. The
+        // token exchange below repeats the same redirect_uri.
         return Uri.parse("https://myanimelist.net/v1/oauth2/authorize").buildUpon()
-            .appendQueryParameter("response_type", "code")
             .appendQueryParameter("client_id", clientId)
             .appendQueryParameter("code_challenge", verifier)
             .appendQueryParameter("code_challenge_method", "plain")
-            .appendQueryParameter("state", state)
+            .appendQueryParameter("response_type", "code")
+            .appendQueryParameter("redirect_uri", "yomika://myanimelist-auth")
             .build().toString()
+    }
+
+    /**
+     * Mihon's PkceUtil.generateCodeVerifier: 50 secure-random bytes,
+     * base64url without padding (67 chars, alphabet A-Za-z0-9-_).
+     * MAL only supports the plain challenge, so challenge == verifier.
+     */
+    internal fun generateCodeVerifier(): String {
+        val bytes = ByteArray(50)
+        SecureRandom().nextBytes(bytes)
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }
 
     internal fun pendingVerifier(state: String?): String? =
@@ -419,6 +438,29 @@ object TrackerStore {
 
 class MalException(message: String) : Exception(message)
 
+/**
+ * Human-readable MAL HTTP error for the Tracker settings UI. MAL OAuth
+ * failures carry `error` plus `error_description`/`message`/`hint`
+ * (e.g. invalid_grant / redirect_uri mismatch); surfacing all of them
+ * turns a bare "HTTP 400" screenshot into a diagnosable reason. Falls
+ * back to the raw body (truncated) when it is not the expected JSON.
+ */
+internal fun malHttpError(code: Int, body: String): String {
+    // Regex, not JSONObject, so this stays unit-testable on the JVM
+    // (android org.json is stubbed in unit tests).
+    val detail = listOf("error", "error_description", "message", "hint")
+        .mapNotNull { key ->
+            Regex(""""$key"\s*:\s*"((?:\\.|[^"\\])*)"""")
+                .find(body)?.groupValues?.get(1)
+                ?.replace("\\\"", "\"")?.replace("\\/", "/")
+                ?.trim()?.takeIf { it.isNotBlank() }
+        }
+        .distinct()
+        .joinToString(": ")
+        .ifBlank { body.trim().replace(Regex("\\s+"), " ").take(300) }
+    return "MyAnimeList HTTP $code" + if (detail.isBlank()) "" else ": $detail"
+}
+
 object MalApi {
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -426,18 +468,28 @@ object MalApi {
         .build()
     private val refreshMutex = Mutex()
 
-    /** OAuth return (`yomika://myanimelist-auth?code=…&state=…`). */
+    /** OAuth return (`yomika://myanimelist-auth?code=…`). */
     suspend fun handleAuthRedirect(uri: Uri): Result<String> = runCatching {
-        val code = uri.getQueryParameter("code")
-            ?: throw MalException(uri.getQueryParameter("error") ?: "missing code")
+        val code = uri.getQueryParameter("code") ?: throw MalException(
+            listOfNotNull(
+                uri.getQueryParameter("error"),
+                uri.getQueryParameter("error_description"),
+                uri.getQueryParameter("message"),
+            ).filter { it.isNotBlank() }.joinToString(": ")
+                .ifBlank { "MyAnimeList login failed: missing code" },
+        )
         val verifier = TrackerStore.pendingVerifier(uri.getQueryParameter("state"))
-            ?: throw MalException("state mismatch")
+            ?: throw MalException(
+                "MyAnimeList login failed: state mismatch " +
+                    "(try logging in again from this app)",
+            )
         val tokens = tokenRequest(
             FormBody.Builder()
                 .add("client_id", TrackerStore.clientId)
                 .add("code", code)
                 .add("code_verifier", verifier)
                 .add("grant_type", "authorization_code")
+                .add("redirect_uri", "yomika://myanimelist-auth")
                 .build(),
         )
         val username = fetchUsername(tokens.first)
@@ -587,7 +639,7 @@ object MalApi {
         return try {
             execute(build(validAccessToken()))
         } catch (e: MalException) {
-            if (e.message?.startsWith("HTTP 401") == true) {
+            if (e.message?.contains("HTTP 401") == true) {
                 execute(build(validAccessToken(forceRefresh = true)))
             } else {
                 throw e
@@ -599,13 +651,7 @@ object MalApi {
         client.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
-                val detail = runCatching {
-                    val json = JSONObject(body)
-                    json.optString("error").ifBlank { json.optString("message") }
-                }.getOrDefault("")
-                throw MalException(
-                    "HTTP ${response.code}" + if (detail.isBlank()) "" else ": $detail",
-                )
+                throw MalException(malHttpError(response.code, body))
             }
             body
         }

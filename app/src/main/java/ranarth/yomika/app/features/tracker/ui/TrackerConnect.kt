@@ -1,7 +1,10 @@
 package ranarth.yomika.app.features.tracker.ui
 
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +99,7 @@ fun TrackerConnectDialog(
         if (url == null) {
             error = resources.getString(R.string.trk_client_missing)
         } else {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            context.openTrackerLoginInBrowser(url)
             onDismiss()
         }
     }
@@ -174,7 +177,7 @@ fun TrackerConnectDialog(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    ServiceBadge(service.badge, Color(service.brandColor))
+                    ServiceBadge(service)
                     Text(
                         stringResource(R.string.trk_login_service, service.displayName),
                         style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold),
@@ -339,4 +342,36 @@ fun TrackerConnectDialog(
             }
         }
     }
+}
+
+/**
+ * Mihon's tracker login opening (Context.openInBrowser with
+ * forceDefaultBrowser = true): a plain ACTION_VIEW, but pinned to the
+ * default browser's package so verified app links / in-app handlers
+ * cannot intercept the authorize page. Not a Custom Tab.
+ */
+internal fun Context.openTrackerLoginInBrowser(url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        defaultBrowserPackageName()?.let { setPackage(it) }
+    }
+    startActivity(intent)
+}
+
+private fun Context.defaultBrowserPackageName(): String? {
+    val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("http://"))
+    val resolveInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        packageManager.resolveActivity(
+            browserIntent,
+            PackageManager.ResolveInfoFlags.of(
+                PackageManager.MATCH_DEFAULT_ONLY.toLong(),
+            ),
+        )
+    } else {
+        @Suppress("DEPRECATION")
+        packageManager.resolveActivity(
+            browserIntent,
+            PackageManager.MATCH_DEFAULT_ONLY,
+        )
+    }
+    return resolveInfo?.activityInfo?.packageName
 }

@@ -28,8 +28,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -111,7 +108,6 @@ fun SettingsSwitchRow(
     enabled: Boolean = true,
     horizontalPadding: Dp = MiruPad.CardH,
 ) {
-    val extra = LocalMiruExtraColors.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
@@ -129,33 +125,10 @@ fun SettingsSwitchRow(
             .defaultMinSize(minHeight = MiruSize.Row)
     ) {
         RowTexts(title, subtitle, Modifier.weight(1f), enabled)
-        Switch(
-            // Stitch switches are slimmer than Material's default 52x32.
-            modifier = Modifier.scale(0.82f),
+        MiruSwitch(
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,
-            // The theme's muted ink keeps the off state readable on every
-            // palette: a solid thumb, a tinted track and a stronger border.
-            // On keeps the card accent, disabled dims the same pair instead of
-            // falling back to Material's near-invisible outline.
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = extra.onAccent,
-                checkedTrackColor = extra.accent,
-                checkedBorderColor = extra.accent,
-                checkedIconColor = extra.onAccent,
-                uncheckedThumbColor = extra.muted,
-                uncheckedTrackColor = extra.muted.copy(alpha = 0.32f),
-                uncheckedBorderColor = extra.muted.copy(alpha = 0.55f),
-                uncheckedIconColor = extra.muted,
-                disabledCheckedThumbColor = extra.onAccent.copy(alpha = 0.70f),
-                disabledCheckedTrackColor = extra.accent.copy(alpha = 0.40f),
-                disabledCheckedBorderColor = extra.accent.copy(alpha = 0.40f),
-                disabledCheckedIconColor = extra.onAccent.copy(alpha = 0.50f),
-                disabledUncheckedThumbColor = extra.muted.copy(alpha = 0.60f),
-                disabledUncheckedTrackColor = extra.muted.copy(alpha = 0.22f),
-                disabledUncheckedBorderColor = extra.muted.copy(alpha = 0.40f),
-            ),
         )
     }
 }

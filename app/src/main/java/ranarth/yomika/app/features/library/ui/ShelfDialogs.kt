@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,6 +24,7 @@ import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.AppBottomSheet
 import ranarth.yomika.app.features.library.domain.Shelf
 import ranarth.yomika.uikit.MiruTextField
+import ranarth.yomika.uikit.MiruSwitch
 
 // Name entry for create + edit, built on the bottom-sheet standard: title +
 // description, roomy field, the skip-updates switch, and the sticky footer
@@ -147,8 +146,7 @@ fun SkipUpdatesRow(
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Switch(
-            modifier = Modifier.scale(0.82f),
+        MiruSwitch(
             checked = checked,
             onCheckedChange = onChecked,
         )

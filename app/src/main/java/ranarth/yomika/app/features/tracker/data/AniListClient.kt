@@ -21,10 +21,10 @@ object AniListClient : TrackerClient {
     override fun beginLogin(): String? {
         val clientId = TrackerStore.clientIdFor(service)
         if (clientId.isBlank()) return null
-        return Uri.parse("https://anilist.co/api/v2/oauth/authorize").buildUpon()
-            .appendQueryParameter("client_id", clientId)
-            .appendQueryParameter("response_type", "token")
-            .build().toString()
+        return oauthAuthorizeUrl(
+            "https://anilist.co/api/v2/oauth/authorize",
+            linkedMapOf("client_id" to clientId, "response_type" to "token"),
+        )
     }
 
     override suspend fun handleAuthRedirect(uri: Uri): Result<String> = runCatching {
