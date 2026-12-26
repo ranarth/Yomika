@@ -8,7 +8,9 @@ on:
 
 permissions:
   contents: read
-
+env:
+  BANGUMI_CLIENT_SECRET: ${{ secrets.BANGUMI_CLIENT_SECRET }}
+  
 jobs:
   debug-apk:
     name: Build debug APKs
