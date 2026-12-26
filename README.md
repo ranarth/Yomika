@@ -1,5 +1,5 @@
 <div align="center">
-<img src="assets/yomika-banner.png" alt="Yomika — Manga & Light Novels, Translated In-App" width="100%"/>
+<img src="assets/showcase/en/00_cover_banner_1024_500.png" alt="Yomika — Manga & Light Novels, Translated In-App" width="100%"/>
 </div>
 
 <div align="center">
@@ -52,8 +52,9 @@ English · [Bahasa Indonesia](README.id.md)
 
 ## Screenshots
 
-| <img src="assets/showcase/01_meet_yomika.png" width="160" alt="01_meet_yomika.png"/> | <img src="assets/showcase/02_organized_library.png" width="160" alt="02_organized_library.png"/> | <img src="assets/showcase/03_manga_comics.png" width="160" alt="03_manga_comics.png"/> | <img src="assets/showcase/04_instant_translation.png" width="160" alt="04_instant_translation.png"/> | <img src="assets/showcase/05_per_book_tools.png" width="160" alt="05_per_book_tools.png"/> |
-| <img src="assets/showcase/06_book_glossary.png" width="160" alt="06_book_glossary.png"/> | <img src="assets/showcase/07_global_glossary.png" width="160" alt="07_global_glossary.png"/> | <img src="assets/showcase/08_local_sources.png" width="160" alt="08_local_sources.png"/> | <img src="assets/showcase/09_lightweight_plugins.png" width="160" alt="09_lightweight_plugins.png"/> | <img src="assets/showcase/10_custom_reader_api.png" width="160" alt="10_custom_reader_api.png"/> |
+| <img src="assets/showcase/en/01_meet_yomika.png" width="180" alt="01_meet_yomika.png"/> | <img src="assets/showcase/en/02_unified_library.png" width="180" alt="02_unified_library.png"/> | <img src="assets/showcase/en/03_series_hub_book_tools.png" width="180" alt="03_series_hub_book_tools.png"/> | <img src="assets/showcase/en/04_manga_webtoon_reader.png" width="180" alt="04_manga_webtoon_reader.png"/> |
+| <img src="assets/showcase/en/05_light_novel_reader.png" width="180" alt="05_light_novel_reader.png"/> | <img src="assets/showcase/en/06_instant_translation_api.png" width="180" alt="06_instant_translation_api.png"/> | <img src="assets/showcase/en/07_smart_glossary.png" width="180" alt="07_smart_glossary.png"/> | <img src="assets/showcase/en/08_local_online_sources.png" width="180" alt="08_local_online_sources.png"/> |
+| <img src="assets/showcase/en/09_lightweight_extensions.png" width="180" alt="09_lightweight_extensions.png"/> | <img src="assets/showcase/en/10_progress_trackers.png" width="180" alt="10_progress_trackers.png"/> | <img src="assets/showcase/en/11_themes_backgrounds.png" width="180" alt="11_themes_backgrounds.png"/> | <img src="assets/showcase/en/12_clean_settings.png" width="180" alt="12_clean_settings.png"/> | <img src="assets/showcase/07_global_glossary.png" width="160" alt="07_global_glossary.png"/> | <img src="assets/showcase/08_local_sources.png" width="160" alt="08_local_sources.png"/> | <img src="assets/showcase/09_lightweight_plugins.png" width="160" alt="09_lightweight_plugins.png"/> | <img src="assets/showcase/10_custom_reader_api.png" width="160" alt="10_custom_reader_api.png"/> |
 
 ## License
 
