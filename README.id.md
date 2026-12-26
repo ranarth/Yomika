@@ -42,7 +42,7 @@ Pembaca novel, manga, dan video gratis dan open source untuk Android, dengan ter
 
 ## Tambahan di Yomika
 
-- Tampilan modern yang dirombak di seluruh aplikasi, tema aslinya dipertahankan
+- Tampilan modern yang dirombak di seluruh aplikasi, dengan 24 tema sendiri: palet terang dan gelap yang lembut, plus Frosted Glass dan Dark Glass gaya iOS. Mode System mengikuti ponselmu di antara dua tema glass itu, dan Custom membuat tema dari latar belakang pilihanmu sendiri
 - Response JSON path dan tombol Test model untuk penyedia terjemahan OpenAI-compatible
 - Log terjemahan gaya MiruProxy untuk semua penyedia: model, API key tersamar, status, dan durasi, dikelompokkan per sesi bab
 - Cache terjemahan parsial yang bisa dilanjutkan: kalau sebagian bab gagal, pengulangan hanya menerjemahkan potongan yang kurang; terjemahan yang sudah selesai tidak pernah terhapus saat cache dibersihkan, dan masa berlakunya bisa diatur (20 menit sampai 3 hari)

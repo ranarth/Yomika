@@ -42,7 +42,7 @@ English · [Bahasa Indonesia](README.id.md)
 
 ## What Yomika adds
 
-- The whole interface was redesigned. The original themes are still there if you prefer them
+- The whole interface was redesigned, with 24 themes of its own: soft light and dark palettes, plus iOS-style Frosted Glass and Dark Glass. System follows your phone between the two glass themes, and Custom builds a theme around your own background
 - For the OpenAI-compatible provider: a response JSON path setting and a Test model button, so you can check your setup before translating a chapter with it
 - Translation logs in the MiruProxy style, for every provider. Each entry shows the model, a masked API key, the status and how long it took, grouped by chapter session
 - If part of a chapter fails to translate, you do not start over. Retrying only redoes the missing chunks, clearing that partial cache never deletes finished translations, and you can set how long it is kept (20 minutes to 3 days)
