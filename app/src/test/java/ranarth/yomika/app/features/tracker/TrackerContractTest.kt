@@ -89,6 +89,14 @@ class TrackerContractTest {
                 "ranarth.yomika.app", "comick-auth", null,
             ),
         )
+        // MAL authorize + token exchange both send redirect_uri
+        // explicitly (omission is a 400 once the MAL app registers
+        // more than one redirect URI).
+        val mal = read(
+            "app/src/main/java/ranarth/yomika/app/features/tracker/data/TrackerData.kt",
+        )
+        assertTrue(mal.contains("appendQueryParameter(\"redirect_uri\", REDIRECT_URI)"))
+        assertTrue(mal.contains("add(\"redirect_uri\", TrackerStore.REDIRECT_URI)"))
         // Book Detail shortcut opens Select tracker, not a MAL login.
         val sheet = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerSheet.kt",
