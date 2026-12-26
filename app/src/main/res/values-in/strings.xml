@@ -1788,9 +1788,7 @@
     <string name="dl_downloading_fmt">Mengunduh %1$d%%</string>
     <string name="book_action_source">Situs / Login</string>
     <string name="book_action_tracker_inactive">Tracker tidak aktif</string>
-    <plurals name="book_action_tracker_active">
-        <item quantity="other">%1$d tracker</item>
-    </plurals>
+    <string name="book_action_tracker_active">Tracker aktif</string>
     <string name="book_action_options_fmt">Opsi (%1$d)</string>
     <string name="book_synopsis">Sinopsis</string>
     <string name="book_stat_downloaded_fmt">%1$d terunduh</string>

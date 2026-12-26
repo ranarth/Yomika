@@ -119,7 +119,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -3617,11 +3616,7 @@ private fun ActionRow(
             MiruCompactButton(
                 icon = if (trackerCount > 0) Icons.Filled.Check else Icons.Filled.Refresh,
                 label = if (trackerCount > 0) {
-                    pluralStringResource(
-                        R.plurals.book_action_tracker_active,
-                        trackerCount,
-                        trackerCount,
-                    )
+                    stringResource(R.string.book_action_tracker_active)
                 } else {
                     stringResource(R.string.book_action_tracker_inactive)
                 },
