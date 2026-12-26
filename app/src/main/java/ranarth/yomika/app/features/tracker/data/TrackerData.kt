@@ -180,21 +180,6 @@ data class TrackerState(
  * Tokens live in a dedicated prefs file
  * that backup never touches.
  */
-/**
- * MAL authorize URL in Mihon's exact shape: only client_id,
- * code_challenge and response_type. MAL's submission page answers
- * the fuller docs shape (state + explicit redirect_uri +
- * challenge-method param) with a bare 400 for this app, while
- * Mihon's minimal shape is the proven one; redirect_uri and method
- * are optional in MAL docs (single registered redirect, plain is
- * the default and only method). Challenge == verifier (plain).
- */
-internal fun malAuthorizeUrl(clientId: String, verifier: String): String =
-    "https://myanimelist.net/v1/oauth2/authorize" +
-        "?client_id=$clientId" +
-        "&code_challenge=$verifier" +
-        "&response_type=code"
-
 object TrackerStore {
     const val REDIRECT_URI = "yomika://myanimelist-auth"
 
@@ -362,21 +347,24 @@ object TrackerStore {
     fun beginLogin(): String? {
         if (!clientIdConfigured) return null
         val verifier = randomToken(64)
-        // No state param (Mihon shape); the stored verifier is the
-        // proof the return belongs to a login started here.
-        savePendingAuth(TrackerService.MyAnimeList, verifier, "")
-        return malAuthorizeUrl(clientId, verifier)
+        val state = randomToken(24)
+        savePendingAuth(TrackerService.MyAnimeList, verifier, state)
+        // Exact shape from when MAL was the only tracker and login
+        // worked on-device: no redirect_uri param.
+        return Uri.parse("https://myanimelist.net/v1/oauth2/authorize").buildUpon()
+            .appendQueryParameter("response_type", "code")
+            .appendQueryParameter("client_id", clientId)
+            .appendQueryParameter("code_challenge", verifier)
+            .appendQueryParameter("code_challenge_method", "plain")
+            .appendQueryParameter("state", state)
+            .build().toString()
     }
 
     internal fun pendingVerifier(state: String?): String? =
         pendingAuth(TrackerService.MyAnimeList, state)
 
     internal fun randomToken(length: Int): String {
-        // Base64url alphabet only: '.' and '~' are legal PKCE characters
-        // but Android percent-encodes '~' in query values, and MAL's
-        // authorize submission answers some encoded challenges/states
-        // with a bare 400 page. Mihon's verifier is base64url too.
-        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
         val random = SecureRandom()
         return buildString(length) {
             repeat(length) { append(alphabet[random.nextInt(alphabet.length)]) }

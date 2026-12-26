@@ -90,16 +90,15 @@ class TrackerContractTest {
                 "ranarth.yomika.app", "comick-auth", null,
             ),
         )
-        // MAL authorize uses Mihon's minimal shape (no state,
-        // redirect_uri or code_challenge_method): the fuller docs
-        // shape gets a bare 400 from MAL's submission page.
+        // MAL authorize keeps the exact shape from when MAL was the
+        // only tracker and login worked on-device (no redirect_uri).
         val mal = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/data/TrackerData.kt",
         )
-        assertTrue(mal.contains("?client_id=\$clientId"))
-        assertTrue(mal.contains("&code_challenge=\$verifier"))
+        assertTrue(mal.contains("appendQueryParameter(\"response_type\", \"code\")"))
+        assertTrue(mal.contains("appendQueryParameter(\"code_challenge_method\", \"plain\")"))
+        assertTrue(mal.contains("appendQueryParameter(\"state\", state)"))
         assertFalse(mal.contains("redirect_uri=yomika"))
-        assertFalse(mal.contains("code_challenge_method"))
         // Book Detail shortcut opens Select tracker, not a MAL login.
         val sheet = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerSheet.kt",
