@@ -44,11 +44,51 @@ class TrackerContractTest {
         TrackerService.entries
             .filter { it.authKind == TrackerAuthKind.BrowserOAuth }
             .forEach { service ->
-                assertTrue(
+                val data = if (service.authPath.isNotBlank()) {
+                    "android:scheme=\"${service.authScheme}\" " +
+                        "android:path=\"${service.authPath}\""
+                } else {
+                    "android:scheme=\"${service.authScheme}\" " +
+                        "android:host=\"${service.authHost}\""
+                }
+                assertTrue(service.displayName, manifest.contains(data))
+            }
+        // Comick requires a native reverse-domain scheme with the naming
+        // authority omitted (single slash, path only); the rest keep
+        // yomika://<service>-auth. TrackerConnect shows redirectUri, and
+        // TrackerOAuth sends it as redirect_uri in authorize + exchange.
+        assertEquals(
+            "ranarth.yomika.app:/comick-auth",
+            TrackerService.Comick.redirectUri,
+        )
+        TrackerService.entries
+            .filter {
+                it.authKind == TrackerAuthKind.BrowserOAuth &&
+                    it != TrackerService.Comick
+            }
+            .forEach { service ->
+                assertEquals(
                     service.displayName,
-                    manifest.contains("android:host=\"${service.authHost}\""),
+                    "yomika://${service.authHost}",
+                    service.redirectUri,
                 )
             }
+        assertEquals(
+            TrackerService.Comick,
+            TrackerService.fromAuthRedirect(
+                "ranarth.yomika.app", null, "/comick-auth",
+            ),
+        )
+        assertEquals(
+            null,
+            TrackerService.fromAuthRedirect("yomika", "comick-auth", null),
+        )
+        assertEquals(
+            null,
+            TrackerService.fromAuthRedirect(
+                "ranarth.yomika.app", "comick-auth", null,
+            ),
+        )
         // Book Detail shortcut opens Select tracker, not a MAL login.
         val sheet = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerSheet.kt",

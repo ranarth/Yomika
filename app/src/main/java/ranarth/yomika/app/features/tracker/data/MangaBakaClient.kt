@@ -8,8 +8,9 @@ import kotlin.math.roundToInt
 
 /**
  * MangaBaka tracker: OAuth2 authorization code + S256 PKCE, public
- * native client (user registers at mangabaka.org/my/apps/new, type
- * Native App/Other, public ON, redirect yomika://mangabaka-auth).
+ * native client (registered Yomika app is the build default in
+ * BuildConfig.MANGABAKA_CLIENT_ID, redirect yomika://mangabaka-auth;
+ * a client id pasted in Tracker settings overrides it).
  * Rating is 0-100; local 0.0-10.0 score scales x10.
  */
 object MangaBakaClient : TrackerClient {

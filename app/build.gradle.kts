@@ -58,15 +58,42 @@ android {
             ?: System.getenv("MAL_CLIENT_ID")
             ?: "b54d9ae4577050e99b2447fce1e2dd1d"
         buildConfigField("String", "MAL_CLIENT_ID", "\"$malClientId\"")
+        // AniList OAuth client id (implicit grant, redirect
+        // yomika://anilist-auth; no secret). Public client id of the
+        // registered Yomika app; -PANILIST_CLIENT_ID=... or env can
+        // still override it, and a client id pasted in Tracker settings
+        // takes precedence over this default.
+        val anilistClientId = providers.gradleProperty("ANILIST_CLIENT_ID").orNull
+            ?: System.getenv("ANILIST_CLIENT_ID")
+            ?: "61586"
+        buildConfigField("String", "ANILIST_CLIENT_ID", "\"$anilistClientId\"")
+        // MangaBaka OAuth client id (authorization code + PKCE, public
+        // native client, redirect yomika://mangabaka-auth; no secret).
+        // Public client id of the registered Yomika app;
+        // -PMANGABAKA_CLIENT_ID=... or env can still override it, and a
+        // client id pasted in Tracker settings takes precedence.
+        val mangabakaClientId = providers.gradleProperty("MANGABAKA_CLIENT_ID").orNull
+            ?: System.getenv("MANGABAKA_CLIENT_ID")
+            ?: "VPUJZjDScaNQTGmmsMDxXKWeoOizwkFd"
+        buildConfigField("String", "MANGABAKA_CLIENT_ID", "\"$mangabakaClientId\"")
+        // Comick OAuth client id (authorization code + PKCE, public
+        // native client, redirect ranarth.yomika.app:/comick-auth; no
+        // secret). Public client id of the registered Yomika app;
+        // -PCOMICK_CLIENT_ID=... or env can still override it, and a
+        // client id pasted in Tracker settings takes precedence.
+        val comickClientId = providers.gradleProperty("COMICK_CLIENT_ID").orNull
+            ?: System.getenv("COMICK_CLIENT_ID")
+            ?: "qwUfJCOVzzHAOfDniAXpDCFQWnjXnULR"
+        buildConfigField("String", "COMICK_CLIENT_ID", "\"$comickClientId\"")
         // Other tracker OAuth clients: user registers their own app and
         // either pastes id/secret in Tracker settings (stored on device)
         // or a build supplies them via gradle property / env. No secrets
         // are committed.
         listOf(
-            "ANILIST_CLIENT_ID", "SHIKIMORI_CLIENT_ID", "SHIKIMORI_CLIENT_SECRET",
+            "SHIKIMORI_CLIENT_ID", "SHIKIMORI_CLIENT_SECRET",
             "BANGUMI_CLIENT_ID", "BANGUMI_CLIENT_SECRET",
             "HIKKA_CLIENT_ID", "HIKKA_CLIENT_SECRET",
-            "COMICK_CLIENT_ID", "COMICK_CLIENT_SECRET", "MANGABAKA_CLIENT_ID",
+            "COMICK_CLIENT_SECRET",
         ).forEach { name ->
             val value = providers.gradleProperty(name).orNull
                 ?: System.getenv(name) ?: ""

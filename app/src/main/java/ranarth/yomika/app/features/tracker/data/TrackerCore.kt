@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 /** How a tracker service signs the user in. */
 enum class TrackerAuthKind {
-    /** OAuth in the browser, returning via a yomika:// deep link. */
+    /** OAuth in the browser, returning via a deep link. */
     BrowserOAuth,
 
     /** Username/password exchanged once for a token; password never stored. */
@@ -40,6 +40,17 @@ enum class TrackerService(
     val registrationUrl: String = "",
     /** Deep-link host for the OAuth return, BrowserOAuth only. */
     val authHost: String = "",
+    /**
+     * Deep-link scheme for the OAuth return. Comick rejects plain
+     * app-name schemes and requires a native reverse-domain scheme.
+     */
+    val authScheme: String = "yomika",
+    /**
+     * Path-based OAuth return instead of a host. Comick requires the
+     * naming authority omitted: ranarth.yomika.app:/comick-auth
+     * (single slash, no host).
+     */
+    val authPath: String = "",
 ) {
     MangaBaka(
         "mangabaka", "MangaBaka", "MB", 0xFF2E7D6B,
@@ -97,19 +108,35 @@ enum class TrackerService(
         TrackerAuthKind.BrowserOAuth,
         needsClientId = true,
         registrationUrl = "https://comick.dev/developers/apps",
-        authHost = "comick-auth",
+        authScheme = "ranarth.yomika.app",
+        authPath = "/comick-auth",
     ),
     ;
 
     /** Redirect URI registered with the service for BrowserOAuth. */
-    val redirectUri: String get() = "yomika://$authHost"
+    val redirectUri: String
+        get() = if (authPath.isNotBlank()) {
+            "$authScheme:$authPath"
+        } else {
+            "$authScheme://$authHost"
+        }
 
     companion object {
         fun fromId(id: String?): TrackerService =
             entries.firstOrNull { it.id == id } ?: MyAnimeList
 
-        fun fromAuthHost(host: String?): TrackerService? =
-            entries.firstOrNull { it.authHost.isNotBlank() && it.authHost == host }
+        fun fromAuthRedirect(
+            scheme: String?,
+            host: String?,
+            path: String?,
+        ): TrackerService? = entries.firstOrNull {
+            it.authScheme == scheme &&
+                if (it.authPath.isNotBlank()) {
+                    it.authPath == path
+                } else {
+                    it.authHost.isNotBlank() && it.authHost == host
+                }
+        }
     }
 }
 
@@ -139,7 +166,7 @@ interface TrackerClient {
     /** BrowserOAuth: authorize URL to open, or null if not configured. */
     fun beginLogin(): String? = null
 
-    /** BrowserOAuth: handle the yomika:// return. */
+    /** BrowserOAuth: handle the deep-link return. */
     suspend fun handleAuthRedirect(uri: Uri): Result<String> =
         Result.failure(TrackerException("unsupported"))
 

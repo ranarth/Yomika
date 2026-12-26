@@ -100,13 +100,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openFromIntent(intent: android.content.Intent?) {
-        // Tracker OAuth return (yomika://<service>-auth).
+        // Tracker OAuth return (yomika://<service>-auth; Comick uses the
+        // path-based ranarth.yomika.app:/comick-auth, no host).
         val data = intent?.data
-        val trackerService = if (data?.scheme == "yomika") {
-            TrackerService.fromAuthHost(data.host)
-        } else {
-            null
-        }
+        val trackerService = TrackerService.fromAuthRedirect(
+            data?.scheme, data?.host, data?.path,
+        )
         if (data != null && trackerService != null) {
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                 TrackerClients.client(trackerService)?.handleAuthRedirect(data)

@@ -6,9 +6,11 @@ import kotlin.math.roundToInt
 
 /**
  * AniList tracker: OAuth2 implicit grant (mobile flow, no secret),
- * user registers their own client at anilist.co/settings/developer with
- * redirect yomika://anilist-auth; token returns in the URL fragment and
- * lasts ~1 year with no refresh. GraphQL API; scoreRaw is 0-100, so the
+ * registered Yomika client id ships as the build default
+ * (BuildConfig.ANILIST_CLIENT_ID, redirect yomika://anilist-auth) and a
+ * client id pasted in Tracker settings overrides it; token returns in
+ * the URL fragment and lasts ~1 year with no refresh. GraphQL API;
+ * scoreRaw is 0-100, so the
  * local 0.0-10.0 decimal score syncs exactly (8.5 -> 85).
  */
 object AniListClient : TrackerClient {

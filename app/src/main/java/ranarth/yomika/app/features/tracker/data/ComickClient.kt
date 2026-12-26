@@ -8,9 +8,11 @@ import kotlin.math.roundToInt
 
 /**
  * Comick (comick.dev) tracker: OAuth2 authorization code + S256 PKCE,
- * public native client (user registers their own app at
- * comick.dev/developers/apps, enables library writes, redirect
- * yomika://comick-auth). Access token 15 min, rotating refresh 30 days.
+ * public native client (registered Yomika app with library writes
+ * enabled; client id defaults in build config, redirect
+ * ranarth.yomika.app:/comick-auth — Comick requires a native
+ * reverse-domain scheme with the naming authority omitted).
+ * Access token 15 min, rotating refresh 30 days.
  * No dates on Comick; rating integer 1-10.
  */
 object ComickClient : TrackerClient {
