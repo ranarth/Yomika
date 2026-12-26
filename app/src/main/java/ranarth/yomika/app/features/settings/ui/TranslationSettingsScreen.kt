@@ -285,6 +285,8 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_gemini_model_tip),
                     )
                     ModelChips(models = GeminiModels, selected = s.geminiModel, onPick = { s.geminiModel = it })
+                    MiruRowDivider()
+                    DeepThinkingRow()
                 }
             }
             TranslationProviderOption.OpenAi -> item(key = "openai") {
@@ -334,6 +336,8 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_openai_model_tip),
                     )
                     ModelChips(models = OpenAiModels, selected = s.openAiModel, onPick = { s.openAiModel = it })
+                    MiruRowDivider()
+                    DeepThinkingRow()
                 }
             }
             TranslationProviderOption.OpenAiCompatible -> item(key = "openai_compatible") {
@@ -391,6 +395,29 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_response_path_tip),
                     )
                     MiruRowDivider()
+                    DeepThinkingRow()
+                    MiruRowDivider()
+                    SettingsTextField(
+                        label = stringResource(R.string.st_tr_translation_tuning),
+                        value = s.translationTuningExtraBody,
+                        onChange = { s.translationTuningExtraBody = it },
+                        placeholder = "{\"temperature\": 0.3}",
+                        tip = stringResource(R.string.st_tr_translation_tuning_tip),
+                        error = if (
+                            s.translationTuningExtraBody.isNotBlank() &&
+                            runCatching {
+                                org.json.JSONObject(s.translationTuningExtraBody.trim())
+                            }.isFailure
+                        ) {
+                            stringResource(R.string.st_tr_translation_tuning_invalid)
+                        } else {
+                            null
+                        },
+                        singleLine = false,
+                        minLines = 2,
+                        maxLines = 5,
+                    )
+                    MiruRowDivider()
                     OpenAiCompatibleTestRow()
                 }
             }
@@ -417,6 +444,8 @@ fun TranslationSettingsScreen(
                         onChange = { s.anthropicModel = it },
                         tip = stringResource(R.string.st_tr_anthropic_model_tip),
                     )
+                    MiruRowDivider()
+                    DeepThinkingRow()
                 }
             }
             TranslationProviderOption.DeepL -> item(key = "deepl") {
@@ -786,6 +815,44 @@ fun TranslationSettingsScreen(
 }
 
 @Composable
+@Composable
+private fun DeepThinkingRow() {
+    val s = AppSettings
+    val extra = LocalMiruExtraColors.current
+    Column(
+        modifier = Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+    ) {
+        Text(
+            text = stringResource(R.string.st_tr_deep_thinking),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            text = stringResource(R.string.st_tr_deep_thinking_tip),
+            style = MaterialTheme.typography.bodySmall,
+            color = extra.muted,
+        )
+    }
+    MiruChipFlow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MiruSpace.L)
+            .padding(bottom = MiruSpace.M),
+    ) {
+        MiruFilterChip(
+            selected = s.deepThinkingEffort.isBlank(),
+            onClick = { s.deepThinkingEffort = "" },
+            label = stringResource(R.string.st_off),
+        )
+        listOf("low" to "Low", "medium" to "Medium", "high" to "High").forEach { (value, label) ->
+            MiruFilterChip(
+                selected = s.deepThinkingEffort == value,
+                onClick = { s.deepThinkingEffort = value },
+                label = label,
+            )
+        }
+    }
+}
+
 private fun ModelChips(models: List<String>, selected: String, onPick: (String) -> Unit) {
     MiruChipFlow(
         modifier = Modifier
@@ -951,6 +1018,8 @@ private fun OpenAiCompatibleTestRow() {
         s.openAiCompatibleModel,
         s.openAiCompatibleResponsePath,
         s.openAiCompatibleKeys,
+        s.deepThinkingEffort,
+        s.translationTuningExtraBody,
     )
     androidx.compose.runtime.LaunchedEffect(configKey) {
         result = null

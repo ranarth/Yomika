@@ -30,6 +30,12 @@ data class ChapterTranslationConfig(
  * compatible translation rows for the same chapter.
  */
 object ChapterTranslationPlanner {
+    private val LLM_PROVIDERS = setOf(
+        ProviderId.GEMINI,
+        ProviderId.OPENAI,
+        ProviderId.OPENAI_COMPATIBLE,
+        ProviderId.ANTHROPIC,
+    )
 
     /** Cache identity for persisted reader translations; bump with the parser. */
     const val PIPELINE_VERSION = "reader-1"
@@ -87,8 +93,23 @@ object ChapterTranslationPlanner {
         val glossaryId = glossary.joinToString("\u0001") {
             "${it.source}\u0002${it.replacement}"
         }
+        // Deep Thinking / Translation Tuning change the output, so they
+        // join the cache identity for LLM providers when set.
+        val tuning = if (provider in LLM_PROVIDERS) {
+            listOf(
+                AppSettings.deepThinkingEffort.trim(),
+                if (provider == ProviderId.OPENAI_COMPATIBLE) {
+                    AppSettings.translationTuningExtraBody.trim()
+                } else {
+                    ""
+                },
+            ).filter { it.isNotEmpty() }.joinToString("\u0000")
+        } else {
+            ""
+        }
         val text = base +
             (if (path.isEmpty()) "" else "\u0000" + path) +
+            (if (tuning.isEmpty()) "" else "\u0000" + tuning) +
             (if (glossaryId.isEmpty()) "" else "\u0000" + glossaryId)
         return java.security.MessageDigest.getInstance("SHA-256")
             .digest(text.encodeToByteArray())

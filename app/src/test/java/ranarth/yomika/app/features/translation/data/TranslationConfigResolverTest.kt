@@ -74,6 +74,29 @@ class TranslationConfigResolverTest {
     }
 
     @Test
+    fun `deep thinking and translation tuning map to llm providers only`() {
+        val snapshot = TranslationSettingsSnapshot(
+            deepThinkingEffort = " high ",
+            translationTuningExtraBody = " {\"temperature\":0.3} ",
+        )
+        for (provider in listOf(
+            ProviderId.GEMINI,
+            ProviderId.OPENAI,
+            ProviderId.OPENAI_COMPATIBLE,
+            ProviderId.ANTHROPIC,
+        )) {
+            assertEquals("high", config(provider, snapshot).reasoningEffort)
+        }
+        assertEquals(
+            "{\"temperature\":0.3}",
+            config(ProviderId.OPENAI_COMPATIBLE, snapshot).extraBodyJson,
+        )
+        assertNull(config(ProviderId.OPENAI, snapshot).extraBodyJson)
+        assertNull(config(ProviderId.GOOGLE_PA, snapshot).reasoningEffort)
+        assertNull(config(ProviderId.GEMINI).reasoningEffort)
+    }
+
+    @Test
     fun `zero limits map to contract defaults`() {
         val defaults = configs(TranslationSettingsSnapshot(maxOutputTokens = 0, maxCharsPerRequest = 0))
         assertTrue(defaults.all { it.maxOutputTokens == null })

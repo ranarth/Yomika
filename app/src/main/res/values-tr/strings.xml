@@ -1864,6 +1864,11 @@
     <string name="st_manga_engine_stage_unknown">no stage recorded</string>
     <string name="st_tr_response_path">Yanıt yolu</string>
     <string name="st_tr_response_path_tip">Çevrilen metnin JSON yanıtında nerede olduğu, örn. choices[0].message.content. Boş = otomatik.</string>
+    <string name="st_tr_deep_thinking">Deep Thinking</string>
+    <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
+    <string name="st_tr_translation_tuning">Translation Tuning</string>
+    <string name="st_tr_translation_tuning_tip">Extra JSON merged into the request body, e.g. temperature or top_p. Empty = off.</string>
+    <string name="st_tr_translation_tuning_invalid">Not a valid JSON object, so it will be ignored.</string>
     <string name="st_tr_test_model">Modeli test et</string>
     <string name="st_tr_test_model_desc">Test çevirisi gönder</string>
     <string name="st_tr_test_model_not_configured">Önce uç noktayı ve modeli ayarlayın</string>

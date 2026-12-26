@@ -1056,6 +1056,11 @@
     <string name="st_tr_yandex_cloud_folder_tip">ID katalog yang memiliki sumber daya terjemahan.</string>
     <string name="st_tr_response_path">Response path</string>
     <string name="st_tr_response_path_tip">Lokasi teks terjemahan di respons JSON, mis. choices[0].message.content. Kosong = otomatis.</string>
+    <string name="st_tr_deep_thinking">Deep Thinking</string>
+    <string name="st_tr_deep_thinking_tip">Biarkan model berpikir lebih lama sebelum menerjemahkan. Lebih lambat dan memakai lebih banyak token; hanya model reasoning yang mendukungnya.</string>
+    <string name="st_tr_translation_tuning">Translation Tuning</string>
+    <string name="st_tr_translation_tuning_tip">JSON tambahan yang digabung ke body request, mis. temperature atau top_p. Kosong = mati.</string>
+    <string name="st_tr_translation_tuning_invalid">Bukan objek JSON yang valid, jadi akan diabaikan.</string>
     <string name="st_tr_test_model">Tes model</string>
     <string name="st_tr_test_model_desc">Kirim terjemahan tes</string>
     <string name="st_tr_test_model_not_configured">Isi endpoint dan model dulu</string>

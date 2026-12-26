@@ -217,6 +217,10 @@ object AppSettings {
     // TRANSLATION_OPENAI_COMPATIBLE_RESPONSE_PATH: where the translated
     // text lives in the JSON response; blank = automatic parsing.
     var openAiCompatibleResponsePath by mutableStateOf("")
+    // Deep Thinking effort ("" = off, low/medium/high) and Translation
+    // Tuning extraBody JSON for the OpenAI-compatible provider.
+    var deepThinkingEffort by mutableStateOf("")
+    var translationTuningExtraBody by mutableStateOf("")
     // TRANSLATION_ACTIVE_SYSTEM_PROMPT ("" = built-in), _MANGA_SYSTEM_PROMPT,
     // _PROMPT_PRESETS, _PROMPT_USE_ENGLISH_LOCALE
     var activePrompt by mutableStateOf("")
@@ -501,6 +505,8 @@ object AppSettings {
         yandexCloudKeys = yandexCloudKeys,
         yandexCloudFolderId = yandexCloudFolderId,
         openAiCompatibleResponsePath = openAiCompatibleResponsePath,
+        deepThinkingEffort = deepThinkingEffort,
+        translationTuningExtraBody = translationTuningExtraBody,
         activePrompt = activePrompt,
         mangaPrompt = mangaPrompt,
         promptPresets = promptPresets.toList(),
@@ -603,6 +609,8 @@ object AppSettings {
         yandexCloudKeys = settings.yandexCloudKeys
         yandexCloudFolderId = settings.yandexCloudFolderId
         openAiCompatibleResponsePath = settings.openAiCompatibleResponsePath
+        deepThinkingEffort = settings.deepThinkingEffort
+        translationTuningExtraBody = settings.translationTuningExtraBody
         activePrompt = settings.activePrompt
         mangaPrompt = settings.mangaPrompt
         promptPresets.clear()

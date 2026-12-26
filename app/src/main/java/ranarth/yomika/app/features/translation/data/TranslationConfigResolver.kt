@@ -28,6 +28,8 @@ data class TranslationSettingsSnapshot(
     val yandexCloudKeys: String = "",
     val yandexCloudFolderId: String = "",
     val openAiCompatibleResponsePath: String = "",
+    val deepThinkingEffort: String = "",
+    val translationTuningExtraBody: String = "",
     val maxOutputTokens: Int = 0,
     val timeoutSeconds: Int = 180,
     val maxAttempts: Int = 6,
@@ -58,6 +60,8 @@ fun resolveProviderConfigs(
         baseUrl: String? = null,
         folderId: String? = null,
         responsePath: String? = null,
+        reasoningEffort: String? = null,
+        extraBodyJson: String? = null,
     ): TranslationProviderConfig {
         val cap = if (provider == ProviderId.YANDEX_PA) 16 else 32
         return TranslationProviderConfig(
@@ -71,6 +75,8 @@ fun resolveProviderConfigs(
             maxCharsPerRequest = maxCharsPerRequest,
             folderId = folderId?.trimmedOrNull(),
             responsePath = responsePath?.trimmedOrNull(),
+            reasoningEffort = reasoningEffort?.trimmedOrNull(),
+            extraBodyJson = extraBodyJson?.trimmedOrNull(),
             useJsonSchema = false,
             chunkConcurrency = settings.chunkConcurrency.coerceIn(1, cap),
         )
@@ -79,12 +85,13 @@ fun resolveProviderConfigs(
     return listOf(
         config(ProviderId.GOOGLE_PA, apiKeys = settings.googlePaKeys),
         config(ProviderId.GOOGLE_FREE),
-        config(ProviderId.GEMINI, apiKeys = settings.geminiKeys, model = settings.geminiModel),
+        config(ProviderId.GEMINI, apiKeys = settings.geminiKeys, model = settings.geminiModel, reasoningEffort = settings.deepThinkingEffort),
         config(
             ProviderId.OPENAI,
             apiKeys = settings.openAiKeys,
             model = settings.openAiModel,
             baseUrl = settings.openAiBaseUrl.trim().ifBlank { OPENAI_DEFAULT_BASE_URL },
+            reasoningEffort = settings.deepThinkingEffort,
         ),
         config(
             ProviderId.OPENAI_COMPATIBLE,
@@ -92,8 +99,10 @@ fun resolveProviderConfigs(
             model = settings.openAiCompatibleModel,
             baseUrl = settings.openAiCompatibleBaseUrl,
             responsePath = settings.openAiCompatibleResponsePath,
+            reasoningEffort = settings.deepThinkingEffort,
+            extraBodyJson = settings.translationTuningExtraBody,
         ),
-        config(ProviderId.ANTHROPIC, apiKeys = settings.anthropicKeys, model = settings.anthropicModel),
+        config(ProviderId.ANTHROPIC, apiKeys = settings.anthropicKeys, model = settings.anthropicModel, reasoningEffort = settings.deepThinkingEffort),
         config(ProviderId.DEEPL, apiKeys = settings.deeplKeys),
         config(
             ProviderId.YANDEX_CLOUD,

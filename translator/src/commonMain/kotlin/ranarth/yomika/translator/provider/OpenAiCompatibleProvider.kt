@@ -19,6 +19,8 @@ import ranarth.yomika.translator.internal.boundedMap
 import ranarth.yomika.translator.internal.chunkUnitGroups
 import ranarth.yomika.translator.internal.jsonInput
 import ranarth.yomika.translator.internal.llmMaxChars
+import ranarth.yomika.translator.internal.normalizedEffort
+import ranarth.yomika.translator.internal.parseExtraBody
 import ranarth.yomika.translator.internal.parseTranslations
 import ranarth.yomika.translator.internal.renderPrompt
 import ranarth.yomika.translator.internal.splitToBudget
@@ -59,6 +61,8 @@ internal class OpenAiCompatibleProvider(
     private val maxCharsPerRequest = config.maxCharsPerRequest
     private val useJsonSchema = config.useJsonSchema
     private val responsePath = config.responsePath?.trim().orEmpty()
+    private val reasoningEffort = normalizedEffort(config.reasoningEffort)
+    private val extraBody = parseExtraBody(config.extraBodyJson)
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
     private val executor = KeyedHttpExecutor(
@@ -128,6 +132,12 @@ internal class OpenAiCompatibleProvider(
     )
 
     private fun body(model: String, prompt: String, input: String): String = buildJsonObject {
+        // Translation Tuning first: extraBody may tune sampling etc., but
+        // model/messages/response_format below always win.
+        extraBody?.forEach { (key, value) -> put(key, value) }
+        if (reasoningEffort != null && extraBody?.containsKey("reasoning_effort") != true) {
+            put("reasoning_effort", reasoningEffort)
+        }
         put("model", model)
         putJsonArray("messages") {
             add(
@@ -143,7 +153,7 @@ internal class OpenAiCompatibleProvider(
                 },
             )
         }
-        put("max_tokens", maxOutputTokens)
+        if (extraBody?.containsKey("max_tokens") != true) put("max_tokens", maxOutputTokens)
         putJsonObject("response_format") {
             if (useJsonSchema) {
                 put("type", "json_schema")

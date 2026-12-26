@@ -79,6 +79,8 @@ data class PersistedSettings(
     val yandexCloudKeys: String = "",
     val yandexCloudFolderId: String = "",
     val openAiCompatibleResponsePath: String = "",
+    val deepThinkingEffort: String = "",
+    val translationTuningExtraBody: String = "",
     val activePrompt: String = "",
     val mangaPrompt: String = "",
     val promptPresets: List<Pair<String, String>> = defaultPromptPresets,
@@ -328,6 +330,10 @@ class SettingsStore(private val values: KeyValueStore) {
             openAiCompatibleResponsePath =
                 values.getString(KEY_OPENAI_COMPATIBLE_RESPONSE_PATH)
                     ?: defaults.openAiCompatibleResponsePath,
+            deepThinkingEffort = values.getString(KEY_DEEP_THINKING_EFFORT)
+                ?: defaults.deepThinkingEffort,
+            translationTuningExtraBody = values.getString(KEY_TRANSLATION_TUNING_EXTRA_BODY)
+                ?: defaults.translationTuningExtraBody,
             activePrompt = values.getString(KEY_ACTIVE_PROMPT) ?: defaults.activePrompt,
             mangaPrompt = values.getString(KEY_MANGA_PROMPT) ?: defaults.mangaPrompt,
             promptPresets = values.getString(KEY_PROMPT_PRESETS)
@@ -475,6 +481,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_YANDEX_CLOUD_FOLDER_ID to settings.yandexCloudFolderId,
                 KEY_OPENAI_COMPATIBLE_RESPONSE_PATH to
                     settings.openAiCompatibleResponsePath,
+                KEY_DEEP_THINKING_EFFORT to settings.deepThinkingEffort,
+                KEY_TRANSLATION_TUNING_EXTRA_BODY to settings.translationTuningExtraBody,
                 KEY_ACTIVE_PROMPT to settings.activePrompt,
                 KEY_MANGA_PROMPT to settings.mangaPrompt,
                 KEY_PROMPT_PRESETS to encodePresets(settings.promptPresets),
@@ -579,6 +587,9 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_YANDEX_CLOUD_FOLDER_ID = "TRANSLATION_YANDEX_CLOUD_FOLDER_ID"
         private const val KEY_OPENAI_COMPATIBLE_RESPONSE_PATH =
             "TRANSLATION_OPENAI_COMPATIBLE_RESPONSE_PATH"
+        private const val KEY_DEEP_THINKING_EFFORT = "TRANSLATION_DEEP_THINKING_EFFORT"
+        private const val KEY_TRANSLATION_TUNING_EXTRA_BODY =
+            "TRANSLATION_TUNING_EXTRA_BODY"
         private const val KEY_ACTIVE_PROMPT = "TRANSLATION_ACTIVE_SYSTEM_PROMPT"
         private const val KEY_MANGA_PROMPT = "TRANSLATION_MANGA_SYSTEM_PROMPT"
         private const val KEY_PROMPT_PRESETS = "TRANSLATION_PROMPT_PRESETS"
