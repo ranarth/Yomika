@@ -180,6 +180,20 @@ data class TrackerState(
  * Tokens live in a dedicated prefs file
  * that backup never touches.
  */
+/**
+ * Exact MAL authorize URL (docs order). Pure string building so the
+ * shape is unit-testable: redirect_uri is percent-encoded exactly once,
+ * challenge/state are base64url and pass through unencoded.
+ */
+internal fun malAuthorizeUrl(clientId: String, verifier: String, state: String): String =
+    "https://myanimelist.net/v1/oauth2/authorize" +
+        "?response_type=code" +
+        "&client_id=$clientId" +
+        "&state=$state" +
+        "&redirect_uri=yomika%3A%2F%2Fmyanimelist-auth" +
+        "&code_challenge=$verifier" +
+        "&code_challenge_method=plain"
+
 object TrackerStore {
     const val REDIRECT_URI = "yomika://myanimelist-auth"
 
@@ -349,24 +363,18 @@ object TrackerStore {
         val verifier = randomToken(64)
         val state = randomToken(24)
         savePendingAuth(TrackerService.MyAnimeList, verifier, state)
-        return Uri.parse("https://myanimelist.net/v1/oauth2/authorize").buildUpon()
-            .appendQueryParameter("response_type", "code")
-            .appendQueryParameter("client_id", clientId)
-            // Explicit even though MAL allows omitting it with a single
-            // registered redirect: omission is a 400 once the MAL app
-            // has more than one redirect URI registered.
-            .appendQueryParameter("redirect_uri", REDIRECT_URI)
-            .appendQueryParameter("code_challenge", verifier)
-            .appendQueryParameter("code_challenge_method", "plain")
-            .appendQueryParameter("state", state)
-            .build().toString()
+        return malAuthorizeUrl(clientId, verifier, state)
     }
 
     internal fun pendingVerifier(state: String?): String? =
         pendingAuth(TrackerService.MyAnimeList, state)
 
     internal fun randomToken(length: Int): String {
-        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+        // Base64url alphabet only: '.' and '~' are legal PKCE characters
+        // but Android percent-encodes '~' in query values, and MAL's
+        // authorize submission answers some encoded challenges/states
+        // with a bare 400 page. Mihon's verifier is base64url too.
+        val alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
         val random = SecureRandom()
         return buildString(length) {
             repeat(length) { append(alphabet[random.nextInt(alphabet.length)]) }

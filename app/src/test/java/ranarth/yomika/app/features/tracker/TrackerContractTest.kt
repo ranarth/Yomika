@@ -95,7 +95,7 @@ class TrackerContractTest {
         val mal = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/data/TrackerData.kt",
         )
-        assertTrue(mal.contains("appendQueryParameter(\"redirect_uri\", REDIRECT_URI)"))
+        assertTrue(mal.contains("&redirect_uri=yomika%3A%2F%2Fmyanimelist-auth"))
         assertTrue(mal.contains("add(\"redirect_uri\", TrackerStore.REDIRECT_URI)"))
         // Book Detail shortcut opens Select tracker, not a MAL login.
         val sheet = read(
