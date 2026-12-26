@@ -66,9 +66,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- Tracker OAuth returns: yomika://<service>-auth, except
-                 Comick and MyAnimeList which use a reverse-domain scheme
-                 with the naming authority omitted (path only, no host).
-                 The legacy yomika://myanimelist-auth return stays for
+                 Comick (reverse-domain scheme, path only, no host) and
+                 MyAnimeList (reverse-domain scheme with host). The
+                 legacy yomika://myanimelist-auth return stays for
                  compatibility. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -80,7 +80,7 @@
                 <data android:scheme="yomika" android:host="bangumi-auth" />
                 <data android:scheme="yomika" android:host="hikka-auth" />
                 <data android:scheme="ranarth.yomika.app" android:path="/comick-auth" />
-                <data android:scheme="ranarth.yomika.app" android:path="/myanimelist-auth" />
+                <data android:scheme="ranarth.yomika.app" android:host="myanimelist-auth" />
                 <data android:scheme="yomika" android:host="mangabaka-auth" />
             </intent-filter>
         </activity>

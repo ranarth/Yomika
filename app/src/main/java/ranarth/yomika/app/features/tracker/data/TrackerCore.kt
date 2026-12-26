@@ -41,8 +41,8 @@ enum class TrackerService(
     /** Deep-link host for the OAuth return, BrowserOAuth only. */
     val authHost: String = "",
     /**
-     * Deep-link scheme for the OAuth return. Comick (and now MAL)
-     * use a native reverse-domain scheme.
+     * Deep-link scheme for the OAuth return. Comick and MAL use a
+     * native reverse-domain scheme.
      */
     val authScheme: String = "yomika",
     /**
@@ -67,10 +67,11 @@ enum class TrackerService(
         "mal", "MyAnimeList", "MAL", 0xFF2E51A2,
         TrackerAuthKind.BrowserOAuth,
         // Reverse-domain redirect (registered in MAL apiconfig):
-        // ranarth.yomika.app:/myanimelist-auth — single slash, no host.
-        // The original yomika://myanimelist-auth return is still handled.
+        // ranarth.yomika.app://myanimelist-auth — host form; MAL
+        // apiconfig rejects the single-slash path form. The original
+        // yomika://myanimelist-auth return is still handled.
         authScheme = "ranarth.yomika.app",
-        authPath = "/myanimelist-auth",
+        authHost = "myanimelist-auth",
         legacyAuthHost = "myanimelist-auth",
     ),
     AniList(

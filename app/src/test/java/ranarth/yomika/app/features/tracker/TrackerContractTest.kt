@@ -54,16 +54,17 @@ class TrackerContractTest {
                 }
                 assertTrue(service.displayName, manifest.contains(data))
             }
-        // Comick and MyAnimeList use a native reverse-domain scheme with
-        // the naming authority omitted (single slash, path only); the
-        // rest keep yomika://<service>-auth. TrackerConnect shows
-        // redirectUri as the registration hint.
+        // Comick uses a native reverse-domain scheme with the naming
+        // authority omitted (single slash, path only); MyAnimeList uses
+        // the same scheme in host form (MAL apiconfig rejects the
+        // single-slash form); the rest keep yomika://<service>-auth.
+        // TrackerConnect shows redirectUri as the registration hint.
         assertEquals(
             "ranarth.yomika.app:/comick-auth",
             TrackerService.Comick.redirectUri,
         )
         assertEquals(
-            "ranarth.yomika.app:/myanimelist-auth",
+            "ranarth.yomika.app://myanimelist-auth",
             TrackerService.MyAnimeList.redirectUri,
         )
         // Legacy MAL return stays handled, manifest keeps its handler.
@@ -76,7 +77,7 @@ class TrackerContractTest {
         assertEquals(
             TrackerService.MyAnimeList,
             TrackerService.fromAuthRedirect(
-                "ranarth.yomika.app", null, "/myanimelist-auth",
+                "ranarth.yomika.app", "myanimelist-auth", null,
             ),
         )
         assertEquals(
@@ -86,7 +87,7 @@ class TrackerContractTest {
         assertEquals(
             null,
             TrackerService.fromAuthRedirect(
-                "ranarth.yomika.app", "myanimelist-auth", null,
+                "ranarth.yomika.app", null, "/myanimelist-auth",
             ),
         )
         TrackerService.entries

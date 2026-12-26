@@ -182,7 +182,7 @@ data class TrackerState(
  * that backup never touches.
  */
 object TrackerStore {
-    const val REDIRECT_URI = "ranarth.yomika.app:/myanimelist-auth"
+    const val REDIRECT_URI = "ranarth.yomika.app://myanimelist-auth"
 
     private var prefs: SharedPreferences? = null
     private val _state = MutableStateFlow(TrackerState())
@@ -468,7 +468,7 @@ object MalApi {
         .build()
     private val refreshMutex = Mutex()
 
-    /** OAuth return (`ranarth.yomika.app:/myanimelist-auth?code=…`). */
+    /** OAuth return (`ranarth.yomika.app://myanimelist-auth?code=…`). */
     suspend fun handleAuthRedirect(uri: Uri): Result<String> = runCatching {
         val code = uri.getQueryParameter("code") ?: throw MalException(
             listOfNotNull(
