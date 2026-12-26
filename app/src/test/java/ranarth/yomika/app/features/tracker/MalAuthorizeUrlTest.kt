@@ -8,13 +8,14 @@ import ranarth.yomika.app.features.tracker.data.TrackerStore
 class MalAuthorizeUrlTest {
 
     @Test
-    fun `random tokens use original pkce alphabet`() {
+    fun `code verifier matches Mihon pkce shape`() {
+        // Mihon PkceUtil: 50 random bytes, base64url without padding.
         val alphabet =
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
         repeat(50) {
-            val token = TrackerStore.randomToken(64)
-            assertEquals(64, token.length)
-            assertTrue(token.all { it in alphabet })
+            val verifier = TrackerStore.generateCodeVerifier()
+            assertEquals(67, verifier.length)
+            assertTrue(verifier.all { it in alphabet })
         }
     }
 }

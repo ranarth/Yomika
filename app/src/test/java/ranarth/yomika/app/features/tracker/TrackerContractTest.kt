@@ -90,15 +90,30 @@ class TrackerContractTest {
                 "ranarth.yomika.app", "comick-auth", null,
             ),
         )
-        // MAL authorize keeps the exact shape from when MAL was the
-        // only tracker and login worked on-device (no redirect_uri).
+        // MAL authorize is Mihon's exact shape and order: client_id,
+        // code_challenge, response_type. No state, no
+        // code_challenge_method, no redirect_uri.
         val mal = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/data/TrackerData.kt",
         )
-        assertTrue(mal.contains("appendQueryParameter(\"response_type\", \"code\")"))
-        assertTrue(mal.contains("appendQueryParameter(\"code_challenge_method\", \"plain\")"))
-        assertTrue(mal.contains("appendQueryParameter(\"state\", state)"))
+        val clientIdx = mal.indexOf("appendQueryParameter(\"client_id\", clientId)")
+        val challengeIdx =
+            mal.indexOf("appendQueryParameter(\"code_challenge\", verifier)")
+        val responseIdx =
+            mal.indexOf("appendQueryParameter(\"response_type\", \"code\")")
+        assertTrue(clientIdx in 0 until challengeIdx)
+        assertTrue(challengeIdx < responseIdx)
+        assertFalse(mal.contains("appendQueryParameter(\"code_challenge_method\""))
+        assertFalse(mal.contains("appendQueryParameter(\"state\""))
         assertFalse(mal.contains("redirect_uri=yomika"))
+        // Tracker login opens like Mihon: ACTION_VIEW pinned to the
+        // default browser package, not a Custom Tab.
+        val connect = read(
+            "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerConnect.kt",
+        )
+        assertTrue(connect.contains("openTrackerLoginInBrowser"))
+        assertTrue(connect.contains("defaultBrowserPackageName()"))
+        assertTrue(connect.contains("setPackage(it)"))
         // Book Detail shortcut opens Select tracker, not a MAL login.
         val sheet = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/ui/TrackerSheet.kt",

@@ -20,6 +20,7 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.SecureRandom
+import java.util.Base64
 import java.util.concurrent.TimeUnit
 import kotlin.math.round
 import kotlin.math.roundToInt
@@ -343,21 +344,34 @@ object TrackerStore {
 
     internal fun saveError(message: String) = update { it.copy(lastError = message) }
 
-    /** Builds the authorize URL and stashes verifier+state for the return. */
+    /** Builds the authorize URL and stashes the verifier for the return. */
     fun beginLogin(): String? {
         if (!clientIdConfigured) return null
-        val verifier = randomToken(64)
-        val state = randomToken(24)
-        savePendingAuth(TrackerService.MyAnimeList, verifier, state)
-        // Exact shape from when MAL was the only tracker and login
-        // worked on-device: no redirect_uri param.
+        val verifier = generateCodeVerifier()
+        // No state: Mihon's MAL login sends none, and the stored
+        // verifier is the proof the return belongs to this login.
+        savePendingAuth(TrackerService.MyAnimeList, verifier, "")
+        // Exact Mihon shape and parameter order (verified against
+        // mihonapp/mihon MyAnimeListApi.authUrl): only client_id,
+        // code_challenge and response_type. No state, no
+        // code_challenge_method (plain is MAL's default), no
+        // redirect_uri (the one registered URI is used).
         return Uri.parse("https://myanimelist.net/v1/oauth2/authorize").buildUpon()
-            .appendQueryParameter("response_type", "code")
             .appendQueryParameter("client_id", clientId)
             .appendQueryParameter("code_challenge", verifier)
-            .appendQueryParameter("code_challenge_method", "plain")
-            .appendQueryParameter("state", state)
+            .appendQueryParameter("response_type", "code")
             .build().toString()
+    }
+
+    /**
+     * Mihon's PkceUtil.generateCodeVerifier: 50 secure-random bytes,
+     * base64url without padding (67 chars, alphabet A-Za-z0-9-_).
+     * MAL only supports the plain challenge, so challenge == verifier.
+     */
+    internal fun generateCodeVerifier(): String {
+        val bytes = ByteArray(50)
+        SecureRandom().nextBytes(bytes)
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }
 
     internal fun pendingVerifier(state: String?): String? =
