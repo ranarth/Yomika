@@ -54,6 +54,21 @@ class TrackerContractTest {
                 }
                 assertTrue(service.displayName, manifest.contains(data))
             }
+        // Android merges every <data> in one intent-filter into the
+        // cross product of schemes/hosts/paths. Comick's path must
+        // never share a filter with the host-only returns, or
+        // yomika://<service>-auth (empty path) stops matching and
+        // the browser stays on the Allow page.
+        val filters = manifest.split("<intent-filter>")
+            .drop(1)
+            .map { it.substringBefore("</intent-filter>") }
+        filters.forEach { filter ->
+            assertFalse(
+                "path and host in one filter: $filter",
+                filter.contains("android:path=") &&
+                    filter.contains("android:host="),
+            )
+        }
         // Comick uses a native reverse-domain scheme with the naming
         // authority omitted (single slash, path only); MyAnimeList and
         // the rest use yomika://<service>-auth. TrackerConnect shows

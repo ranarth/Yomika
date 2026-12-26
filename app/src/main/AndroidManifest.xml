@@ -69,7 +69,13 @@
                  Comick (reverse-domain scheme, path only, no host).
                  MyAnimeList's reverse-domain
                  ranarth.yomika.app://myanimelist-auth return stays
-                 handled for compatibility. -->
+                 handled for compatibility.
+                 Each shape gets its OWN intent-filter: Android merges
+                 every <data> in one filter into the cross product of
+                 schemes, hosts and paths, so Comick's path in the
+                 host filter made yomika://<service>-auth (no path)
+                 fail to match and the browser stayed on the Allow
+                 page. Mihon splits Comick the same way. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -79,9 +85,19 @@
                 <data android:scheme="yomika" android:host="shikimori-auth" />
                 <data android:scheme="yomika" android:host="bangumi-auth" />
                 <data android:scheme="yomika" android:host="hikka-auth" />
-                <data android:scheme="ranarth.yomika.app" android:path="/comick-auth" />
-                <data android:scheme="ranarth.yomika.app" android:host="myanimelist-auth" />
                 <data android:scheme="yomika" android:host="mangabaka-auth" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ranarth.yomika.app" android:path="/comick-auth" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ranarth.yomika.app" android:host="myanimelist-auth" />
             </intent-filter>
         </activity>
 
