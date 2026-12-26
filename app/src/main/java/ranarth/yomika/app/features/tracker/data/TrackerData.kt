@@ -351,15 +351,15 @@ object TrackerStore {
         // No state: Mihon's MAL login sends none, and the stored
         // verifier is the proof the return belongs to this login.
         savePendingAuth(TrackerService.MyAnimeList, verifier, "")
-        // Exact Mihon shape and parameter order (verified against
-        // mihonapp/mihon MyAnimeListApi.authUrl): only client_id,
-        // code_challenge and response_type. No state, no
-        // code_challenge_method (plain is MAL's default), no
-        // redirect_uri (the one registered URI is used).
+        // Send the plain PKCE method and the registered redirect URI
+        // explicitly so MAL knows where to return after Allow. The
+        // token exchange below repeats the same redirect_uri.
         return Uri.parse("https://myanimelist.net/v1/oauth2/authorize").buildUpon()
             .appendQueryParameter("client_id", clientId)
             .appendQueryParameter("code_challenge", verifier)
+            .appendQueryParameter("code_challenge_method", "plain")
             .appendQueryParameter("response_type", "code")
+            .appendQueryParameter("redirect_uri", "yomika://myanimelist-auth")
             .build().toString()
     }
 
@@ -489,6 +489,7 @@ object MalApi {
                 .add("code", code)
                 .add("code_verifier", verifier)
                 .add("grant_type", "authorization_code")
+                .add("redirect_uri", "yomika://myanimelist-auth")
                 .build(),
         )
         val username = fetchUsername(tokens.first)

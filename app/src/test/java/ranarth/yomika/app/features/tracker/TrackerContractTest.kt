@@ -118,22 +118,36 @@ class TrackerContractTest {
                 "ranarth.yomika.app", "comick-auth", null,
             ),
         )
-        // MAL authorize is Mihon's exact shape and order: client_id,
-        // code_challenge, response_type. No state, no
-        // code_challenge_method, no redirect_uri.
+        // MAL authorize explicitly sends the plain PKCE method and
+        // registered redirect URI, in this order: client_id,
+        // code_challenge, code_challenge_method, response_type,
+        // redirect_uri. No state.
         val mal = read(
             "app/src/main/java/ranarth/yomika/app/features/tracker/data/TrackerData.kt",
         )
         val clientIdx = mal.indexOf("appendQueryParameter(\"client_id\", clientId)")
         val challengeIdx =
             mal.indexOf("appendQueryParameter(\"code_challenge\", verifier)")
+        val methodIdx = mal.indexOf(
+            "appendQueryParameter(\"code_challenge_method\", \"plain\")",
+        )
         val responseIdx =
             mal.indexOf("appendQueryParameter(\"response_type\", \"code\")")
+        val redirectIdx = mal.indexOf(
+            "appendQueryParameter(" +
+                "\"redirect_uri\", \"yomika://myanimelist-auth\")",
+        )
         assertTrue(clientIdx in 0 until challengeIdx)
-        assertTrue(challengeIdx < responseIdx)
-        assertFalse(mal.contains("appendQueryParameter(\"code_challenge_method\""))
+        assertTrue(challengeIdx < methodIdx)
+        assertTrue(methodIdx < responseIdx)
+        assertTrue(responseIdx < redirectIdx)
         assertFalse(mal.contains("appendQueryParameter(\"state\""))
-        assertFalse(mal.contains("redirect_uri=yomika"))
+        // Token exchange repeats the exact same redirect_uri.
+        assertTrue(
+            mal.contains(
+                ".add(\"redirect_uri\", \"yomika://myanimelist-auth\")",
+            ),
+        )
         // Tracker login opens like Mihon: ACTION_VIEW pinned to the
         // default browser package, not a Custom Tab.
         val connect = read(
