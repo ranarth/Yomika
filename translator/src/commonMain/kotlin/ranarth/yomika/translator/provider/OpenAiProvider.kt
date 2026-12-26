@@ -18,6 +18,7 @@ import ranarth.yomika.translator.internal.boundedMap
 import ranarth.yomika.translator.internal.chunkUnitGroups
 import ranarth.yomika.translator.internal.jsonInput
 import ranarth.yomika.translator.internal.llmMaxChars
+import ranarth.yomika.translator.internal.normalizedEffort
 import ranarth.yomika.translator.internal.parseTranslations
 import ranarth.yomika.translator.internal.renderPrompt
 import ranarth.yomika.translator.internal.splitToBudget
@@ -52,6 +53,7 @@ internal class OpenAiProvider(
     private val maxOutputTokens = config.maxOutputTokens?.takeIf { it > 0 } ?: DEFAULT_MAX_OUTPUT
     private val maxCharsPerRequest = config.maxCharsPerRequest
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
+    private val reasoningEffort = normalizedEffort(config.reasoningEffort)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
     private val executor = KeyedHttpExecutor(
         keys, id, config.maxAttempts,
@@ -108,6 +110,7 @@ internal class OpenAiProvider(
         put("instructions", prompt)
         put("input", input)
         put("max_output_tokens", maxOutputTokens)
+        reasoningEffort?.let { effort -> putJsonObject("reasoning") { put("effort", effort) } }
         putJsonObject("text") {
             putJsonObject("format") {
                 put("type", "json_schema")

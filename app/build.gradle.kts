@@ -24,7 +24,7 @@ val signingProperties = Properties().apply {
 // suffix ("1.0.0-rc1"). versionCode is derived from it, so the two can never
 // disagree; a prerelease keeps the code of its final build, which only matters
 // for sideloaded builds (GitHub releases, never Play).
-val appVersionName = "1.3.2"
+val appVersionName = "1.3.3"
 
 // MAJOR*10000 + MINOR*100 + PATCH: 1.0.0 -> 10000, 1.2.3 -> 10203.
 val appVersionCode = appVersionName.substringBefore('-').split('.').let { parts ->
@@ -89,8 +89,10 @@ android {
         // yomika://bangumi-auth). Public client id of the registered
         // Yomika app; -PBANGUMI_CLIENT_ID=... or env can still override
         // it, and a client id pasted in Tracker settings takes
-        // precedence. The client secret is never committed: the user
-        // pastes it in Tracker settings (stored on device only).
+        // precedence. The client secret is never committed: release /
+        // debug workflows pass it from the BANGUMI_CLIENT_SECRET Actions
+        // secret (see the env list below), so login works directly like
+        // Mihon; a secret pasted in Tracker settings still overrides it.
         val bangumiClientId = providers.gradleProperty("BANGUMI_CLIENT_ID").orNull
             ?: System.getenv("BANGUMI_CLIENT_ID")
             ?: "bgm81376b2f07e1452fe"

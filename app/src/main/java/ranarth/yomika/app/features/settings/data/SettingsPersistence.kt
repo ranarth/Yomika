@@ -72,6 +72,7 @@ data class PersistedSettings(
     val openAiBaseUrl: String = "https://api.openai.com",
     val openAiCompatibleKeys: String = "",
     val openAiCompatibleModel: String = "",
+    val openAiCompatibleFallbackModels: String = "",
     val openAiCompatibleBaseUrl: String = "",
     val anthropicKeys: String = "",
     val anthropicModel: String = "claude-sonnet-5-5",
@@ -79,6 +80,8 @@ data class PersistedSettings(
     val yandexCloudKeys: String = "",
     val yandexCloudFolderId: String = "",
     val openAiCompatibleResponsePath: String = "",
+    val deepThinkingEffort: String = "",
+    val translationTuningExtraBody: String = "",
     val activePrompt: String = "",
     val mangaPrompt: String = "",
     val promptPresets: List<Pair<String, String>> = defaultPromptPresets,
@@ -316,6 +319,9 @@ class SettingsStore(private val values: KeyValueStore) {
                 ?: defaults.openAiCompatibleKeys,
             openAiCompatibleModel = values.getString(KEY_OPENAI_COMPATIBLE_MODEL)
                 ?: defaults.openAiCompatibleModel,
+            openAiCompatibleFallbackModels =
+                values.getString(KEY_OPENAI_COMPATIBLE_FALLBACK_MODELS)
+                    ?: defaults.openAiCompatibleFallbackModels,
             openAiCompatibleBaseUrl = values.getString(KEY_OPENAI_COMPATIBLE_BASE_URL)
                 ?: defaults.openAiCompatibleBaseUrl,
             anthropicKeys = values.getString(KEY_ANTHROPIC_KEYS) ?: defaults.anthropicKeys,
@@ -328,6 +334,10 @@ class SettingsStore(private val values: KeyValueStore) {
             openAiCompatibleResponsePath =
                 values.getString(KEY_OPENAI_COMPATIBLE_RESPONSE_PATH)
                     ?: defaults.openAiCompatibleResponsePath,
+            deepThinkingEffort = values.getString(KEY_DEEP_THINKING_EFFORT)
+                ?: defaults.deepThinkingEffort,
+            translationTuningExtraBody = values.getString(KEY_TRANSLATION_TUNING_EXTRA_BODY)
+                ?: defaults.translationTuningExtraBody,
             activePrompt = values.getString(KEY_ACTIVE_PROMPT) ?: defaults.activePrompt,
             mangaPrompt = values.getString(KEY_MANGA_PROMPT) ?: defaults.mangaPrompt,
             promptPresets = values.getString(KEY_PROMPT_PRESETS)
@@ -467,6 +477,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_OPENAI_BASE_URL to settings.openAiBaseUrl,
                 KEY_OPENAI_COMPATIBLE_KEYS to settings.openAiCompatibleKeys,
                 KEY_OPENAI_COMPATIBLE_MODEL to settings.openAiCompatibleModel,
+                KEY_OPENAI_COMPATIBLE_FALLBACK_MODELS to
+                    settings.openAiCompatibleFallbackModels,
                 KEY_OPENAI_COMPATIBLE_BASE_URL to settings.openAiCompatibleBaseUrl,
                 KEY_ANTHROPIC_KEYS to settings.anthropicKeys,
                 KEY_ANTHROPIC_MODEL to settings.anthropicModel,
@@ -475,6 +487,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_YANDEX_CLOUD_FOLDER_ID to settings.yandexCloudFolderId,
                 KEY_OPENAI_COMPATIBLE_RESPONSE_PATH to
                     settings.openAiCompatibleResponsePath,
+                KEY_DEEP_THINKING_EFFORT to settings.deepThinkingEffort,
+                KEY_TRANSLATION_TUNING_EXTRA_BODY to settings.translationTuningExtraBody,
                 KEY_ACTIVE_PROMPT to settings.activePrompt,
                 KEY_MANGA_PROMPT to settings.mangaPrompt,
                 KEY_PROMPT_PRESETS to encodePresets(settings.promptPresets),
@@ -571,6 +585,8 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_OPENAI_BASE_URL = "TRANSLATION_OPENAI_BASE_URL"
         private const val KEY_OPENAI_COMPATIBLE_KEYS = "TRANSLATION_OPENAI_COMPATIBLE_KEYS"
         private const val KEY_OPENAI_COMPATIBLE_MODEL = "TRANSLATION_OPENAI_COMPATIBLE_MODEL"
+        private const val KEY_OPENAI_COMPATIBLE_FALLBACK_MODELS =
+            "TRANSLATION_OPENAI_COMPATIBLE_FALLBACK_MODELS"
         private const val KEY_OPENAI_COMPATIBLE_BASE_URL = "TRANSLATION_OPENAI_COMPATIBLE_BASE_URL"
         private const val KEY_ANTHROPIC_KEYS = "TRANSLATION_ANTHROPIC_KEYS"
         private const val KEY_ANTHROPIC_MODEL = "TRANSLATION_ANTHROPIC_MODEL"
@@ -579,6 +595,9 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_YANDEX_CLOUD_FOLDER_ID = "TRANSLATION_YANDEX_CLOUD_FOLDER_ID"
         private const val KEY_OPENAI_COMPATIBLE_RESPONSE_PATH =
             "TRANSLATION_OPENAI_COMPATIBLE_RESPONSE_PATH"
+        private const val KEY_DEEP_THINKING_EFFORT = "TRANSLATION_DEEP_THINKING_EFFORT"
+        private const val KEY_TRANSLATION_TUNING_EXTRA_BODY =
+            "TRANSLATION_TUNING_EXTRA_BODY"
         private const val KEY_ACTIVE_PROMPT = "TRANSLATION_ACTIVE_SYSTEM_PROMPT"
         private const val KEY_MANGA_PROMPT = "TRANSLATION_MANGA_SYSTEM_PROMPT"
         private const val KEY_PROMPT_PRESETS = "TRANSLATION_PROMPT_PRESETS"

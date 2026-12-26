@@ -208,6 +208,8 @@ object AppSettings {
     var openAiBaseUrl by mutableStateOf("https://api.openai.com")
     var openAiCompatibleKeys by mutableStateOf("")
     var openAiCompatibleModel by mutableStateOf("")
+    // Fallback models, one per line (max 5), tried in order on failure.
+    var openAiCompatibleFallbackModels by mutableStateOf("")
     var openAiCompatibleBaseUrl by mutableStateOf("")
     var anthropicKeys by mutableStateOf("")
     var anthropicModel by mutableStateOf("claude-sonnet-5-5")
@@ -217,6 +219,10 @@ object AppSettings {
     // TRANSLATION_OPENAI_COMPATIBLE_RESPONSE_PATH: where the translated
     // text lives in the JSON response; blank = automatic parsing.
     var openAiCompatibleResponsePath by mutableStateOf("")
+    // Deep Thinking effort ("" = off, low/medium/high) and Translation
+    // Tuning extraBody JSON for the OpenAI-compatible provider.
+    var deepThinkingEffort by mutableStateOf("")
+    var translationTuningExtraBody by mutableStateOf("")
     // TRANSLATION_ACTIVE_SYSTEM_PROMPT ("" = built-in), _MANGA_SYSTEM_PROMPT,
     // _PROMPT_PRESETS, _PROMPT_USE_ENGLISH_LOCALE
     var activePrompt by mutableStateOf("")
@@ -494,6 +500,7 @@ object AppSettings {
         openAiBaseUrl = openAiBaseUrl,
         openAiCompatibleKeys = openAiCompatibleKeys,
         openAiCompatibleModel = openAiCompatibleModel,
+        openAiCompatibleFallbackModels = openAiCompatibleFallbackModels,
         openAiCompatibleBaseUrl = openAiCompatibleBaseUrl,
         anthropicKeys = anthropicKeys,
         anthropicModel = anthropicModel,
@@ -501,6 +508,8 @@ object AppSettings {
         yandexCloudKeys = yandexCloudKeys,
         yandexCloudFolderId = yandexCloudFolderId,
         openAiCompatibleResponsePath = openAiCompatibleResponsePath,
+        deepThinkingEffort = deepThinkingEffort,
+        translationTuningExtraBody = translationTuningExtraBody,
         activePrompt = activePrompt,
         mangaPrompt = mangaPrompt,
         promptPresets = promptPresets.toList(),
@@ -596,6 +605,7 @@ object AppSettings {
         openAiBaseUrl = settings.openAiBaseUrl
         openAiCompatibleKeys = settings.openAiCompatibleKeys
         openAiCompatibleModel = settings.openAiCompatibleModel
+        openAiCompatibleFallbackModels = settings.openAiCompatibleFallbackModels
         openAiCompatibleBaseUrl = settings.openAiCompatibleBaseUrl
         anthropicKeys = settings.anthropicKeys
         anthropicModel = settings.anthropicModel
@@ -603,6 +613,8 @@ object AppSettings {
         yandexCloudKeys = settings.yandexCloudKeys
         yandexCloudFolderId = settings.yandexCloudFolderId
         openAiCompatibleResponsePath = settings.openAiCompatibleResponsePath
+        deepThinkingEffort = settings.deepThinkingEffort
+        translationTuningExtraBody = settings.translationTuningExtraBody
         activePrompt = settings.activePrompt
         mangaPrompt = settings.mangaPrompt
         promptPresets.clear()

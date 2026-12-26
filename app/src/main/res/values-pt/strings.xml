@@ -1877,6 +1877,19 @@
     <string name="st_manga_engine_stage_unknown">no stage recorded</string>
     <string name="st_tr_response_path">Caminho da resposta</string>
     <string name="st_tr_response_path_tip">Onde o texto traduzido fica na resposta JSON, por ex. choices[0].message.content. Vazio = automático.</string>
+    <string name="st_tr_fallback_models">Modelos de fallback</string>
+    <string name="st_tr_fallback_models_tip">Opcional. Testados em ordem se o modelo principal falhar (até 5 modelos).</string>
+    <string name="st_tr_fallback_placeholder">Adicione até 5 modelos de fallback…</string>
+    <string name="st_tr_fallback_add">Adicionar modelo de fallback</string>
+    <string name="st_tr_fallback_add_desc">Digite o nome de um modelo para usar se o principal falhar.</string>
+    <string name="st_tr_fallback_add_button">Adicionar</string>
+    <string name="st_tr_fallback_duplicate">Esse modelo já está na lista.</string>
+    <string name="st_tr_fallback_remove">Remover modelo de fallback</string>
+    <string name="st_tr_deep_thinking">Deep Thinking</string>
+    <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
+    <string name="st_tr_translation_tuning">Translation Tuning</string>
+    <string name="st_tr_translation_tuning_tip">Extra JSON merged into the request body, e.g. temperature or top_p. Empty = off.</string>
+    <string name="st_tr_translation_tuning_invalid">Not a valid JSON object, so it will be ignored.</string>
     <string name="st_tr_test_model">Testar modelo</string>
     <string name="st_tr_test_model_desc">Enviar uma tradução de teste</string>
     <string name="st_tr_test_model_not_configured">Defina primeiro o endpoint e o modelo</string>

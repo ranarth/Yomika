@@ -18,6 +18,8 @@ import ranarth.yomika.translator.internal.boundedMap
 import ranarth.yomika.translator.internal.chunkUnitGroups
 import ranarth.yomika.translator.internal.jsonInput
 import ranarth.yomika.translator.internal.llmMaxChars
+import ranarth.yomika.translator.internal.normalizedEffort
+import ranarth.yomika.translator.internal.thinkingBudget
 import ranarth.yomika.translator.internal.parseTranslations
 import ranarth.yomika.translator.internal.renderPrompt
 import ranarth.yomika.translator.internal.splitToBudget
@@ -51,6 +53,7 @@ internal class AnthropicProvider(
     private val maxTokens = maxOutputTokens?.takeIf { it > 0 } ?: DEFAULT_MAX_TOKENS
     private val maxCharsPerRequest = config.maxCharsPerRequest
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
+    private val reasoningEffort = normalizedEffort(config.reasoningEffort)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
     private val executor = KeyedHttpExecutor(
         keys, id, config.maxAttempts,
@@ -105,7 +108,15 @@ internal class AnthropicProvider(
 
     private fun body(prompt: String, input: String): String = buildJsonObject {
         put("model", model)
-        put("max_tokens", maxTokens)
+        // Extended thinking counts toward max_tokens; keep room for the answer.
+        val budget = reasoningEffort?.let(::thinkingBudget)
+        put("max_tokens", if (budget == null) maxTokens else maxOf(maxTokens, budget + 4_096))
+        budget?.let {
+            putJsonObject("thinking") {
+                put("type", "enabled")
+                put("budget_tokens", it)
+            }
+        }
         put("system", prompt)
         putJsonArray("messages") {
             add(

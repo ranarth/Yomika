@@ -180,8 +180,13 @@ class NcnnForwardHookTest {
                         }
                         translation = t
                         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
-                        while (t.state != Thread.State.BLOCKED) {
-                            if (System.nanoTime() > deadline) fail("翻譯沒卡在鎖外：${t.state}")
+                        // 只看 BLOCKED 不夠：翻譯可能先卡在別的監視器上、還沒登記 hiWaiters，
+                        // 夜讀這時跑 block() 會看到 hiWaiters＝0、直接前向（CI 偶發）。
+                        // 要等它真的登記了（hiWaiters＞0）且卡在鎖外，才放行夜讀的持鎖段。
+                        while (t.state != Thread.State.BLOCKED || NcnnBackend.hiWaiterCount() == 0) {
+                            if (System.nanoTime() > deadline) {
+                                fail("翻譯沒登記等鎖：state=${t.state} hiWaiters=${NcnnBackend.hiWaiterCount()}")
+                            }
                             Thread.sleep(1)
                         }
                         block() // 重入取鎖 → 看到翻譯在等 → 放掉、讓它先
@@ -200,7 +205,7 @@ class NcnnForwardHookTest {
         // 第一趟：進掛鉤、拿到鎖就讓（沒問放棄、沒前向）、出掛鉤時已放鎖
         assertEquals(listOf("abort? locked=false", "enter locked=false"), ev.subList(0, 2))
         val firstExit = ev.indexOf("exit locked=false")
-        assertTrue(ev.subList(2, firstExit).all { it.startsWith("translation") })
+        assertTrue("第一趟進出掛鉤之間不該有別的事件：$ev", ev.subList(2, firstExit).all { it.startsWith("translation") })
         // 翻譯恰好跑一次，在夜讀第二次進掛鉤之前
         val secondEnter = ev.lastIndexOf("enter locked=false")
         assertTrue("夜讀沒有第二次進掛鉤：$ev", secondEnter > firstExit)

@@ -3,16 +3,21 @@ package ranarth.yomika.app.features.settings.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Icon
@@ -285,6 +290,8 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_gemini_model_tip),
                     )
                     ModelChips(models = GeminiModels, selected = s.geminiModel, onPick = { s.geminiModel = it })
+                    MiruRowDivider()
+                    DeepThinkingRow()
                 }
             }
             TranslationProviderOption.OpenAi -> item(key = "openai") {
@@ -334,6 +341,8 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_openai_model_tip),
                     )
                     ModelChips(models = OpenAiModels, selected = s.openAiModel, onPick = { s.openAiModel = it })
+                    MiruRowDivider()
+                    DeepThinkingRow()
                 }
             }
             TranslationProviderOption.OpenAiCompatible -> item(key = "openai_compatible") {
@@ -383,12 +392,37 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_openai_compatible_model_tip),
                     )
                     MiruRowDivider()
+                    FallbackModelsRow()
+                    MiruRowDivider()
                     SettingsTextField(
                         label = stringResource(R.string.st_tr_response_path),
                         value = s.openAiCompatibleResponsePath,
                         onChange = { s.openAiCompatibleResponsePath = it },
                         placeholder = "choices[0].message.content",
                         tip = stringResource(R.string.st_tr_response_path_tip),
+                    )
+                    MiruRowDivider()
+                    DeepThinkingRow()
+                    MiruRowDivider()
+                    SettingsTextField(
+                        label = stringResource(R.string.st_tr_translation_tuning),
+                        value = s.translationTuningExtraBody,
+                        onChange = { s.translationTuningExtraBody = it },
+                        placeholder = "{\"temperature\": 0.3}",
+                        tip = stringResource(R.string.st_tr_translation_tuning_tip),
+                        error = if (
+                            s.translationTuningExtraBody.isNotBlank() &&
+                            runCatching {
+                                org.json.JSONObject(s.translationTuningExtraBody.trim())
+                            }.isFailure
+                        ) {
+                            stringResource(R.string.st_tr_translation_tuning_invalid)
+                        } else {
+                            null
+                        },
+                        singleLine = false,
+                        minLines = 2,
+                        maxLines = 5,
                     )
                     MiruRowDivider()
                     OpenAiCompatibleTestRow()
@@ -417,6 +451,8 @@ fun TranslationSettingsScreen(
                         onChange = { s.anthropicModel = it },
                         tip = stringResource(R.string.st_tr_anthropic_model_tip),
                     )
+                    MiruRowDivider()
+                    DeepThinkingRow()
                 }
             }
             TranslationProviderOption.DeepL -> item(key = "deepl") {
@@ -785,6 +821,197 @@ fun TranslationSettingsScreen(
     }
 }
 
+// Fallback models (Stitch): pill container with a round "+" button on the
+// left and the added models as removable chips scrolling horizontally.
+// Max 5; stored one per line, tried in order when the primary fails.
+@Composable
+private fun FallbackModelsRow() {
+    val s = AppSettings
+    val extra = LocalMiruExtraColors.current
+    val scheme = MaterialTheme.colorScheme
+    val models = s.openAiCompatibleFallbackModels.lineSequence()
+        .map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(5).toList()
+    var adding by remember { mutableStateOf(false) }
+    val atLimit = models.size >= 5
+
+    Column(
+        modifier = Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.st_tr_fallback_models),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "${models.size}/5",
+                style = MaterialTheme.typography.bodySmall.copy(
+                    fontFeatureSettings = "tnum",
+                ),
+                color = extra.muted,
+            )
+        }
+        Spacer(Modifier.height(MiruSpace.S))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(50))
+                .background(scheme.surfaceVariant)
+                .border(1.dp, extra.muted.copy(alpha = 0.60f), RoundedCornerShape(50))
+                .padding(start = 6.dp, end = MiruSpace.M, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        if (atLimit) extra.muted.copy(alpha = 0.35f) else extra.accent,
+                    )
+                    .clickable(enabled = !atLimit) { adding = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = stringResource(R.string.st_tr_fallback_add),
+                    tint = extra.onAccent,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.S),
+            ) {
+                if (models.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.st_tr_fallback_placeholder),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = extra.muted,
+                        maxLines = 1,
+                    )
+                }
+                models.forEach { model ->
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(scheme.surface)
+                            .border(
+                                1.dp,
+                                extra.muted.copy(alpha = 0.45f),
+                                RoundedCornerShape(50),
+                            )
+                            .padding(start = MiruSpace.M, end = MiruSpace.Xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = model,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                        )
+                        IconButton(
+                            onClick = {
+                                s.openAiCompatibleFallbackModels =
+                                    models.filter { it != model }.joinToString("\n")
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(
+                                    R.string.st_tr_fallback_remove,
+                                ),
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            text = stringResource(R.string.st_tr_fallback_models_tip),
+            style = MaterialTheme.typography.bodySmall,
+            color = extra.muted,
+            modifier = Modifier.padding(top = MiruSpace.Xs),
+        )
+    }
+
+    if (adding) {
+        var input by remember { mutableStateOf("") }
+        val clean = input.trim()
+        val duplicate = clean.isNotEmpty() &&
+            (clean in models || clean == s.openAiCompatibleModel.trim())
+        AppBottomSheet(
+            title = stringResource(R.string.st_tr_fallback_add),
+            description = stringResource(R.string.st_tr_fallback_add_desc),
+            onClose = { adding = false },
+            doneLabel = stringResource(R.string.st_tr_fallback_add_button),
+            doneEnabled = clean.isNotEmpty() && !duplicate && !atLimit,
+            onDone = {
+                s.openAiCompatibleFallbackModels =
+                    (models + clean).take(5).joinToString("\n")
+                adding = false
+            },
+            closeLabel = stringResource(R.string.st_cancel),
+        ) {
+            MiruTextField(
+                value = input,
+                onValueChange = { input = it },
+                label = stringResource(R.string.st_tr_model),
+                placeholder = "gpt-4o-mini",
+                isError = duplicate,
+                supportingText = if (duplicate) {
+                    stringResource(R.string.st_tr_fallback_duplicate)
+                } else {
+                    null
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DeepThinkingRow() {
+    val s = AppSettings
+    val extra = LocalMiruExtraColors.current
+    Column(
+        modifier = Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+    ) {
+        Text(
+            text = stringResource(R.string.st_tr_deep_thinking),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            text = stringResource(R.string.st_tr_deep_thinking_tip),
+            style = MaterialTheme.typography.bodySmall,
+            color = extra.muted,
+        )
+    }
+    MiruChipFlow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MiruSpace.L)
+            .padding(bottom = MiruSpace.M),
+    ) {
+        MiruFilterChip(
+            selected = s.deepThinkingEffort.isBlank(),
+            onClick = { s.deepThinkingEffort = "" },
+            label = stringResource(R.string.st_off),
+        )
+        listOf("low" to "Low", "medium" to "Medium", "high" to "High").forEach { (value, label) ->
+            MiruFilterChip(
+                selected = s.deepThinkingEffort == value,
+                onClick = { s.deepThinkingEffort = value },
+                label = label,
+            )
+        }
+    }
+}
+
 @Composable
 private fun ModelChips(models: List<String>, selected: String, onPick: (String) -> Unit) {
     MiruChipFlow(
@@ -949,8 +1176,11 @@ private fun OpenAiCompatibleTestRow() {
     val configKey = listOf(
         s.openAiCompatibleBaseUrl,
         s.openAiCompatibleModel,
+        s.openAiCompatibleFallbackModels,
         s.openAiCompatibleResponsePath,
         s.openAiCompatibleKeys,
+        s.deepThinkingEffort,
+        s.translationTuningExtraBody,
     )
     androidx.compose.runtime.LaunchedEffect(configKey) {
         result = null

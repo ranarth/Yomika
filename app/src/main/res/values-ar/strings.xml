@@ -1919,6 +1919,19 @@
     <string name="st_manga_engine_stage_unknown">no stage recorded</string>
     <string name="st_tr_response_path">مسار الاستجابة</string>
     <string name="st_tr_response_path_tip">مكان النص المترجم في استجابة JSON، مثل choices[0].message.content. فارغ = تلقائي.</string>
+    <string name="st_tr_fallback_models">نماذج احتياطية</string>
+    <string name="st_tr_fallback_models_tip">اختياري. تُجرَّب بالترتيب إذا فشل النموذج الأساسي (حتى 5 نماذج).</string>
+    <string name="st_tr_fallback_placeholder">أضف حتى 5 نماذج احتياطية…</string>
+    <string name="st_tr_fallback_add">إضافة نموذج احتياطي</string>
+    <string name="st_tr_fallback_add_desc">أدخل اسم نموذج يُستخدم إذا فشل النموذج الأساسي.</string>
+    <string name="st_tr_fallback_add_button">إضافة</string>
+    <string name="st_tr_fallback_duplicate">هذا النموذج موجود في القائمة بالفعل.</string>
+    <string name="st_tr_fallback_remove">إزالة النموذج الاحتياطي</string>
+    <string name="st_tr_deep_thinking">Deep Thinking</string>
+    <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
+    <string name="st_tr_translation_tuning">Translation Tuning</string>
+    <string name="st_tr_translation_tuning_tip">Extra JSON merged into the request body, e.g. temperature or top_p. Empty = off.</string>
+    <string name="st_tr_translation_tuning_invalid">Not a valid JSON object, so it will be ignored.</string>
     <string name="st_tr_test_model">اختبار النموذج</string>
     <string name="st_tr_test_model_desc">إرسال ترجمة اختبارية</string>
     <string name="st_tr_test_model_not_configured">عيّن نقطة النهاية والنموذج أولًا</string>
