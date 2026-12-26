@@ -89,7 +89,7 @@ class TrackerSearchTest {
             result("2", "Same Title", "Cheongdam"),
         )
         assertEquals(
-            listOf(2L, 1L),
+            listOf("2", "1"),
             TrackerSearch.rankByAuthor(results, "Cheongdam").map { it.id },
         )
         assertEquals(results, TrackerSearch.rankByAuthor(results, "Unknown"))

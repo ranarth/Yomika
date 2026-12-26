@@ -78,6 +78,7 @@ fun MiruTextField(
     clearContentDescription: String? = null,
     textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
     plate: Boolean = true,
+    inline: Boolean = false,
     focusRequester: FocusRequester? = null,
     onFocusChanged: ((Boolean) -> Unit)? = null,
 ) {
@@ -143,6 +144,8 @@ fun MiruTextField(
                     enabled = enabled,
                     isError = isError,
                     plate = plate,
+                    inline = inline,
+                    placeholderStyle = textStyle,
                     singleLine = singleLine,
                     leadingIcon = leadingIcon,
                     trailing = {
@@ -329,8 +332,27 @@ private fun MiruFieldDecoration(
     leadingIcon: (@Composable () -> Unit)?,
     trailing: (@Composable RowScope.() -> Unit)?,
     innerTextField: @Composable () -> Unit,
+    inline: Boolean = false,
+    placeholderStyle: TextStyle = TextStyle.Default,
 ) {
     val extra = LocalMiruExtraColors.current
+    if (inline) {
+        // Frameless centered input for grid cells that already carry their
+        // own border (e.g. tracker chapter/score).
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            if (isEmpty && placeholder != null) {
+                Text(
+                    text = placeholder,
+                    style = placeholderStyle,
+                    color = extra.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            innerTextField()
+        }
+        return
+    }
     MiruFieldFrame(
         focused = focused,
         enabled = enabled,

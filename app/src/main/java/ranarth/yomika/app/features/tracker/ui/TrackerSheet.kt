@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -52,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -713,7 +711,6 @@ private fun TrackerGrid(
     onStartTap: () -> Unit,
     onFinishTap: () -> Unit,
 ) {
-    val extra = LocalMiruExtraColors.current
     val divider = MaterialTheme.colorScheme.outlineVariant
     val shape = RoundedCornerShape(MiruRadius.Card)
     Column(
@@ -765,9 +762,10 @@ private fun TrackerGrid(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     StepButton(increment = false) { onStepChapter(-1) }
-                    BasicTextField(
+                    MiruTextField(
                         value = chapterText,
                         onValueChange = onChapterChange,
+                        inline = true,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Number,
@@ -778,7 +776,6 @@ private fun TrackerGrid(
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
                         ),
-                        cursorBrush = SolidColor(extra.accent),
                         modifier = Modifier.width(36.dp),
                     )
                     StepButton(increment = true) { onStepChapter(1) }
@@ -796,9 +793,11 @@ private fun TrackerGrid(
             ) {
                 GridLabel(stringResource(R.string.trk_score))
                 Spacer(Modifier.height(2.dp))
-                BasicTextField(
+                MiruTextField(
                     value = scoreText,
                     onValueChange = onScoreChange,
+                    inline = true,
+                    placeholder = "0.0 - 10",
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Decimal,
@@ -809,23 +808,7 @@ private fun TrackerGrid(
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                     ),
-                    cursorBrush = SolidColor(extra.accent),
                     modifier = Modifier.fillMaxWidth(),
-                    decorationBox = { inner ->
-                        Box(contentAlignment = Alignment.Center) {
-                            if (scoreText.isEmpty()) {
-                                Text(
-                                    "0.0 - 10",
-                                    style = TextStyle(
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    ),
-                                    color = extra.muted,
-                                )
-                            }
-                            inner()
-                        }
-                    },
                 )
             }
         }
