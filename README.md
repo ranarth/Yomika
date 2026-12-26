@@ -46,7 +46,7 @@ English · [Bahasa Indonesia](README.id.md)
 - For the OpenAI-compatible provider: a response JSON path setting and a Test model button, so you can check your setup before translating a chapter with it
 - Translation logs in the MiruProxy style, for every provider. Each entry shows the model, a masked API key, the status and how long it took, grouped by chapter session
 - If part of a chapter fails to translate, you do not start over. Retrying only redoes the missing chunks, clearing that partial cache never deletes finished translations, and you can set how long it is kept (20 minutes to 3 days)
-- Reading trackers for MyAnimeList, AniList, Kitsu, MangaUpdates, Shikimori, Bangumi, Hikka, Comick and MangaBaka. Link a book with the Tracker button on its detail page, then sync status, chapter progress, score and dates. Progress can update on its own after reading or when you mark chapters as read, and scores can use decimals where the service allows it
+- Reading trackers for [MyAnimeList](https://myanimelist.net), [AniList](https://anilist.co), [Kitsu](https://kitsu.app), [MangaUpdates](https://www.mangaupdates.com), [Shikimori](https://shikimori.io), [Bangumi](https://bgm.tv), [Hikka](https://hikka.io), [Comick](https://comick.dev) and [MangaBaka](https://mangabaka.org). Link a book with the Tracker button on its detail page, then sync status, chapter progress, score and dates. Progress can update on its own after reading or when you mark chapters as read, and scores can use decimals where the service allows it
 - Book details show the author above the status, and long titles scroll on one line instead of wrapping into a block
 - A glossary for global and per-book terms, so names stay the same from one chapter to the next
 
