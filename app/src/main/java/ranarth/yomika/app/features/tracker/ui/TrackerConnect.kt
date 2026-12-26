@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -72,6 +73,7 @@ fun TrackerConnectDialog(
     onConnected: () -> Unit = onDismiss,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val extra = LocalMiruExtraColors.current
     val client = TrackerClients.client(service)
@@ -92,7 +94,7 @@ fun TrackerConnectDialog(
     fun openBrowserLogin() {
         val url = client?.beginLogin()
         if (url == null) {
-            error = context.getString(R.string.trk_client_missing)
+            error = resources.getString(R.string.trk_client_missing)
         } else {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             onDismiss()

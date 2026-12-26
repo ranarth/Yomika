@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -283,6 +284,7 @@ private fun ServiceTrackerDialog(
     val client = TrackerClients.client(service)
     val existing = state.entryFor(bookUrl, service)
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val extra = LocalMiruExtraColors.current
 
@@ -332,11 +334,11 @@ private fun ServiceTrackerDialog(
                     searched = true
                     fallbackNote = when {
                         outcome.results.isEmpty() -> ""
-                        outcome.viaAuthor -> context.getString(
+                        outcome.viaAuthor -> resources.getString(
                             R.string.trk_author_results, outcome.matchedQuery,
                         )
                         !outcome.matchedQuery.equals(searchedQuery.trim(), true) ->
-                            context.getString(
+                            resources.getString(
                                 R.string.trk_fallback_results, outcome.matchedQuery,
                             )
                         else -> ""
@@ -400,13 +402,13 @@ private fun ServiceTrackerDialog(
                             TrackerStore.saveEntry(entry)
                             Toast.makeText(
                                 context,
-                                context.getString(R.string.trk_saved),
+                                resources.getString(R.string.trk_saved),
                                 Toast.LENGTH_SHORT,
                             ).show()
                             onClose()
                         }
                         .onFailure {
-                            error = context.getString(
+                            error = resources.getString(
                                 R.string.trk_save_failed,
                                 it.message.orEmpty(),
                             )
