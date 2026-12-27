@@ -717,7 +717,7 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
             ranarth.yomika.app.features.manga.MangaFeature.installTrace(this@YomikaApp)
             return
         }
-        TrackerStore.init(this)
+        runCatching { TrackerStore.init(this) }.onFailure { MiruLog.w("app", "event=tracker_init_failed", it) }
         installStrictMode()
         // Verbose network/diagnostic lines exist in debug builds only; release
         // keeps warn/error/event. Core/KMP cannot read BuildConfig.
@@ -765,9 +765,13 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
         val restoredSettings = recovered?.settings
         // Synchronous read: every screen must see saved keys/provider/backup
         // settings on its first composition. Writes stay on appScope (IO).
-        val initialSettings = restoredSettings ?: settingsStore.load()
-        AppSettings.applyPersisted(initialSettings)
-        startSettingsPersistence()
+        val initialSettings = restoredSettings ?: runCatching { settingsStore.load() }
+            .onFailure { MiruLog.e("app", "event=settings_load_failed", it) }
+            .getOrElse { ranarth.yomika.app.features.settings.data.PersistedSettings() }
+        runCatching { AppSettings.applyPersisted(initialSettings) }
+            .onFailure { MiruLog.e("app", "event=settings_apply_failed", it) }
+        runCatching { startSettingsPersistence() }
+            .onFailure { MiruLog.e("app", "event=settings_persistence_failed", it) }
         registerNetworkRetry()
         appScope.launch {
             // Manga availability and disk-backed UI snapshots must never touch the UI thread.
@@ -785,7 +789,7 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
                     block()
                 } catch (e: CancellationException) {
                     throw e
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
                     MiruLog.e("app", "event=$event", e)
                 }
             }
@@ -852,7 +856,7 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
             step("startup_plugin_libs_failed") { pluginGraph.ensureLibraries() }
         }
         // Warm the installed-plugin list once; screens read graph.installed.
-        pluginGraph.bootstrap()
+        runCatching { pluginGraph.bootstrap() }.onFailure { MiruLog.e("app", "event=plugin_bootstrap_failed", it) }
         // The TTS overlay must know when the whole app leaves the foreground:
         // one Activity stopping (reader -> library) is not "left the app".
         ProcessLifecycleOwner.get().lifecycle.addObserver(

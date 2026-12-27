@@ -38,15 +38,26 @@ class DownloadWorker(
                 acquire(WAKE_LOCK_TIMEOUT_MS)
             }
         MiruLog.d("downloads", "wake-lock bookId=$bookId held=${wakeLock?.isHeld == true}")
+        val crashPrefs = applicationContext.getSharedPreferences("download_crash_guard", Context.MODE_PRIVATE)
+        val crashKey = "book_$bookId"
+        val priorCrashes = crashPrefs.getInt(crashKey, 0)
+        if (priorCrashes >= 2) {
+            crashPrefs.edit().remove(crashKey).apply()
+            runCatching { engine.pauseNow(bookId) }
+            MiruLog.w("downloads", "crash-loop-parked bookId=$bookId")
+            wakeLock?.takeIf { it.isHeld }?.release()
+            return Result.success()
+        }
+        crashPrefs.edit().putInt(crashKey, priorCrashes + 1).apply()
         try {
         val title = engine.bookTitle(bookId).orEmpty()
         val progress = engine.progressOf(bookId, null)
         var foreground = try {
             setForeground(DownloadNotifications.foregroundInfo(app, progress, title))
             true
-        } catch (_: Exception) {
-            // Android 12+ can reject a background FGS start and Android 13 can
-            // hide notifications; the queue still runs from Room/WorkManager.
+        } catch (t: Throwable) {
+            MiruLog.w("downloads", "foreground-failed bookId=$bookId errorClass=${t::class.simpleName}")
+            DownloadNotifications.postActive(app, progress, title)
             false
         }
         MiruLog.i(
@@ -64,7 +75,9 @@ class DownloadWorker(
                     foreground = try {
                         setForeground(DownloadNotifications.foregroundInfo(app, update, title))
                         true
-                    } catch (_: Exception) {
+                    } catch (t: Throwable) {
+                        MiruLog.w("downloads", "foreground-failed bookId=$bookId errorClass=${t::class.simpleName}")
+                        DownloadNotifications.postActive(app, update, title)
                         false
                     }
                 }
@@ -164,6 +177,7 @@ class DownloadWorker(
             }
         }
         } finally {
+            crashPrefs.edit().remove(crashKey).apply()
             if (wakeLock?.isHeld == true) wakeLock.release()
         }
     }

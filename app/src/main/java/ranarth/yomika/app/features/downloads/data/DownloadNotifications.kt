@@ -92,6 +92,14 @@ object DownloadNotifications {
             .build()
     }
 
+    fun postActive(context: Context, progress: DownloadProgress, bookTitle: String) {
+        if (!canPost(context)) return
+        runCatching {
+            context.getSystemService(NotificationManager::class.java)
+                ?.notify(idSlot(progress.bookId) + ForegroundBase, active(context, progress, bookTitle))
+        }
+    }
+
     fun foregroundInfo(context: Context, progress: DownloadProgress, bookTitle: String): ForegroundInfo {
         val notification = active(context, progress, bookTitle)
         val id = idSlot(progress.bookId) + ForegroundBase
