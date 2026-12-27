@@ -1026,6 +1026,10 @@
     <string name="st_tr_pair_desc">Pick a language.</string>
     <string name="st_tr_levels_hint">Translation turns on when the novel, its plugin or the global switch asks for it. The pair is taken from the novel first, then the plugin, then here.</string>
     <string name="st_tr_selected_provider">Selected provider</string>
+    <string name="st_tr_fallback_provider">Fallback provider</string>
+    <string name="st_tr_fallback_provider_desc">Optional. If the selected provider fails mid-chapter, the remaining chunks continue on this provider.</string>
+    <string name="st_tr_fallback_provider_off">Off</string>
+    <string name="st_tr_fallback_provider_off_desc">No backup provider. A failed chapter stops and can be retried.</string>
     <string name="st_tr_provider">Translation service</string>
     <string name="st_tr_provider_desc">Who translates the text</string>
     <string name="st_provider_google_pa">Google Translate (Enhanced)</string>

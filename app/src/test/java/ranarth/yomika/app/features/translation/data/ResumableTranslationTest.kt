@@ -23,24 +23,37 @@ class ResumableTranslationTest {
     /** Translates every unit as "T:<id>", optionally failing one unit once. */
     private class FakeEngine(
         var failUnitId: String? = null,
+        var failProvider: ProviderId? = null,
+        var omitUnitId: String? = null,
+        var omitProvider: ProviderId? = null,
     ) : TranslationEngine {
         val receivedUnitIds = mutableListOf<List<String>>()
+        val receivedProviders = mutableListOf<ProviderId>()
 
         override suspend fun translateChapter(
             request: TranslationRequest,
         ): Outcome<ChapterTranslationResult> {
             receivedUnitIds += request.units.map { it.id }
-            if (request.units.any { it.id == failUnitId }) {
+            receivedProviders += request.provider
+            if (request.units.any { it.id == failUnitId } &&
+                (failProvider == null || failProvider == request.provider)
+            ) {
                 failUnitId = null
                 return Outcome.Err(
                     TranslationError.Network(request.provider, "boom"),
                 )
             }
+            val omit = omitUnitId?.takeIf {
+                omitProvider == null || omitProvider == request.provider
+            }
+            if (omit != null && request.units.any { it.id == omit }) {
+                omitUnitId = null
+            }
             return Outcome.Ok(
                 ChapterTranslationResult(
-                    translations = request.units.associate {
-                        it.id.toInt() to "T:${it.id}"
-                    },
+                    translations = request.units
+                        .filter { it.id != omit }
+                        .associate { it.id.toInt() to "T:${it.id}" },
                     provider = request.provider,
                     model = "fake-model",
                 ),
@@ -85,6 +98,7 @@ class ResumableTranslationTest {
                 delegate = fake,
                 store = { store },
                 chunkChars = { 256 },
+                fallbackProvider = { null },
             )
             val longUnits = units(5).map {
                 it.copy(text = it.text + " " + "x".repeat(160))
@@ -107,6 +121,102 @@ class ResumableTranslationTest {
                 store.loadValid(partialTranslationKey(request), request.units).blocks.isEmpty(),
             )
         }
+
+    @Test
+    fun `fallback provider resumes only the unfinished chunks`() = runTest {
+        val store = tempStore()
+        val fake = FakeEngine(
+            failUnitId = "3",
+            failProvider = ProviderId.OPENAI_COMPATIBLE,
+        )
+        val engine = ResumableTranslationEngine(
+            delegate = fake,
+            store = { store },
+            chunkChars = { 256 },
+            fallbackProvider = { ProviderId.GOOGLE_FREE },
+        )
+        val longUnits = units(5).map {
+            it.copy(text = it.text + " " + "x".repeat(160))
+        }
+        val request = request(longUnits)
+
+        val result = engine.translateChapter(request)
+
+        assertTrue(result is Outcome.Ok)
+        val value = (result as Outcome.Ok).value
+        assertEquals((1..5).associateWith { "T:$it" }, value.translations)
+        // The backup finished the chapter.
+        assertEquals(ProviderId.GOOGLE_FREE, value.provider)
+        // Finished chunks 1-2 were not resent; 3-5 went to the backup.
+        assertEquals(
+            listOf(listOf("1"), listOf("2"), listOf("3"), listOf("3"), listOf("4"), listOf("5")),
+            fake.receivedUnitIds,
+        )
+        assertEquals(
+            listOf(
+                ProviderId.OPENAI_COMPATIBLE,
+                ProviderId.OPENAI_COMPATIBLE,
+                ProviderId.OPENAI_COMPATIBLE,
+                ProviderId.GOOGLE_FREE,
+                ProviderId.GOOGLE_FREE,
+                ProviderId.GOOGLE_FREE,
+            ),
+            fake.receivedProviders,
+        )
+        // Partial progress is dropped once the chapter completes.
+        assertTrue(
+            store.loadValid(partialTranslationKey(request), request.units).blocks.isEmpty(),
+        )
+    }
+
+    @Test
+    fun `fallback provider retries only blocks missing from a chunk`() = runTest {
+        val store = tempStore()
+        val fake = FakeEngine(
+            omitUnitId = "2",
+            omitProvider = ProviderId.OPENAI_COMPATIBLE,
+        )
+        val engine = ResumableTranslationEngine(
+            delegate = fake,
+            store = { store },
+            chunkChars = { 4_000 },
+            fallbackProvider = { ProviderId.GOOGLE_FREE },
+        )
+        val request = request(units(3))
+
+        val result = engine.translateChapter(request)
+
+        assertTrue(result is Outcome.Ok)
+        assertEquals(
+            (1..3).associateWith { "T:$it" },
+            (result as Outcome.Ok).value.translations,
+        )
+        assertEquals(
+            listOf(listOf("1", "2", "3"), listOf("2")),
+            fake.receivedUnitIds,
+        )
+        assertEquals(
+            listOf(ProviderId.OPENAI_COMPATIBLE, ProviderId.GOOGLE_FREE),
+            fake.receivedProviders,
+        )
+    }
+
+    @Test
+    fun `fallback equal to the primary provider does not retry`() = runTest {
+        val store = tempStore()
+        val fake = FakeEngine(failUnitId = "1")
+        val engine = ResumableTranslationEngine(
+            delegate = fake,
+            store = { store },
+            chunkChars = { 256 },
+            fallbackProvider = { ProviderId.OPENAI_COMPATIBLE },
+        )
+
+        val result = engine.translateChapter(request(units(2)))
+
+        assertTrue(result is Outcome.Err)
+        assertEquals(1, fake.receivedUnitIds.size)
+    }
 
     @Test
     fun `stale blank and expired blocks are not reused`() = runTest {

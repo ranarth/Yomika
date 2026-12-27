@@ -194,6 +194,10 @@ object AppSettings {
     // YANDEX_CLOUD, YANDEX_FREE, YANDEX_PA). Keys are newline-separated lists;
     // the resolver splits them into TranslationProviderConfig.apiKeys.
     var provider by mutableStateOf("GOOGLE_PA")
+    // TRANSLATION_FALLBACK_PROVIDER: optional backup ProviderId name.
+    // Blank = off; when set, a chapter whose provider fails mid-way
+    // resumes its unfinished chunks on this provider instead of stopping.
+    var fallbackProvider by mutableStateOf("")
     // Manga lettering (manga build only): on-device detection/OCR/erase with the
     // provider and language pair above. "chapter" translates the whole chapter up
     // front (better context, prefetches the next one); "page" keeps only the
@@ -501,6 +505,7 @@ object AppSettings {
         globalSource = globalSource,
         globalTarget = globalTarget,
         provider = provider,
+        fallbackProvider = fallbackProvider,
         googlePaKeys = googlePaKeys,
         geminiKeys = geminiKeys,
         geminiModel = geminiModel,
@@ -612,6 +617,7 @@ object AppSettings {
         globalSource = settings.globalSource
         globalTarget = settings.globalTarget
         provider = settings.provider
+        fallbackProvider = settings.fallbackProvider
         googlePaKeys = settings.googlePaKeys
         geminiKeys = settings.geminiKeys
         geminiModel = settings.geminiModel

@@ -8,6 +8,8 @@ import ranarth.yomika.app.features.translation.domain.TranslationEngine
 import ranarth.yomika.app.features.translation.domain.TranslationRequest
 import ranarth.yomika.core.api.Outcome
 import ranarth.yomika.core.log.MiruLog
+import ranarth.yomika.translator.ProviderId
+import ranarth.yomika.translator.TranslationError
 import ranarth.yomika.translator.TranslationUnit
 
 /**
@@ -18,6 +20,12 @@ import ranarth.yomika.translator.TranslationUnit
  * the missing ones; once every block is present the merged result is
  * returned and the partial entry is dropped. Completed translations live
  * in Room and are never touched here.
+ *
+ * When a fallback provider is selected (blank setting = off), a chunk
+ * failure switches the rest of the chapter to that provider: only the
+ * unfinished units are retried there, finished blocks (from the partial
+ * cache or earlier chunks) are reused as-is, and the partial entry keeps
+ * the primary provider's identity so a later retry still resumes it.
  */
 class ResumableTranslationEngine(
     private val delegate: TranslationEngine,
@@ -25,14 +33,57 @@ class ResumableTranslationEngine(
     private val chunkChars: () -> Int = {
         AppSettings.maxCharsPerRequest.takeIf { it > 0 } ?: DEFAULT_CHUNK_CHARS
     },
+    private val fallbackProvider: () -> ProviderId? = {
+        ProviderId.from(AppSettings.fallbackProvider)
+    },
 ) : TranslationEngine {
+
+    /** The selected backup, or null when unset or identical to [primary]. */
+    private fun backupFor(primary: ProviderId): ProviderId? =
+        fallbackProvider()?.takeIf { it != primary }
+
+    private fun logFallbackSwitch(
+        request: TranslationRequest,
+        from: ProviderId,
+        to: ProviderId,
+        remainingBlocks: Int,
+        reason: String,
+    ) {
+        MiruLog.event(
+            "translation",
+            "fallback-provider",
+            "chapter" to request.chapterUrl.hashCode().toString(16),
+            "from_provider" to from.name,
+            "to_provider" to to.name,
+            "remaining_blocks" to remainingBlocks,
+            "reason" to reason,
+        )
+    }
 
     override suspend fun translateChapter(
         request: TranslationRequest,
     ): Outcome<ChapterTranslationResult> {
-        // Block-indexed units only; anything else keeps the direct path.
+        // Block-indexed units only; anything else keeps the direct path,
+        // with the same optional provider fallback on failure.
         if (request.units.isEmpty() || request.units.any { it.id.toIntOrNull() == null }) {
-            return delegate.translateChapter(request)
+            val outcome = delegate.translateChapter(request)
+            if (outcome is Outcome.Err &&
+                outcome.error !is TranslationError.Cancelled
+            ) {
+                backupFor(request.provider)?.let { backup ->
+                    logFallbackSwitch(
+                        request,
+                        request.provider,
+                        backup,
+                        request.units.size,
+                        outcome.error.javaClass.simpleName,
+                    )
+                    return delegate.translateChapter(
+                        request.copy(provider = backup),
+                    )
+                }
+            }
+            return outcome
         }
         val partial = store()
         val key = partialTranslationKey(request)
@@ -69,16 +120,29 @@ class ResumableTranslationEngine(
         }
 
         var provider = request.provider
+        var activeProvider = request.provider
+        var usedFallback = false
         var model: String? = null
         var newlyTranslated = 0
-        val chunks = chunkUnits(missing, chunkChars().coerceAtLeast(MIN_CHUNK_CHARS))
-        for ((chunkIndex, chunk) in chunks.withIndex()) {
-            when (val outcome = delegate.translateChapter(request.copy(units = chunk))) {
+        val chunks = ArrayDeque(
+            chunkUnits(missing, chunkChars().coerceAtLeast(MIN_CHUNK_CHARS)),
+        )
+        val chunkTotal = chunks.size
+        var chunkIndex = 0
+        while (chunks.isNotEmpty()) {
+            val chunk = chunks.removeFirst()
+            chunkIndex++
+            when (
+                val outcome = delegate.translateChapter(
+                    request.copy(units = chunk, provider = activeProvider),
+                )
+            ) {
                 is Outcome.Ok -> {
                     val valid = outcome.value.translations
                         .filterValues { it.isNotBlank() && !isErrorMarker(it) }
                     // Persist before moving on: a failure in a later chunk
-                    // (or a process kill) keeps this progress.
+                    // (or a process kill) keeps this progress. The entry
+                    // keeps the primary identity even for backup blocks.
                     partial.save(key, chunk, valid)
                     merged.putAll(valid)
                     newlyTranslated += valid.size
@@ -88,25 +152,72 @@ class ResumableTranslationEngine(
                         "translation",
                         "partial-cache-progress",
                         "chapter" to request.chapterUrl.hashCode().toString(16),
-                        "chunk" to "${chunkIndex + 1}/${chunks.size}",
+                        "chunk" to "$chunkIndex/$chunkTotal",
+                        "provider" to activeProvider.name,
                         "done" to merged.size,
                         "total" to total,
                     )
                     if (valid.size < chunk.size) {
                         // The provider answered without every block; keep
-                        // what arrived and fail so a retry resumes the rest.
-                        val failed = chunk.map { it.id.toInt() }
-                            .filter { !valid.containsKey(it) }
+                        // what arrived. Only the missing blocks continue,
+                        // on the backup provider when one is selected.
+                        val failedUnits = chunk.filter {
+                            !valid.containsKey(it.id.toInt())
+                        }
+                        val backup = if (usedFallback) {
+                            null
+                        } else {
+                            backupFor(request.provider)
+                        }
+                        if (backup != null) {
+                            usedFallback = true
+                            logFallbackSwitch(
+                                request,
+                                activeProvider,
+                                backup,
+                                total - merged.size,
+                                "missing_blocks",
+                            )
+                            activeProvider = backup
+                            chunks.addFirst(failedUnits)
+                            chunkIndex--
+                            continue
+                        }
+                        val failed = failedUnits.map { it.id.toInt() }
                         logFailure(request, fromCache, newlyTranslated, total, failed)
                         return Outcome.Err(
-                            ranarth.yomika.translator.TranslationError.InvalidResponse(
-                                request.provider,
+                            TranslationError.InvalidResponse(
+                                activeProvider,
                                 "missing blocks $failed",
                             ),
                         )
                     }
                 }
                 is Outcome.Err -> {
+                    val backup = if (
+                        usedFallback ||
+                        outcome.error is TranslationError.Cancelled
+                    ) {
+                        null
+                    } else {
+                        backupFor(request.provider)
+                    }
+                    if (backup != null) {
+                        // This chunk produced nothing; it and every later
+                        // chunk resume on the backup. Finished blocks stay.
+                        usedFallback = true
+                        logFallbackSwitch(
+                            request,
+                            activeProvider,
+                            backup,
+                            total - merged.size,
+                            outcome.error.javaClass.simpleName,
+                        )
+                        activeProvider = backup
+                        chunks.addFirst(chunk)
+                        chunkIndex--
+                        continue
+                    }
                     logFailure(
                         request,
                         fromCache,
@@ -129,6 +240,9 @@ class ResumableTranslationEngine(
             "failed_chunks" to 0,
             "committed_to_final" to true,
             "total" to total,
+            "provider" to provider.name,
+            "finished_by" to provider.name,
+            "used_fallback" to usedFallback,
         )
         return Outcome.Ok(ChapterTranslationResult(merged, provider, model))
     }

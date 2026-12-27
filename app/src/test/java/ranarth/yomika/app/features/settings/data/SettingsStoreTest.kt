@@ -127,6 +127,7 @@ class SettingsStoreTest {
             globalSource = "ja",
             globalTarget = "ru",
             provider = "OPENAI_COMPATIBLE",
+            fallbackProvider = "GOOGLE_FREE",
             googlePaKeys = "google-key",
             geminiKeys = "gemini-key",
             geminiModel = "gemma-4-31b-it",

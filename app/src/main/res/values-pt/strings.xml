@@ -1021,6 +1021,10 @@
     <string name="st_tr_pair_desc">Escolha um idioma.</string>
     <string name="st_tr_levels_hint">A tradução liga quando a novel, o complemento dela ou a chave global pede. O par vem primeiro da novel, depois do complemento, depois daqui.</string>
     <string name="st_tr_selected_provider">Provedor selecionado</string>
+    <string name="st_tr_fallback_provider">Provedor de fallback</string>
+    <string name="st_tr_fallback_provider_desc">Opcional. Se o provedor selecionado falhar no meio do capítulo, os trechos restantes continuam neste provedor.</string>
+    <string name="st_tr_fallback_provider_off">Desligado</string>
+    <string name="st_tr_fallback_provider_off_desc">Sem provedor reserva. Um capítulo com falha para e pode ser tentado novamente.</string>
     <string name="st_tr_provider">Serviço de tradução</string>
     <string name="st_tr_provider_desc">Quem traduz o texto</string>
     <string name="st_provider_google_pa">Google Translate (Aprimorado)</string>

@@ -62,6 +62,8 @@ data class PersistedSettings(
     val globalSource: String = "",
     val globalTarget: String = "",
     val provider: String = "GOOGLE_PA",
+    // Blank = no fallback provider (off).
+    val fallbackProvider: String = "",
     val mangaTranslationMode: String = "chapter",
     val mangaTranslationAhead: Int = 2,
     val googlePaKeys: String = "",
@@ -311,6 +313,8 @@ class SettingsStore(private val values: KeyValueStore) {
             globalSource = values.getString(KEY_GLOBAL_SOURCE) ?: defaults.globalSource,
             globalTarget = values.getString(KEY_GLOBAL_TARGET) ?: defaults.globalTarget,
             provider = values.getString(KEY_PROVIDER) ?: defaults.provider,
+            fallbackProvider = values.getString(KEY_FALLBACK_PROVIDER)
+                ?: defaults.fallbackProvider,
             mangaTranslationMode = values.getString(KEY_MANGA_MODE)
                 ?: defaults.mangaTranslationMode,
             mangaTranslationAhead = values.getInt(KEY_MANGA_AHEAD)
@@ -490,6 +494,7 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_GLOBAL_SOURCE to settings.globalSource,
                 KEY_GLOBAL_TARGET to settings.globalTarget,
                 KEY_PROVIDER to settings.provider,
+                KEY_FALLBACK_PROVIDER to settings.fallbackProvider,
                 KEY_MANGA_MODE to settings.mangaTranslationMode,
                 KEY_MANGA_AHEAD to settings.mangaTranslationAhead,
                 KEY_GOOGLE_PA_KEYS to settings.googlePaKeys,
@@ -605,6 +610,7 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_GLOBAL_SOURCE = "GLOBAL_TRANSLATION_PREFERRED_SOURCE"
         private const val KEY_GLOBAL_TARGET = "GLOBAL_TRANSLATION_PREFERRED_TARGET"
         private const val KEY_PROVIDER = "TRANSLATION_PROVIDER"
+        private const val KEY_FALLBACK_PROVIDER = "TRANSLATION_FALLBACK_PROVIDER"
         private const val KEY_MANGA_MODE = "MANGA_TRANSLATION_MODE"
         private const val KEY_MANGA_AHEAD = "MANGA_TRANSLATION_AHEAD"
         private const val KEY_GOOGLE_PA_KEYS = "TRANSLATION_GOOGLE_PA_KEYS"

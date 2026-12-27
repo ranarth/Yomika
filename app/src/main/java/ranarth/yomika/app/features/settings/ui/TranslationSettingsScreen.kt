@@ -87,6 +87,8 @@ private val OpenAiModels = listOf("gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "deep
 
 private enum class PromptSheetTarget { System, Manga }
 
+private enum class ProviderSheetTarget { Primary, Fallback }
+
 private enum class GlobalTranslationTab { Provider, Manga, Prompts, Logs }
 
 // Translation (ported from NoveLA's translation settings): the global pair and
@@ -106,7 +108,7 @@ fun TranslationSettingsScreen(
     var tabName by rememberSaveable { mutableStateOf(GlobalTranslationTab.Provider.name) }
     val tab = GlobalTranslationTab.entries.firstOrNull { it.name == tabName } ?: GlobalTranslationTab.Provider
     var confirmClearPartial by remember { mutableStateOf(false) }
-    var providerSheet by remember { mutableStateOf(false) }
+    var providerSheet by remember { mutableStateOf<ProviderSheetTarget?>(null) }
     var partialCleared by remember { mutableStateOf(false) }
     val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
     val settingsScope = rememberCoroutineScope()
@@ -208,45 +210,36 @@ fun TranslationSettingsScreen(
                 contentPadding = PaddingValues(0.dp),
             ) {
                 // Stitch: one selected-provider field; the list opens on tap
-                // and only the chosen provider's fields follow below.
+                // and only the chosen provider's fields follow below. The
+                // fallback provider is optional: blank means off, and a
+                // chapter that fails mid-way resumes its remaining chunks
+                // on the backup instead of stopping.
                 Column(
                     Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
                 ) {
-                    Text(
-                        text = stringResource(R.string.st_tr_selected_provider),
-                        style = MaterialTheme.typography.bodyMedium
-                            .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
+                    ProviderPillField(
+                        label = stringResource(R.string.st_tr_selected_provider),
+                        value = stringResource(providerOption.label),
+                        onClick = { providerSheet = ProviderSheetTarget.Primary },
+                    )
+                    Spacer(Modifier.height(MiruSpace.M))
+                    ProviderPillField(
+                        label = stringResource(R.string.st_tr_fallback_provider),
+                        value = if (s.fallbackProvider.isBlank()) {
+                            stringResource(R.string.st_tr_fallback_provider_off)
+                        } else {
+                            stringResource(
+                                TranslationProviderOption.from(s.fallbackProvider).label,
+                            )
+                        },
+                        onClick = { providerSheet = ProviderSheetTarget.Fallback },
                     )
                     Spacer(Modifier.height(MiruSpace.S))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(50))
-                            .background(ranarth.yomika.uikit.miruCardSurface())
-                            .border(
-                                1.dp,
-                                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                                RoundedCornerShape(50),
-                            )
-                            .clickable { providerSheet = true }
-                            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
-                    ) {
-                        Text(
-                            text = stringResource(providerOption.label),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Icon(
-                            imageVector = Icons.Filled.ExpandMore,
-                            contentDescription = null,
-                            tint = LocalMiruExtraColors.current.muted,
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.st_tr_fallback_provider_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalMiruExtraColors.current.muted,
+                    )
                 }
             }
         }
@@ -822,22 +815,55 @@ fun TranslationSettingsScreen(
         }
     }
 
-    if (providerSheet) {
+    providerSheet?.let { target ->
+        val fallback = target == ProviderSheetTarget.Fallback
         AppBottomSheet(
-            title = stringResource(R.string.st_tr_provider),
-            description = stringResource(R.string.st_tr_provider_desc),
-            onClose = { providerSheet = false },
+            title = stringResource(
+                if (fallback) {
+                    R.string.st_tr_fallback_provider
+                } else {
+                    R.string.st_tr_provider
+                },
+            ),
+            description = stringResource(
+                if (fallback) {
+                    R.string.st_tr_fallback_provider_desc
+                } else {
+                    R.string.st_tr_provider_desc
+                },
+            ),
+            onClose = { providerSheet = null },
         ) {
+            if (fallback) {
+                SettingsRadioRow(
+                    title = stringResource(R.string.st_tr_fallback_provider_off),
+                    subtitle = stringResource(R.string.st_tr_fallback_provider_off_desc),
+                    selected = s.fallbackProvider.isBlank(),
+                    onClick = {
+                        s.fallbackProvider = ""
+                        providerSheet = null
+                    },
+                )
+            }
             TranslationProviderOption.entries.forEachIndexed { index, option ->
-                if (index > 0) MiruRowDivider()
+                if (index > 0 || fallback) MiruRowDivider()
                 SettingsRadioRow(
                     title = stringResource(option.label),
                     subtitle = stringResource(option.description),
-                    selected = s.provider == option.key,
+                    selected = if (fallback) {
+                        s.fallbackProvider == option.key
+                    } else {
+                        s.provider == option.key
+                    },
                     onClick = {
-                        s.provider = option.key
-                        s.chunkConcurrency = s.chunkConcurrency.coerceAtMost(option.maxChunkConcurrency)
-                        providerSheet = false
+                        if (fallback) {
+                            s.fallbackProvider = option.key
+                        } else {
+                            s.provider = option.key
+                            s.chunkConcurrency =
+                                s.chunkConcurrency.coerceAtMost(option.maxChunkConcurrency)
+                        }
+                        providerSheet = null
                     },
                 )
             }
@@ -854,6 +880,51 @@ fun TranslationSettingsScreen(
             onSaveText = { s.mangaPrompt = it },
         )
         null -> Unit
+    }
+}
+
+// Stitch selected-provider pill field, shared by the primary and the
+// optional fallback provider rows.
+@Composable
+private fun ProviderPillField(
+    label: String,
+    value: String,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.bodyMedium
+            .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    Spacer(Modifier.height(MiruSpace.S))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(50))
+            .background(ranarth.yomika.uikit.miruCardSurface())
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                RoundedCornerShape(50),
+            )
+            .clickable { onClick() }
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.Filled.ExpandMore,
+            contentDescription = null,
+            tint = LocalMiruExtraColors.current.muted,
+        )
     }
 }
 
