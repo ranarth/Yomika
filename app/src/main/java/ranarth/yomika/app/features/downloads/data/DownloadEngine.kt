@@ -417,7 +417,7 @@ class DownloadEngine(
             onProgress(progressOf(bookId, chapter.title))
             var succeeded = false
             try {
-                if (transferLockFor(bookId).withLock { process(book, chapter, task) }) {
+                if (transferLockFor(bookId).withLock { process(book, chapter, task, onProgress) }) {
                     completed++
                     succeeded = true
                     logChapterResult(
@@ -873,6 +873,10 @@ class DownloadEngine(
             completed = tasks.count { it.state == DownloadState.COMPLETED.wire },
             total = tasks.size,
             chapterTitle = chapterTitle,
+            currentFraction = tasks
+                .filter { it.state == DownloadState.RUNNING.wire }
+                .sumOf { it.progress.coerceIn(0.0, 1.0) }
+                .toFloat(),
         )
     }
 
@@ -880,6 +884,7 @@ class DownloadEngine(
         book: BookEntity,
         chapter: ChapterEntity,
         task: DownloadTaskEntity,
+        onProgress: suspend (DownloadProgress) -> Unit = {},
     ): Boolean {
         val kind = DownloadKind.from(task.kind) ?: kindOf(book)
         if (isStored(kind, chapter.chapterId)) {
@@ -890,7 +895,7 @@ class DownloadEngine(
         }
         return when (kind) {
             DownloadKind.TEXT -> processText(book, chapter, task)
-            DownloadKind.MANGA -> processManga(book, chapter, task)
+            DownloadKind.MANGA -> processManga(book, chapter, task, onProgress)
         }
     }
 
@@ -978,6 +983,7 @@ class DownloadEngine(
         book: BookEntity,
         chapter: ChapterEntity,
         task: DownloadTaskEntity,
+        onProgress: suspend (DownloadProgress) -> Unit = {},
     ): Boolean {
         val urls = provider.downloadChapterPages(book.url, chapter.idx, book.installId)
         if (urls.isEmpty()) error("Chapter pages are unavailable")
@@ -1021,6 +1027,7 @@ class DownloadEngine(
                 }
             }
             if (!active) return false
+            onProgress(progressOf(book.bookId, chapter.title))
         }
         val json = files.encodePagePaths(paths)
         val committed = lockFor(book.bookId).withLock {

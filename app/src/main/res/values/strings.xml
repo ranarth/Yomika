@@ -68,8 +68,8 @@
     <string name="dl_cleanup_toast_fmt">Freed %1$s</string>
     <string name="dl_confirm_delete_desc">Remove downloaded chapters from this device?</string>
     <string name="dl_confirm_cleanup_desc">This cannot be undone. %1$s will be freed.</string>
-    <string name="dl_source_summary_fmt">Downloaded %1$d of %2$d chapters</string>
-    <string name="dl_work_chapters_fmt">%1$d of %2$d chapters</string>
+    <string name="dl_source_summary_fmt">Downloaded %3$d%% • %1$d of %2$d chapters</string>
+    <string name="dl_work_chapters_fmt">%3$d%% • %1$d of %2$d chapters</string>
     <string name="dl_translation_pending_fmt">%1$d translations pending</string>
     <string name="dl_translation_failed_fmt">%1$d translation errors</string>
     <string name="dl_translation_queue_fmt">Translations: %1$d pending · %2$d failed</string>
@@ -97,7 +97,7 @@
     <string name="dl_channel_name">Downloads</string>
     <string name="dl_channel_desc">Chapter and page download progress</string>
     <string name="dl_notification_downloading">Downloading</string>
-    <string name="dl_notification_progress_fmt">%1$d of %2$d chapters</string>
+    <string name="dl_notification_progress_fmt">%3$d%% • %1$d of %2$d chapters</string>
     <string name="dl_notification_paused">Download paused</string>
     <string name="dl_notification_paused_fmt">Paused at %1$d%%</string>
     <string name="dl_notification_failed">Download failed</string>
@@ -120,7 +120,7 @@
     <string name="dl_status_source_action_fmt">Needs source action: %1$s</string>
     <string name="dl_status_waiting_network">Waiting for network</string>
     <string name="dl_status_waiting_network_fmt">Waiting for network: %1$s</string>
-    <string name="dl_book_progress_fmt">%1$d of %2$d chapters queued · %3$d%%</string>
+    <string name="dl_book_progress_fmt">%3$d%% • %1$d of %2$d chapters queued · %3$d%%</string>
     <string name="dl_error_fmt">Last error: %1$s</string>
 
     <!-- Settings -->
@@ -346,7 +346,7 @@
     <string name="card_style_progress_above">Progress above</string>
     <string name="card_style_list">List</string>
     <string name="card_preview_title">Book title</string>
-    <string name="card_progress_cd_fmt">%1$d of %2$d chapters</string>
+    <string name="card_progress_cd_fmt">%3$d%% • %1$d of %2$d chapters</string>
     <string name="card_preview_source">Source</string>
     <string name="lib_cd_retry">Retry cover</string>
     <string name="lib_page_error">Couldn\'t load the library.</string>
@@ -1617,7 +1617,7 @@
     <!-- Migration: single book, mass transfer and history. -->
     <string name="migration_percent_fmt">%1$s%%</string>
     <string name="migration_unmatched_fmt">Unmatched: %1$d old, %2$d new</string>
-    <string name="migration_matched_fmt">Matched %1$d of %2$d chapters</string>
+    <string name="migration_matched_fmt">Matched %3$d%% • %1$d of %2$d chapters</string>
     <plurals name="migration_plan_line_chapters">
         <item quantity="one">%1$s · %2$d chapter</item>
         <item quantity="other">%1$s · %2$d chapters</item>
@@ -1662,7 +1662,7 @@
     <string name="migration_action">Migrate</string>
     <string name="migration_running_fmt">Migrating %1$d of %2$d…</string>
     <string name="migration_result_title">Result</string>
-    <string name="migration_result_summary_fmt">%1$d of %2$d chapters matched, %3$d with progress</string>
+    <string name="migration_result_summary_fmt">%3$d%% • %1$d of %2$d chapters matched, %3$d with progress</string>
     <string name="migration_result_old_deleted">The old book was deleted.</string>
     <string name="migration_result_old_kept">The old book is still in the library.</string>
     <string name="migration_idempotent_hint">Running the same transfer again finishes it without duplicates.</string>
@@ -1689,7 +1689,7 @@
     </plurals>
     <string name="migration_bulk_summary_fmt">Migrated: %1$d, failed: %2$d</string>
     <string name="migration_history_empty">No migrations yet</string>
-    <string name="migration_history_row_fmt">Matched %1$d of %2$d chapters</string>
+    <string name="migration_history_row_fmt">Matched %3$d%% • %1$d of %2$d chapters</string>
     <string name="migration_history_status_fmt">%1$s · %2$s</string>
     <string name="migration_history_delete">Delete</string>
     <string name="migration_history_delete_cd">Delete this history record</string>
@@ -1943,12 +1943,12 @@
     <string name="st_manga_ocr_models">OCR models</string>
     <string name="st_manga_ocr_models_desc">Which source scripts can be recognised on this device</string>
     <string name="st_manga_models_title">Manga engine models</string>
-    <string name="st_manga_models_missing">About 70 MB, downloaded once over the network</string>
+    <string name="st_manga_models_missing">About 156 MB, downloaded once over the network</string>
     <string name="st_manga_models_ready">Ready</string>
     <string name="st_manga_models_download">Download</string>
     <string name="st_manga_models_progress">%1$d%%</string>
     <string name="st_manga_models_failed">Download failed. Check your connection and try again.</string>
-    <string name="st_manga_models_confirm">The on-device engine needs about 70 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
+    <string name="st_manga_models_confirm">The on-device engine needs about 156 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
     <string name="st_manga_ocr_models_header_desc">Download or delete the recognition model for each source language</string>
     <string name="st_manga_ocr_unit_ja_zh">Japanese + Chinese</string>
     <string name="st_manga_ocr_unit_en">English</string>
@@ -1957,7 +1957,7 @@
     <string name="st_manga_ocr_not_installed">Not installed · %1$s</string>
     <string name="st_manga_ocr_delete_confirm">Delete the %1$s OCR model? Manga in this language cannot be recognised until the model is downloaded again.</string>
     <string name="st_manga_models_delete">Delete manga engine</string>
-    <string name="st_manga_models_delete_confirm">All downloaded manga engine models are deleted. Manga translation stops working until the models (about 70 MB) are downloaded again. Lettered pages are kept.</string>
+    <string name="st_manga_models_delete_confirm">All downloaded manga engine models are deleted. Manga translation stops working until the models (about 156 MB) are downloaded again. Lettered pages are kept.</string>
     <string name="st_manga_models_verify_confirm">The downloaded models are checked against the latest versions. Anything outdated or damaged is downloaded again.</string>
     <string name="st_manga_clear_confirm">Every lettered manga page is deleted. Pages are translated again on the next reading.</string>
     <string name="st_tr_pair_missing_toast">Translation is on for this book, but the language pair is not set. Choose both languages in the book translator.</string>

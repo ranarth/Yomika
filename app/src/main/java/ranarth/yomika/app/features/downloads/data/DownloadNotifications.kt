@@ -58,7 +58,7 @@ object DownloadNotifications {
     fun active(context: Context, progress: DownloadProgress, bookTitle: String): Notification {
         val ui = localized(context)
         ensureChannel(context)
-        val percent = (progress.fraction * 100).toInt().coerceIn(0, 100)
+        val percent = progress.percent
         return base(context)
             .setContentTitle(bookTitle.ifBlank { ui.getString(R.string.dl_notification_downloading) })
             .setContentText(
@@ -66,6 +66,7 @@ object DownloadNotifications {
                     R.string.dl_notification_progress_fmt,
                     progress.completed,
                     progress.total,
+                    percent,
                 ),
             )
             .setSubText(

@@ -93,7 +93,7 @@
     <string name="dl_channel_name">Downloads</string>
     <string name="dl_channel_desc">Progresso de download de capítulos e páginas</string>
     <string name="dl_notification_downloading">Baixando</string>
-    <string name="dl_notification_progress_fmt">%1$d de %2$d capítulos</string>
+    <string name="dl_notification_progress_fmt">%3$d%% • %1$d de %2$d capítulos</string>
     <string name="dl_notification_paused">Download pausado</string>
     <string name="dl_notification_paused_fmt">Pausado em %1$d%%</string>
     <string name="dl_notification_failed">Falha no download</string>
@@ -1876,12 +1876,12 @@
     <string name="st_manga_ocr_models">OCR models</string>
     <string name="st_manga_ocr_models_desc">Which source scripts can be recognised on this device</string>
     <string name="st_manga_models_title">Manga engine models</string>
-    <string name="st_manga_models_missing">About 70 MB, downloaded once over the network</string>
+    <string name="st_manga_models_missing">About 156 MB, downloaded once over the network</string>
     <string name="st_manga_models_ready">Ready</string>
     <string name="st_manga_models_download">Download</string>
     <string name="st_manga_models_progress">%1$d%%</string>
     <string name="st_manga_models_failed">Download failed. Check your connection and try again.</string>
-    <string name="st_manga_models_confirm">The on-device engine needs about 70 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
+    <string name="st_manga_models_confirm">The on-device engine needs about 156 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
     <string name="st_manga_ocr_models_header_desc">Download or delete the recognition model for each source language</string>
     <string name="st_manga_ocr_unit_ja_zh">Japanese + Chinese</string>
     <string name="st_manga_ocr_unit_en">English</string>
@@ -1890,7 +1890,7 @@
     <string name="st_manga_ocr_not_installed">Not installed · %1$s</string>
     <string name="st_manga_ocr_delete_confirm">Delete the %1$s OCR model? Manga in this language cannot be recognised until the model is downloaded again.</string>
     <string name="st_manga_models_delete">Delete manga engine</string>
-    <string name="st_manga_models_delete_confirm">All downloaded manga engine models are deleted. Manga translation stops working until the models (about 70 MB) are downloaded again. Lettered pages are kept.</string>
+    <string name="st_manga_models_delete_confirm">All downloaded manga engine models are deleted. Manga translation stops working until the models (about 156 MB) are downloaded again. Lettered pages are kept.</string>
     <string name="st_manga_models_verify_confirm">The downloaded models are checked against the latest versions. Anything outdated or damaged is downloaded again.</string>
     <string name="st_manga_clear_confirm">Every lettered manga page is deleted. Pages are translated again on the next reading.</string>
     <string name="st_tr_pair_missing_toast">Translation is on for this book, but the language pair is not set. Choose both languages in the book translator.</string>
