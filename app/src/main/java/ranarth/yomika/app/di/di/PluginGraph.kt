@@ -96,7 +96,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
@@ -279,6 +282,14 @@ class PluginGraph(
     // One fetcher per source: its rate limit (1 in flight, N/min) must cover
     // plugin captures AND embed resolution; a fresh instance per resolveEmbed
     // silently reset that budget.
+    // Source icons are tiny but numerous (~150 in Manage extensions): firing
+    // them all at raw.githubusercontent at once made every request time out
+    // together. Icons get a narrow lane (queueing here does not burn the
+    // per-request timeout) plus a process-lifetime cache, so a scroll back
+    // or a Coil disk-cache eviction never refetches a known icon.
+    private val iconGate = Semaphore(ICON_FETCH_PARALLELISM)
+    private val iconCache = ConcurrentHashMap<String, FetchedImage>()
+
     private val captureFetchers = java.util.concurrent.ConcurrentHashMap<String, AndroidWebviewFetcher>()
 
     private fun captureFetcher(sourceId: String): AndroidWebviewFetcher =
@@ -1068,13 +1079,50 @@ class PluginGraph(
         headers: Map<String, String>,
         timeoutMs: Long = COVER_FETCH_TIMEOUT_MS,
     ): FetchedImage = withContext(Dispatchers.IO) {
-        try {
+        if (!isPluginIconUrl(url)) {
+            fetchImageOnce(sourceId, url, headers, timeoutMs)
+        } else {
+            // Cache-first: a known icon never touches the network again this
+            // process, whatever Coil's shared disk cache evicted meanwhile.
+            iconCache[url]?.let { return@withContext it }
+            iconGate.withPermit {
+                iconCache[url]?.let { return@withPermit it }
+                var result = FetchedImage(status = 0)
+                for (attempt in 0 until ICON_FETCH_ATTEMPTS) {
+                    if (attempt > 0) delay(ICON_RETRY_BACKOFF_MS shl (attempt - 1))
+                    result = fetchImageOnce(
+                        sourceId, url, headers,
+                        maxOf(timeoutMs, ICON_FETCH_TIMEOUT_MS),
+                        logFailure = attempt == ICON_FETCH_ATTEMPTS - 1,
+                    )
+                    if (result.status in 200..299 && result.bytes != null) {
+                        if (iconCache.size >= ICON_CACHE_MAX) iconCache.clear()
+                        iconCache[url] = result
+                        break
+                    }
+                    // Only transient failures retry; a real 404 stays a 404.
+                    if (result.status != 0 && result.status != 429 && result.status < 500) break
+                }
+                result
+            }
+        }
+    }
+
+    private suspend fun fetchImageOnce(
+        sourceId: String,
+        url: String,
+        headers: Map<String, String>,
+        timeoutMs: Long,
+        logFailure: Boolean = true,
+    ): FetchedImage {
+        return try {
             val response = imageClient.get(
                 sourceId,
                 url,
                 headers,
-                // One attempt inside ten seconds: a cover is not worth the
-                // status ladder, and a dead CDN must not hold the grid.
+                // Covers/pages: one attempt inside the caller's budget, a
+                // dead CDN must not hold the grid. Icons pass a longer
+                // budget and retry in fetchImage above.
                 timeoutMs = timeoutMs,
                 operation = "fetchImage",
                 argNames = listOf("url"),
@@ -1092,7 +1140,9 @@ class PluginGraph(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            MiruCoreLogger.e(TAG, "fetchImage failed for ${safeHostPath(url)} error=${e::class.simpleName}")
+            if (logFailure) {
+                MiruCoreLogger.e(TAG, "fetchImage failed for ${safeHostPath(url)} error=${e::class.simpleName}")
+            }
             FetchedImage(status = 0)
         }
     }
@@ -1351,6 +1401,17 @@ internal const val REPO_FAILURE_KEY = "<repo>"
 private const val TIMEOUT_MS = 30_000L
 // Covers/pages: short budget, one attempt (see fetchImage).
 private const val COVER_FETCH_TIMEOUT_MS = 10_000L
+// Icons: narrow lane + longer budget + backoff retries (see fetchImage).
+private const val ICON_FETCH_PARALLELISM = 3
+private const val ICON_FETCH_TIMEOUT_MS = 30_000L
+private const val ICON_FETCH_ATTEMPTS = 3
+private const val ICON_RETRY_BACKOFF_MS = 1_000L
+private const val ICON_CACHE_MAX = 512
+
+// Repository source icons live under an /icons/ path segment; covers and
+// manga pages do not. Pure so the lane decision is unit-testable.
+internal fun isPluginIconUrl(url: String): Boolean =
+    runCatching { URI(url).path }.getOrNull()?.contains("/icons/") == true
 private const val MAX_BYTES = 5L * 1024 * 1024
 // Image bodies only: a cover at this size is far past any real page asset.
 private const val MAX_IMAGE_BYTES = 16L * 1024 * 1024
