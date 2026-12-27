@@ -297,6 +297,8 @@ private fun DohSettingsSection() {
                 Text(
                     text = if (selected == DohProviderId.Custom) {
                         stringResource(R.string.st_network_doh_custom_subtitle)
+                    } else if (selected == DohProviderId.Off) {
+                        dohLabel(selected)
                     } else {
                         stringResource(R.string.st_network_doh_active_fmt, dohLabel(selected))
                     },

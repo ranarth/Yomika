@@ -339,7 +339,7 @@ object AppSettings {
     // in lua_preferences, never in app prefs.
     var userAgent by mutableStateOf("")
     var cloudflareBypass by mutableStateOf(true)
-    var dohProvider by mutableStateOf(DohProviderId.Cloudflare)
+    var dohProvider by mutableStateOf(DohProviderId.Off)
     var dohCustomUrl by mutableStateOf("")
 
     fun dohConfig(): DohConfig = DohConfig(dohProvider, dohCustomUrl)

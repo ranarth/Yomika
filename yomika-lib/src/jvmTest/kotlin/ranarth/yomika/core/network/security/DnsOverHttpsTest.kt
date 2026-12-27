@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class DnsOverHttpsTest {
 
     private var now = 1_000_000L
-    private var config = DohConfig()
+    private var config = DohConfig(DohProviderId.Cloudflare)
 
     private class FakeTransport(
         private val answer: (DohEndpoint) -> List<InetAddress>?,
@@ -70,6 +70,15 @@ class DnsOverHttpsTest {
 
         assertEquals("203.0.113.10", dns.lookup("example.com").single().hostAddress)
         assertTrue(transport.endpoints.isEmpty())
+    }
+
+    @Test
+    fun `off system failure is unknown host`() {
+        config = DohConfig(DohProviderId.Off)
+        val dns = resolver(FakeTransport { error("DoH must not run") }) {
+            throw IllegalStateException("resolver died")
+        }
+        assertFailsWith<UnknownHostException> { dns.lookup("example.com") }
     }
 
     @Test

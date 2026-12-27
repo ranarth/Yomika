@@ -90,10 +90,10 @@ internal class DnsOverHttps(
     override fun lookup(hostname: String): List<InetAddress> {
         val key = hostname.lowercase().removeSuffix(".")
         val current = config()
-        if (current.provider == DohProviderId.Off) return systemLookup(key)
+        if (current.provider == DohProviderId.Off) return systemAddresses(key)
         // Literals and localhost need no DNS query; SafeDns still gates them.
         if (key == "localhost" || SsrfAddressClassifier.isIpLiteral(key)) {
-            return systemLookup(key)
+            return systemAddresses(key)
         }
         val endpoint = dohEndpointFor(current)
             ?: throw UnknownHostException("Invalid custom DoH URL")
@@ -134,6 +134,14 @@ internal class DnsOverHttps(
         throw UnknownHostException(
             "Unable to resolve host \"$hostname\": ${endpoint.name} DoH failed",
         )
+    }
+
+    private fun systemAddresses(key: String): List<InetAddress> = try {
+        systemLookup(key).ifEmpty { throw UnknownHostException(key) }
+    } catch (e: UnknownHostException) {
+        throw e
+    } catch (e: Exception) {
+        throw UnknownHostException(key).initCause(e)
     }
 
     private fun trimNegative() {
@@ -225,27 +233,23 @@ internal object DohWire {
 internal class OkHttpDohTransport : DohTransport {
 
     override fun query(endpoint: DohEndpoint, hostname: String): List<InetAddress>? {
-        val result = mutableListOf<InetAddress>()
-        for (qtype in listOf(1, 28)) {
-            val body = DohWire.buildQuery(hostname, qtype) ?: return null
-            val request = Request.Builder()
-                .url(endpoint.url)
-                .header("Accept", MEDIA_TYPE)
-                .post(body.toRequestBody(MEDIA_TYPE.toMediaType()))
-                .build()
-            // Bootstrap IPs first so a hijacked system resolver cannot block
-            // the DoH host itself; the system retry covers endpoints whose
-            // resolver IPs do not serve HTTPS. TLS authenticates either path.
-            val addresses = if (endpoint.bootstrapIps.isNotEmpty() ||
-                endpoint.host in bootstrapHosts
-            ) {
-                execute(bootstrapClient, request) ?: execute(systemClient, request)
-            } else {
+        val body = DohWire.buildQuery(hostname, 1) ?: return null
+        val request = Request.Builder()
+            .url(endpoint.url)
+            .header("Accept", MEDIA_TYPE)
+            .post(body.toRequestBody(MEDIA_TYPE.toMediaType()))
+            .build()
+        val useBootstrap = endpoint.host in bootstrapHosts &&
+            endpoint.host !in bootstrapFailed
+        val addresses = if (useBootstrap) {
+            execute(bootstrapClient, request) ?: run {
+                bootstrapFailed += endpoint.host
                 execute(systemClient, request)
             }
-            if (addresses != null) result += addresses
+        } else {
+            execute(systemClient, request)
         }
-        return result.ifEmpty { null }
+        return addresses?.ifEmpty { null }
     }
 
     private fun execute(client: OkHttpClient, request: Request): List<InetAddress>? = try {
@@ -260,7 +264,8 @@ internal class OkHttpDohTransport : DohTransport {
 
     private companion object {
         const val MEDIA_TYPE = "application/dns-message"
-        const val TIMEOUT_SECONDS = 5L
+        const val TIMEOUT_SECONDS = 3L
+        val bootstrapFailed = ConcurrentHashMap.newKeySet<String>()
 
         val bootstrapHosts: Map<String, List<InetAddress>> =
             BUILTIN_DOH_ENDPOINTS.values.associate { endpoint ->

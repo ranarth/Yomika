@@ -771,9 +771,13 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
         registerNetworkRetry()
         appScope.launch {
             // Manga availability and disk-backed UI snapshots must never touch the UI thread.
-            ranarth.yomika.app.features.manga.MangaFeature.warmUp(this@YomikaApp)
-            readerGraph.warmMangaArtifacts()
-            logHistoricalExitReasons()
+            runCatching {
+                ranarth.yomika.app.features.manga.MangaFeature.warmUp(this@YomikaApp)
+                readerGraph.warmMangaArtifacts()
+                logHistoricalExitReasons()
+            }.onFailure {
+                MiruLog.w("app", "event=startup_warmup_failed", it)
+            }
             // Each step is independent: one recoverable failure must not skip
             // download reconciliation or translation re-arm for the session.
             suspend fun step(event: String, block: suspend () -> Unit) {
@@ -958,10 +962,14 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
                 .drop(1)
                 .debounce(SETTINGS_DEBOUNCE_MS)
                 .collect { settings ->
-                    settingsStore.save(settings)
-                    AutoBackupScheduler.sync(this@YomikaApp, settings)
-                    LibraryUpdateScheduler.sync(this@YomikaApp, settings)
-                    AppUpdateScheduler.sync(this@YomikaApp, settings)
+                    runCatching {
+                        settingsStore.save(settings)
+                        AutoBackupScheduler.sync(this@YomikaApp, settings)
+                        LibraryUpdateScheduler.sync(this@YomikaApp, settings)
+                        AppUpdateScheduler.sync(this@YomikaApp, settings)
+                    }.onFailure {
+                        MiruLog.w("app", "event=settings_persist_failed", it)
+                    }
                 }
         }
     }

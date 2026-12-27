@@ -122,7 +122,8 @@ data class PersistedSettings(
     val nextRuleId: Long = 100L,
     val userAgent: String = "",
     val cloudflareBypass: Boolean = true,
-    val dohProvider: String = "Cloudflare",
+    val dohProvider: String = "Off",
+    val dohDefaultMigrated: Boolean = true,
     val dohCustomUrl: String = "",
     val massAddDelayMs: Int = 2000,
     val downloadDelayMs: Int = 2000,
@@ -427,7 +428,13 @@ class SettingsStore(private val values: KeyValueStore) {
             userAgent = values.getString(KEY_USER_AGENT) ?: defaults.userAgent,
             cloudflareBypass = values.getBoolean(KEY_CLOUDFLARE_BYPASS)
                 ?: defaults.cloudflareBypass,
-            dohProvider = values.getString(KEY_DOH_PROVIDER) ?: defaults.dohProvider,
+            dohProvider = values.getString(KEY_DOH_PROVIDER)
+                ?.takeUnless {
+                    it == "Cloudflare" &&
+                        values.getBoolean(KEY_DOH_DEFAULT_MIGRATED) != true
+                }
+                ?: defaults.dohProvider,
+            dohDefaultMigrated = true,
             dohCustomUrl = values.getString(KEY_DOH_CUSTOM_URL) ?: defaults.dohCustomUrl,
             catalogCoverBackfill = values.getBoolean(KEY_CATALOG_COVER_BACKFILL)
                 ?: defaults.catalogCoverBackfill,
@@ -557,6 +564,7 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_USER_AGENT to settings.userAgent,
                 KEY_CLOUDFLARE_BYPASS to settings.cloudflareBypass,
                 KEY_DOH_PROVIDER to settings.dohProvider,
+                KEY_DOH_DEFAULT_MIGRATED to true,
                 KEY_DOH_CUSTOM_URL to settings.dohCustomUrl,
                 KEY_CATALOG_COVER_BACKFILL to settings.catalogCoverBackfill,
                 KEY_MASS_ADD_DELAY_MS to settings.massAddDelayMs,
@@ -676,6 +684,7 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_CLOUDFLARE_BYPASS = "CLOUDFLARE_BYPASS_ENABLED"
         private const val KEY_DOH_PROVIDER = "NETWORK_DOH_PROVIDER"
         private const val KEY_DOH_CUSTOM_URL = "NETWORK_DOH_CUSTOM_URL"
+        private const val KEY_DOH_DEFAULT_MIGRATED = "NETWORK_DOH_DEFAULT_MIGRATED"
         private const val KEY_CATALOG_COVER_BACKFILL = "CATALOG_COVER_BACKFILL"
         private const val KEY_MASS_ADD_DELAY_MS = "MASS_ADD_DELAY_MS"
         private const val KEY_DOWNLOAD_DELAY_MS = "DOWNLOAD_DELAY_MS"

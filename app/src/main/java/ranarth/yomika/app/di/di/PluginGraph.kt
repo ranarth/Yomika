@@ -22,6 +22,7 @@ import ranarth.yomika.app.features.network.cf.HttpCfProbe
 import ranarth.yomika.app.features.network.cf.UrlConnectionProbeHttp
 import ranarth.yomika.app.features.network.webview.AndroidWebviewFetcher
 import ranarth.yomika.app.features.settings.data.AppSettings
+import ranarth.yomika.core.network.security.DohProviderId
 import ranarth.yomika.app.features.translation.data.LocalNetworkAccess
 import ranarth.yomika.app.features.finder.domain.PluginFileInstall
 import ranarth.yomika.app.features.finder.domain.PluginFileRejection
@@ -267,6 +268,18 @@ class PluginGraph(
         engine = plainEngine,
         gate = cfGate,
         ssrfGuard = null,
+        maxResponseBytes = MAX_IMAGE_BYTES,
+        hostOptions = hostOptions,
+        trace = networkTrace,
+    )
+    private val dohImageClient = PluginHttpClient(
+        metadata = HOST_METADATA,
+        systemInfo = systemInfo,
+        cookieStore = cookieStore,
+        logger = MiruCoreLogger,
+        engine = engine,
+        gate = cfGate,
+        ssrfGuard = ssrfGuard,
         maxResponseBytes = MAX_IMAGE_BYTES,
         hostOptions = hostOptions,
         trace = networkTrace,
@@ -1120,7 +1133,12 @@ class PluginGraph(
         logFailure: Boolean = true,
     ): FetchedImage {
         return try {
-            val response = imageClient.get(
+            val client = if (AppSettings.dohProvider == DohProviderId.Off) {
+                imageClient
+            } else {
+                dohImageClient
+            }
+            val response = client.get(
                 sourceId,
                 url,
                 headers,

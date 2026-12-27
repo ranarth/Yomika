@@ -12,13 +12,13 @@ enum class DohProviderId {
 }
 
 data class DohConfig(
-    val provider: DohProviderId = DohProviderId.Cloudflare,
+    val provider: DohProviderId = DohProviderId.Off,
     val customUrl: String = "",
 ) {
     companion object {
         fun fromPersisted(provider: String?, customUrl: String?): DohConfig = DohConfig(
             provider = DohProviderId.entries.firstOrNull { it.name == provider }
-                ?: DohProviderId.Cloudflare,
+                ?: DohProviderId.Off,
             customUrl = customUrl.orEmpty(),
         )
     }

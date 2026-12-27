@@ -23,7 +23,7 @@ class DohConfigTest {
             ),
             DohProviderId.entries,
         )
-        assertEquals(DohProviderId.Cloudflare, DohConfig().provider)
+        assertEquals(DohProviderId.Off, DohConfig().provider)
     }
 
     @Test
@@ -32,8 +32,8 @@ class DohConfigTest {
             DohConfig(DohProviderId.Custom, "https://dns.quad9.net/dns-query"),
             DohConfig.fromPersisted("Custom", "https://dns.quad9.net/dns-query"),
         )
-        assertEquals(DohProviderId.Cloudflare, DohConfig.fromPersisted("nope", null).provider)
-        assertEquals(DohProviderId.Cloudflare, DohConfig.fromPersisted(null, null).provider)
+        assertEquals(DohProviderId.Off, DohConfig.fromPersisted("nope", null).provider)
+        assertEquals(DohProviderId.Off, DohConfig.fromPersisted(null, null).provider)
     }
 
     @Test

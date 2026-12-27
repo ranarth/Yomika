@@ -35,13 +35,24 @@ class SettingsStoreTest {
         assertEquals(defaultPinnedSources, loaded.pinnedSources)
         assertTrue(loaded.filterPresets.isEmpty())
         assertTrue(loaded.searchHistory.isEmpty())
-        assertEquals("Cloudflare", loaded.dohProvider)
+        assertEquals("Off", loaded.dohProvider)
         assertEquals("", loaded.dohCustomUrl)
         assertEquals(3_500, loaded.videoControllerAutoHideMs)
         assertEquals(0.06f, loaded.videoGestureDragThreshold, 0.0001f)
         assertTrue(loaded.novelPrompts.none { it.bookUrl.startsWith("fake://") })
         assertTrue(loaded.novelTranslation.keys.none { it.startsWith("fake://") })
         assertFalse(loaded.toString().contains("fake://"))
+    }
+
+    @Test
+    fun legacyCloudflareDefaultMigratesToOff() {
+        val values = InMemoryKeyValueStore()
+        values.put(mapOf("NETWORK_DOH_PROVIDER" to "Cloudflare"))
+        assertEquals("Off", SettingsStore(values).load().dohProvider)
+
+        val explicit = InMemoryKeyValueStore()
+        SettingsStore(explicit).save(PersistedSettings(dohProvider = "Cloudflare"))
+        assertEquals("Cloudflare", SettingsStore(explicit).load().dohProvider)
     }
 
     @Test
