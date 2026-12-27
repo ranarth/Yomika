@@ -235,7 +235,7 @@ interface ReaderUiGraph {
 
     /**
      * Pages warmed ahead of the visible one; the translator uses the same number. At least two,
-     * five by default (the app reads the user setting and clamps it).
+     * two by default (the app reads the user setting and clamps it).
      */
     val mangaPreloadAhead: Int get() = ranarth.yomika.feature.reader.ui.MangaPreloadAhead
 

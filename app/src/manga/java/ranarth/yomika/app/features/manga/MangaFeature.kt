@@ -127,11 +127,60 @@ object MangaFeature {
         implForModels(context).downloadModels(onProgress, onDone)
     }
 
+    /**
+     * One downloadable OCR language unit. Japanese and Chinese share one recognition model, so
+     * they install and delete together; English and Korean are their own units.
+     */
+    data class OcrModelUnit(
+        val id: String,
+        val sources: List<String>,
+        val installed: Boolean,
+        /** Bytes on disk when installed, otherwise the size of the download. */
+        val bytes: Long,
+    )
+
+    /** OCR units with their on-disk state; call from Dispatchers.IO, never from a composable. */
+    fun ocrModelUnits(context: Context): List<OcrModelUnit> {
+        val dir = File(context.applicationContext.filesDir, MODELS_DIR)
+        return OcrUnitSpecs.map { spec ->
+            val files = spec.files.map { dir.resolve(it) }
+            val installed = files.all { it.isFile && it.length() > 0L }
+            OcrModelUnit(
+                id = spec.id,
+                sources = spec.sources,
+                installed = installed,
+                bytes = if (installed) files.sumOf { it.length() } else spec.downloadBytes,
+            )
+        }
+    }
+
+    /** Downloads/verifies one OCR unit only; other model files are left untouched. */
+    fun downloadOcrModel(
+        context: Context,
+        unitId: String,
+        onProgress: (Int, String) -> Unit,
+        onDone: (Boolean) -> Unit,
+    ) {
+        implForModels(context).downloadOcrModel(unitId, onProgress, onDone)
+    }
+
+    /** Deletes one OCR unit's files and releases the pipeline that may hold them. */
+    fun deleteOcrModel(context: Context, unitId: String, onDone: (Boolean) -> Unit) {
+        implForModels(context).deleteOcrModel(unitId, onDone)
+    }
+
+    /** Deletes every downloaded manga engine model file and releases the pipeline. */
+    fun deleteEngineModels(context: Context, onDone: (Boolean) -> Unit) {
+        implForModels(context).deleteEngineModels(onDone)
+    }
+
     /** Snapshot of disk-backed UI state; call from a coroutine on Dispatchers.IO, never from a composable. */
     data class UiState(
         val modelsPresent: Boolean,
         val artifactsBytes: Long,
         val sources: List<String>,
+        /** Any model file on disk, even a partial set (drives the delete-engine button). */
+        val anyModelsPresent: Boolean = false,
     )
 
     fun uiState(context: Context): UiState {
@@ -148,7 +197,8 @@ object MangaFeature {
         val models = core && inpaint
         val bytes = MangaTranslationStore(File(app.filesDir, ARTIFACTS_DIR)).sizeBytes()
         val sources = supportedSources(app)
-        return UiState(models, bytes, sources)
+        val anyModels = dir.listFiles()?.any { it.isFile && it.length() > 0L } == true
+        return UiState(models, bytes, sources, anyModels)
     }
 
     /** Manga lettering is part of this build (the native engine is arm64-only, models are a download). */
@@ -234,6 +284,39 @@ object MangaFeature {
     private const val MODELS_DIR = "manga_models"
     private const val ARTIFACTS_DIR = "manga_tx"
 }
+
+/** Downloadable OCR units: manifest role + files + manifest size (MangaModels/models.json). */
+private data class OcrUnitSpec(
+    val id: String,
+    val sources: List<String>,
+    val role: String,
+    val files: List<String>,
+    val downloadBytes: Long,
+)
+
+private val OcrUnitSpecs = listOf(
+    OcrUnitSpec(
+        id = "ja-zh",
+        sources = listOf("ja", "zh"),
+        role = "ocr",
+        files = listOf("manga_rec.onnx", "ppocrv6_dict.txt"),
+        downloadBytes = 21_334_702L + 76_327L,
+    ),
+    OcrUnitSpec(
+        id = "en",
+        sources = listOf("en"),
+        role = "ocr-en",
+        files = listOf("en_rec.onnx", "en_dict.txt"),
+        downloadBytes = 21_159_378L + 74_945L,
+    ),
+    OcrUnitSpec(
+        id = "ko",
+        sources = listOf("ko"),
+        role = "ocr-ko",
+        files = listOf("ko_rec.onnx", "ko_keys.txt"),
+        downloadBytes = 13_418_787L + 47_514L,
+    ),
+)
 
 private class MangaArtifactsImpl(
     private val context: Context,
@@ -964,7 +1047,7 @@ private class MangaArtifactsImpl(
             // instead of silently skipping it.
             stopChapterJobs()
             val configured = ranarth.yomika.app.features.settings.data.AppSettings.mangaTranslationAhead
-            // Same window as the reader preload: at least two pages, five by default, five on 4 GB.
+            // Same window as the reader preload: at least two pages, two by default, at most five on 4 GB.
             val ahead = ranarth.yomika.feature.reader.MangaReaderLimits.ahead(configured, lowMemory)
             pageWarmJob?.cancel()
             pageWarmJob = scope.launch {
@@ -1109,11 +1192,128 @@ private class MangaArtifactsImpl(
                 if (ok) {
                     modelsAvailable = true
                     modelsChecked = true
+                    // A re-download can replace outdated weights under a live pipeline; drop it
+                    // so the next page rebuilds from the verified files.
+                    releasePipeline(cancelJobs = false)
                 }
                 onDone(ok)
             }
         }
     }
+
+    /** One OCR language only; the subset ensure never prunes the other model files. */
+    fun downloadOcrModel(
+        unitId: String,
+        onProgress: (Int, String) -> Unit,
+        onDone: (Boolean) -> Unit,
+    ) {
+        val spec = OcrUnitSpecs.firstOrNull { it.id == unitId }
+        if (spec == null) {
+            onDone(false)
+            return
+        }
+        modelsJob?.cancel()
+        modelsJob = scope.launch {
+            var ok = false
+            var lastPercent = -1
+            var lastName = ""
+            try {
+                ok = engine.ensureModelRoles(setOf(spec.role)) { progress ->
+                    if (progress is ModelProgress.Downloading && progress.total > 0) {
+                        val percent = (progress.bytes * 100 / progress.total).toInt()
+                        if (percent != lastPercent || progress.name != lastName) {
+                            lastPercent = percent
+                            lastName = progress.name
+                            onProgress(percent, progress.name)
+                        }
+                    }
+                }
+            } catch (ce: kotlinx.coroutines.CancellationException) {
+                throw ce
+            } catch (t: Throwable) {
+                MiruLog.event(TAG, "ocr-model-failed", "unit" to unitId, "error" to (t::class.simpleName ?: "unknown"))
+            } finally {
+                if (ok) {
+                    // The core set may have just become complete (or a weight was replaced):
+                    // re-derive readiness from disk and rebuild the pipeline on the next page.
+                    resetModelsLatch()
+                    releasePipeline(cancelJobs = false)
+                }
+                onDone(ok)
+            }
+        }
+    }
+
+    fun deleteOcrModel(unitId: String, onDone: (Boolean) -> Unit) {
+        val spec = OcrUnitSpecs.firstOrNull { it.id == unitId }
+        if (spec == null) {
+            onDone(false)
+            return
+        }
+        modelsJob?.cancel()
+        modelsJob = scope.launch {
+            val ok = deleteModelFiles(spec.files)
+            MiruLog.event(TAG, "ocr-model-deleted", "unit" to unitId, "ok" to ok)
+            onDone(ok)
+        }
+    }
+
+    fun deleteEngineModels(onDone: (Boolean) -> Unit) {
+        modelsJob?.cancel()
+        modelsJob = scope.launch {
+            // manga_models holds only engine weights, so every file in it goes (including any
+            // stale .part download); lettered pages live in manga_tx and are not touched.
+            val names = withContextIO { modelDir().listFiles()?.filter { it.isFile }?.map { it.name }.orEmpty() }
+            val ok = deleteModelFiles(names)
+            MiruLog.event(TAG, "engine-models-deleted", "files" to names.size, "ok" to ok)
+            onDone(ok)
+        }
+    }
+
+    /**
+     * Stops translation work, releases both pipelines (in-process and the isolated engine
+     * process), deletes [names] and resets the models latch so readiness is re-derived from
+     * disk instead of staying latched on files that no longer exist.
+     */
+    private suspend fun deleteModelFiles(names: List<String>): Boolean {
+        releasePipeline(cancelJobs = true)
+        val ok = withContextIO {
+            names.all { name ->
+                val file = modelDir().resolve(name)
+                val part = modelDir().resolve("$name.part")
+                (!file.exists() || file.delete()) && (!part.exists() || part.delete())
+            }
+        }
+        resetModelsLatch()
+        return ok
+    }
+
+    private fun resetModelsLatch() {
+        modelsAvailable = false
+        modelsChecked = false
+    }
+
+    /**
+     * Drops the in-process pipeline (waiting for any page in flight) and asks the isolated
+     * engine process to release its own. Deleting models also cancels running jobs first: they
+     * would only fail page after page against files that are gone.
+     */
+    private suspend fun releasePipeline(cancelJobs: Boolean) {
+        if (cancelJobs) cancelTranslation()
+        // NonCancellable: callers run this from a finally, and a cancelled download job must
+        // still finish releasing instead of abandoning a half-closed pipeline.
+        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+            translator.exclusive {
+                pipeline?.close()
+                pipeline = null
+                pipelineSource = null
+            }
+        }
+        engineClient.releaseWhenIdle(0L)
+    }
+
+    private suspend fun <T> withContextIO(block: () -> T): T =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { block() }
 
     private suspend fun translate(units: List<MangaUnit>, bookUrl: String): Map<String, String> {
         val target = targetFor(bookUrl) ?: run {

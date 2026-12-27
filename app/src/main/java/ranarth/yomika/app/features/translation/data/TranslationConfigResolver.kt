@@ -16,8 +16,10 @@ data class TranslationSettingsSnapshot(
     val googlePaKeys: String = "",
     val geminiKeys: String = "",
     val geminiModel: String = "",
+    val geminiFallbackModels: String = "",
     val openAiKeys: String = "",
     val openAiModel: String = "",
+    val openAiFallbackModels: String = "",
     val openAiBaseUrl: String = "",
     val openAiCompatibleKeys: String = "",
     val openAiCompatibleModel: String = "",
@@ -25,12 +27,18 @@ data class TranslationSettingsSnapshot(
     val openAiCompatibleBaseUrl: String = "",
     val anthropicKeys: String = "",
     val anthropicModel: String = "",
+    val anthropicFallbackModels: String = "",
     val deeplKeys: String = "",
     val yandexCloudKeys: String = "",
     val yandexCloudFolderId: String = "",
     val openAiCompatibleResponsePath: String = "",
     val deepThinkingEffort: String = "",
+    // Per-provider Translation Tuning; translationTuningExtraBody is the
+    // OpenAI-compatible one under its original name.
+    val geminiTranslationTuningExtraBody: String = "",
+    val openAiTranslationTuningExtraBody: String = "",
     val translationTuningExtraBody: String = "",
+    val anthropicTranslationTuningExtraBody: String = "",
     val maxOutputTokens: Int = 0,
     val timeoutSeconds: Int = 180,
     val maxAttempts: Int = 6,
@@ -93,13 +101,28 @@ fun resolveProviderConfigs(
     return listOf(
         config(ProviderId.GOOGLE_PA, apiKeys = settings.googlePaKeys),
         config(ProviderId.GOOGLE_FREE),
-        config(ProviderId.GEMINI, apiKeys = settings.geminiKeys, model = settings.geminiModel, reasoningEffort = settings.deepThinkingEffort),
+        config(
+            ProviderId.GEMINI,
+            apiKeys = settings.geminiKeys,
+            model = settings.geminiModel,
+            reasoningEffort = settings.deepThinkingEffort,
+            extraBodyJson = settings.geminiTranslationTuningExtraBody,
+            fallbackModels = parseFallbackModels(
+                settings.geminiFallbackModels,
+                settings.geminiModel,
+            ),
+        ),
         config(
             ProviderId.OPENAI,
             apiKeys = settings.openAiKeys,
             model = settings.openAiModel,
             baseUrl = settings.openAiBaseUrl.trim().ifBlank { OPENAI_DEFAULT_BASE_URL },
             reasoningEffort = settings.deepThinkingEffort,
+            extraBodyJson = settings.openAiTranslationTuningExtraBody,
+            fallbackModels = parseFallbackModels(
+                settings.openAiFallbackModels,
+                settings.openAiModel,
+            ),
         ),
         config(
             ProviderId.OPENAI_COMPATIBLE,
@@ -114,7 +137,17 @@ fun resolveProviderConfigs(
                 settings.openAiCompatibleModel,
             ),
         ),
-        config(ProviderId.ANTHROPIC, apiKeys = settings.anthropicKeys, model = settings.anthropicModel, reasoningEffort = settings.deepThinkingEffort),
+        config(
+            ProviderId.ANTHROPIC,
+            apiKeys = settings.anthropicKeys,
+            model = settings.anthropicModel,
+            reasoningEffort = settings.deepThinkingEffort,
+            extraBodyJson = settings.anthropicTranslationTuningExtraBody,
+            fallbackModels = parseFallbackModels(
+                settings.anthropicFallbackModels,
+                settings.anthropicModel,
+            ),
+        ),
         config(ProviderId.DEEPL, apiKeys = settings.deeplKeys),
         config(
             ProviderId.YANDEX_CLOUD,

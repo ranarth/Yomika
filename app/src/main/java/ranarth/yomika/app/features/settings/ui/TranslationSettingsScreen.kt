@@ -194,7 +194,10 @@ fun TranslationSettingsScreen(
                     description = stringResource(R.string.st_manga_desc),
                     contentPadding = PaddingValues(0.dp),
                 ) {
-                    MangaTranslationSection(showPerformance = true)
+                    MangaTranslationSection(
+                        showPerformance = true,
+                        onOpenOcrModels = { onOpen(SettingsRoutes.OcrModels) },
+                    )
                 }
             }
         }
@@ -291,7 +294,21 @@ fun TranslationSettingsScreen(
                     )
                     ModelChips(models = GeminiModels, selected = s.geminiModel, onPick = { s.geminiModel = it })
                     MiruRowDivider()
+                    FallbackModelsRow(
+                        value = s.geminiFallbackModels,
+                        primaryModel = s.geminiModel,
+                        placeholder = "gemini-3.1-flash-lite",
+                        onChange = { s.geminiFallbackModels = it },
+                    )
+                    MiruRowDivider()
                     DeepThinkingRow()
+                    MiruRowDivider()
+                    TranslationTuningField(
+                        value = s.geminiTranslationTuningExtraBody,
+                        tipRes = R.string.st_tr_translation_tuning_tip_gemini,
+                        placeholder = "{\"topP\": 0.8}",
+                        onChange = { s.geminiTranslationTuningExtraBody = it },
+                    )
                 }
             }
             TranslationProviderOption.OpenAi -> item(key = "openai") {
@@ -342,7 +359,21 @@ fun TranslationSettingsScreen(
                     )
                     ModelChips(models = OpenAiModels, selected = s.openAiModel, onPick = { s.openAiModel = it })
                     MiruRowDivider()
+                    FallbackModelsRow(
+                        value = s.openAiFallbackModels,
+                        primaryModel = s.openAiModel,
+                        placeholder = "gpt-4o",
+                        onChange = { s.openAiFallbackModels = it },
+                    )
+                    MiruRowDivider()
                     DeepThinkingRow()
+                    MiruRowDivider()
+                    TranslationTuningField(
+                        value = s.openAiTranslationTuningExtraBody,
+                        tipRes = R.string.st_tr_translation_tuning_tip_openai,
+                        placeholder = "{\"temperature\": 0.3}",
+                        onChange = { s.openAiTranslationTuningExtraBody = it },
+                    )
                 }
             }
             TranslationProviderOption.OpenAiCompatible -> item(key = "openai_compatible") {
@@ -392,7 +423,12 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_openai_compatible_model_tip),
                     )
                     MiruRowDivider()
-                    FallbackModelsRow()
+                    FallbackModelsRow(
+                        value = s.openAiCompatibleFallbackModels,
+                        primaryModel = s.openAiCompatibleModel,
+                        placeholder = "gpt-4o-mini",
+                        onChange = { s.openAiCompatibleFallbackModels = it },
+                    )
                     MiruRowDivider()
                     SettingsTextField(
                         label = stringResource(R.string.st_tr_response_path),
@@ -404,25 +440,11 @@ fun TranslationSettingsScreen(
                     MiruRowDivider()
                     DeepThinkingRow()
                     MiruRowDivider()
-                    SettingsTextField(
-                        label = stringResource(R.string.st_tr_translation_tuning),
+                    TranslationTuningField(
                         value = s.translationTuningExtraBody,
-                        onChange = { s.translationTuningExtraBody = it },
+                        tipRes = R.string.st_tr_translation_tuning_tip,
                         placeholder = "{\"temperature\": 0.3}",
-                        tip = stringResource(R.string.st_tr_translation_tuning_tip),
-                        error = if (
-                            s.translationTuningExtraBody.isNotBlank() &&
-                            runCatching {
-                                org.json.JSONObject(s.translationTuningExtraBody.trim())
-                            }.isFailure
-                        ) {
-                            stringResource(R.string.st_tr_translation_tuning_invalid)
-                        } else {
-                            null
-                        },
-                        singleLine = false,
-                        minLines = 2,
-                        maxLines = 5,
+                        onChange = { s.translationTuningExtraBody = it },
                     )
                     MiruRowDivider()
                     OpenAiCompatibleTestRow()
@@ -452,7 +474,21 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_anthropic_model_tip),
                     )
                     MiruRowDivider()
+                    FallbackModelsRow(
+                        value = s.anthropicFallbackModels,
+                        primaryModel = s.anthropicModel,
+                        placeholder = "claude-sonnet-5-5",
+                        onChange = { s.anthropicFallbackModels = it },
+                    )
+                    MiruRowDivider()
                     DeepThinkingRow()
+                    MiruRowDivider()
+                    TranslationTuningField(
+                        value = s.anthropicTranslationTuningExtraBody,
+                        tipRes = R.string.st_tr_translation_tuning_tip_anthropic,
+                        placeholder = "{\"temperature\": 0.3}",
+                        onChange = { s.anthropicTranslationTuningExtraBody = it },
+                    )
                 }
             }
             TranslationProviderOption.DeepL -> item(key = "deepl") {
@@ -824,12 +860,17 @@ fun TranslationSettingsScreen(
 // Fallback models (Stitch): pill container with a round "+" button on the
 // left and the added models as removable chips scrolling horizontally.
 // Max 5; stored one per line, tried in order when the primary fails.
+// One row per LLM provider, each bound to that provider's own list.
 @Composable
-private fun FallbackModelsRow() {
-    val s = AppSettings
+private fun FallbackModelsRow(
+    value: String,
+    primaryModel: String,
+    placeholder: String,
+    onChange: (String) -> Unit,
+) {
     val extra = LocalMiruExtraColors.current
     val scheme = MaterialTheme.colorScheme
-    val models = s.openAiCompatibleFallbackModels.lineSequence()
+    val models = value.lineSequence()
         .map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(5).toList()
     var adding by remember { mutableStateOf(false) }
     val atLimit = models.size >= 5
@@ -914,8 +955,7 @@ private fun FallbackModelsRow() {
                         )
                         IconButton(
                             onClick = {
-                                s.openAiCompatibleFallbackModels =
-                                    models.filter { it != model }.joinToString("\n")
+                                onChange(models.filter { it != model }.joinToString("\n"))
                             },
                             modifier = Modifier.size(32.dp),
                         ) {
@@ -943,7 +983,7 @@ private fun FallbackModelsRow() {
         var input by remember { mutableStateOf("") }
         val clean = input.trim()
         val duplicate = clean.isNotEmpty() &&
-            (clean in models || clean == s.openAiCompatibleModel.trim())
+            (clean in models || clean == primaryModel.trim())
         AppBottomSheet(
             title = stringResource(R.string.st_tr_fallback_add),
             description = stringResource(R.string.st_tr_fallback_add_desc),
@@ -951,8 +991,7 @@ private fun FallbackModelsRow() {
             doneLabel = stringResource(R.string.st_tr_fallback_add_button),
             doneEnabled = clean.isNotEmpty() && !duplicate && !atLimit,
             onDone = {
-                s.openAiCompatibleFallbackModels =
-                    (models + clean).take(5).joinToString("\n")
+                onChange((models + clean).take(5).joinToString("\n"))
                 adding = false
             },
             closeLabel = stringResource(R.string.st_cancel),
@@ -961,7 +1000,7 @@ private fun FallbackModelsRow() {
                 value = input,
                 onValueChange = { input = it },
                 label = stringResource(R.string.st_tr_model),
-                placeholder = "gpt-4o-mini",
+                placeholder = placeholder,
                 isError = duplicate,
                 supportingText = if (duplicate) {
                     stringResource(R.string.st_tr_fallback_duplicate)
@@ -972,6 +1011,36 @@ private fun FallbackModelsRow() {
             )
         }
     }
+}
+
+// Translation Tuning: extra JSON merged into the provider request (the
+// body, or generationConfig for Gemini). One field per LLM provider, each
+// bound to that provider's own JSON; the tip names its merge target.
+@Composable
+private fun TranslationTuningField(
+    value: String,
+    tipRes: Int,
+    placeholder: String,
+    onChange: (String) -> Unit,
+) {
+    SettingsTextField(
+        label = stringResource(R.string.st_tr_translation_tuning),
+        value = value,
+        onChange = onChange,
+        placeholder = placeholder,
+        tip = stringResource(tipRes),
+        error = if (
+            value.isNotBlank() &&
+            runCatching { org.json.JSONObject(value.trim()) }.isFailure
+        ) {
+            stringResource(R.string.st_tr_translation_tuning_invalid)
+        } else {
+            null
+        },
+        singleLine = false,
+        minLines = 2,
+        maxLines = 5,
+    )
 }
 
 @Composable

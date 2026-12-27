@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 /**
  * One preload window for every manga path: the reader warms [MangaPreloadAhead] pages forward and
  * [MangaPreloadBehind] back, and the translator translates the same number ahead. At least
- * [MangaPreloadAheadMin] pages, five by default, at most [MangaPreloadAheadMax].
+ * [MangaPreloadAheadMin] pages, two by default, at most [MangaPreloadAheadMax].
  */
 internal const val MangaPreloadAhead = MangaReaderLimits.AheadDefault
 internal const val MangaPreloadAheadMin = MangaReaderLimits.AheadMin

@@ -18,7 +18,10 @@ import ranarth.yomika.translator.internal.boundedMap
 import ranarth.yomika.translator.internal.chunkUnitGroups
 import ranarth.yomika.translator.internal.jsonInput
 import ranarth.yomika.translator.internal.llmMaxChars
+import ranarth.yomika.translator.internal.FallbackModelChain
 import ranarth.yomika.translator.internal.normalizedEffort
+import ranarth.yomika.translator.internal.parseExtraBody
+import ranarth.yomika.translator.internal.usedModelLabel
 import ranarth.yomika.translator.internal.thinkingBudget
 import ranarth.yomika.translator.internal.parseTranslations
 import ranarth.yomika.translator.internal.renderPrompt
@@ -37,6 +40,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.TimeSource
 
 internal class GeminiProvider(
@@ -47,18 +52,38 @@ internal class GeminiProvider(
     override val id: ProviderId = ProviderId.GEMINI
 
     private val model = config.model?.takeIf { it.isNotBlank() } ?: DEFAULT_MODEL
-    private val endpoint = (config.baseUrl?.trimEnd('/') ?: BASE_URL) +
-        "/v1beta/models/$model:generateContent"
+    private val baseUrl = config.baseUrl?.trimEnd('/') ?: BASE_URL
     private val timeout = config.timeout
     private val maxOutputTokens = config.maxOutputTokens?.takeIf { it > 0 } ?: DEFAULT_MAX_OUTPUT
     private val maxCharsPerRequest = config.maxCharsPerRequest
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
     private val reasoningEffort = normalizedEffort(config.reasoningEffort)
+    // Translation Tuning: JSON merged into generationConfig (see body()).
+    private val extraBody = parseExtraBody(config.extraBodyJson)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
-    private val executor = KeyedHttpExecutor(
-        keys, id, config.maxAttempts,
-        eventListener = config.eventListener, logModel = model, logHost = hostOf(endpoint),
-    )
+    private val maxAttempts = config.maxAttempts
+    private val eventListener = config.eventListener
+    private val fallbackChain = FallbackModelChain(id, config.fallbackModels, timeSource)
+
+    // The model lives in the URL, so each chain model gets its own endpoint
+    // and executor (logs name the model that actually ran); keys are shared.
+    private fun endpointFor(model: String): String =
+        "$baseUrl/v1beta/models/$model:generateContent"
+
+    private val executors = mutableMapOf<String, KeyedHttpExecutor>()
+    private val executorsMutex = Mutex()
+
+    private suspend fun executorFor(model: String): KeyedHttpExecutor =
+        executorsMutex.withLock {
+            executors.getOrPut(model) {
+                KeyedHttpExecutor(
+                    keys, id, maxAttempts,
+                    eventListener = eventListener,
+                    logModel = model,
+                    logHost = hostOf(endpointFor(model)),
+                )
+            }
+        }
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val prompt = renderPrompt(request.prompt, request.source, request.target)
@@ -76,22 +101,35 @@ internal class GeminiProvider(
             boundedMap(groups, concurrency) { group -> translateGroup(group, prompt) }
         }
         val translations = linkedMapOf<String, String>()
-        for (parsed in results) {
+        for ((parsed, _) in results) {
             translations.putAll(parsed)
         }
 
-        return ProviderResult(plan.restore(translations), model)
+        return ProviderResult(
+            plan.restore(translations),
+            usedModelLabel(model, results.map { it.second }),
+        )
     }
 
+    /** One group through the model chain (see [FallbackModelChain]). */
     private suspend fun translateGroup(
         group: List<TranslationUnit>,
         prompt: String,
-    ): Map<String, String> = executor.execute(
+    ): Pair<Map<String, String>, String> =
+        fallbackChain.run(model) { chainModel ->
+            translateGroupWithModel(group, prompt, chainModel)
+        }
+
+    private suspend fun translateGroupWithModel(
+        group: List<TranslationUnit>,
+        prompt: String,
+        model: String,
+    ): Map<String, String> = executorFor(model).execute(
         request = { key ->
             withProviderTimeout(id, timeout) {
                 http.post(
-                    url = endpoint,
-                    body = body(prompt, jsonInput(group)),
+                    url = endpointFor(model),
+                    body = body(model, prompt, jsonInput(group)),
                     contentType = ContentType.Application.Json.toString(),
                     headers = mapOf("x-goog-api-key" to key.orEmpty()),
                 )
@@ -103,7 +141,7 @@ internal class GeminiProvider(
         },
     )
 
-    private fun body(prompt: String, input: String): String = buildJsonObject {
+    private fun body(model: String, prompt: String, input: String): String = buildJsonObject {
         putJsonObject("systemInstruction") {
             putJsonArray("parts") {
                 add(buildJsonObject { put("text", prompt) })
@@ -130,20 +168,31 @@ internal class GeminiProvider(
             }
         }
         putJsonObject("generationConfig") {
+            // Translation Tuning first: extraBody tunes generationConfig
+            // (temperature, topP, maxOutputTokens, thinkingConfig...), but
+            // responseMimeType/responseSchema below always win so the
+            // structured-output contract cannot be tuned away. Defaults
+            // only fill fields the tuning left unset, like the
+            // OpenAI-compatible provider.
             // gemini-3.5-flash-lite ignores temperature/topP and rejects
             // frequency_penalty/presence_penalty with an error, so never add them.
-            put("temperature", 0.15)
-            put("topP", 0.9)
-            put("responseMimeType", "application/json")
-            put("responseSchema", responseSchema)
-            put("maxOutputTokens", maxOutputTokens)
-            reasoningEffort?.let { effort ->
+            extraBody?.forEach { (key, value) -> put(key, value) }
+            if (extraBody?.containsKey("temperature") != true) put("temperature", 0.15)
+            if (extraBody?.containsKey("topP") != true) put("topP", 0.9)
+            if (extraBody?.containsKey("maxOutputTokens") != true) {
+                put("maxOutputTokens", maxOutputTokens)
+            }
+            if (reasoningEffort != null && extraBody?.containsKey("thinkingConfig") != true) {
                 putJsonObject("thinkingConfig") {
-                    // Gemini 3 uses thinkingLevel; 2.5 and older use a token budget.
-                    if (model.contains("gemini-3")) put("thinkingLevel", effort)
-                    else put("thinkingBudget", thinkingBudget(effort))
+                    // Gemini 3 uses thinkingLevel; 2.5 and older use a token
+                    // budget. Keyed to the model actually running, so a
+                    // fallback from another generation still gets its form.
+                    if (model.contains("gemini-3")) put("thinkingLevel", reasoningEffort)
+                    else put("thinkingBudget", thinkingBudget(reasoningEffort))
                 }
             }
+            put("responseMimeType", "application/json")
+            put("responseSchema", responseSchema)
         }
     }.toString()
 

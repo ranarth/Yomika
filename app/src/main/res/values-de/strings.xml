@@ -1852,12 +1852,22 @@
     <string name="st_manga_ocr_models">OCR models</string>
     <string name="st_manga_ocr_models_desc">Which source scripts can be recognised on this device</string>
     <string name="st_manga_models_title">Manga engine models</string>
-    <string name="st_manga_models_missing">About 160 MB, downloaded once over the network</string>
+    <string name="st_manga_models_missing">About 70 MB, downloaded once over the network</string>
     <string name="st_manga_models_ready">Ready</string>
     <string name="st_manga_models_download">Download</string>
     <string name="st_manga_models_progress">%1$d%%</string>
     <string name="st_manga_models_failed">Download failed. Check your connection and try again.</string>
-    <string name="st_manga_models_confirm">The on-device engine needs about 160 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
+    <string name="st_manga_models_confirm">The on-device engine needs about 70 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
+    <string name="st_manga_ocr_models_header_desc">Download or delete the recognition model for each source language</string>
+    <string name="st_manga_ocr_unit_ja_zh">Japanese + Chinese</string>
+    <string name="st_manga_ocr_unit_en">English</string>
+    <string name="st_manga_ocr_unit_ko">Korean</string>
+    <string name="st_manga_ocr_installed">Installed · %1$s</string>
+    <string name="st_manga_ocr_not_installed">Not installed · %1$s</string>
+    <string name="st_manga_ocr_delete_confirm">Delete the %1$s OCR model? Manga in this language cannot be recognised until the model is downloaded again.</string>
+    <string name="st_manga_models_delete">Delete manga engine</string>
+    <string name="st_manga_models_delete_confirm">All downloaded manga engine models are deleted. Manga translation stops working until the models (about 70 MB) are downloaded again. Lettered pages are kept.</string>
+    <string name="st_manga_models_verify_confirm">The downloaded models are checked against the latest versions. Anything outdated or damaged is downloaded again.</string>
     <string name="st_manga_clear_confirm">Every lettered manga page is deleted. Pages are translated again on the next reading.</string>
     <string name="st_tr_pair_missing_toast">Translation is on for this book, but the language pair is not set. Choose both languages in the book translator.</string>
     <string name="st_manga_engine_stopped">Manga translation engine stopped: %1$s</string>
@@ -1876,6 +1886,9 @@
     <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>
     <string name="st_tr_translation_tuning_tip">Extra JSON merged into the request body, e.g. temperature or top_p. Empty = off.</string>
+    <string name="st_tr_translation_tuning_tip_gemini">Extra JSON merged into generationConfig, e.g. temperature or topP. responseMimeType and responseSchema stay fixed. Empty = off.</string>
+    <string name="st_tr_translation_tuning_tip_openai">Extra JSON merged into the request body, e.g. temperature or top_p. model, instructions, input and text stay fixed. Empty = off.</string>
+    <string name="st_tr_translation_tuning_tip_anthropic">Extra JSON merged into the request body, e.g. temperature or top_p. model, system, messages and output_config stay fixed. Empty = off.</string>
     <string name="st_tr_translation_tuning_invalid">Not a valid JSON object, so it will be ignored.</string>
     <string name="st_tr_test_model">Modell testen</string>
     <string name="st_tr_test_model_desc">Eine Testübersetzung senden</string>

@@ -63,12 +63,14 @@ data class PersistedSettings(
     val globalTarget: String = "",
     val provider: String = "GOOGLE_PA",
     val mangaTranslationMode: String = "chapter",
-    val mangaTranslationAhead: Int = 5,
+    val mangaTranslationAhead: Int = 2,
     val googlePaKeys: String = "",
     val geminiKeys: String = "",
     val geminiModel: String = "gemini-3.5-flash-lite",
+    val geminiFallbackModels: String = "",
     val openAiKeys: String = "",
     val openAiModel: String = "gpt-4o-mini",
+    val openAiFallbackModels: String = "",
     val openAiBaseUrl: String = "https://api.openai.com",
     val openAiCompatibleKeys: String = "",
     val openAiCompatibleModel: String = "",
@@ -76,12 +78,18 @@ data class PersistedSettings(
     val openAiCompatibleBaseUrl: String = "",
     val anthropicKeys: String = "",
     val anthropicModel: String = "claude-sonnet-5-5",
+    val anthropicFallbackModels: String = "",
     val deeplKeys: String = "",
     val yandexCloudKeys: String = "",
     val yandexCloudFolderId: String = "",
     val openAiCompatibleResponsePath: String = "",
     val deepThinkingEffort: String = "",
+    // Per-provider Translation Tuning; translationTuningExtraBody is the
+    // OpenAI-compatible one under its original name/key.
+    val geminiTranslationTuningExtraBody: String = "",
+    val openAiTranslationTuningExtraBody: String = "",
     val translationTuningExtraBody: String = "",
+    val anthropicTranslationTuningExtraBody: String = "",
     val activePrompt: String = "",
     val mangaPrompt: String = "",
     val promptPresets: List<Pair<String, String>> = defaultPromptPresets,
@@ -312,8 +320,12 @@ class SettingsStore(private val values: KeyValueStore) {
             geminiModel = migrateGeminiModel(
                 values.getString(KEY_GEMINI_MODEL) ?: defaults.geminiModel,
             ),
+            geminiFallbackModels = values.getString(KEY_GEMINI_FALLBACK_MODELS)
+                ?: defaults.geminiFallbackModels,
             openAiKeys = values.getString(KEY_OPENAI_KEYS) ?: defaults.openAiKeys,
             openAiModel = values.getString(KEY_OPENAI_MODEL) ?: defaults.openAiModel,
+            openAiFallbackModels = values.getString(KEY_OPENAI_FALLBACK_MODELS)
+                ?: defaults.openAiFallbackModels,
             openAiBaseUrl = values.getString(KEY_OPENAI_BASE_URL) ?: defaults.openAiBaseUrl,
             openAiCompatibleKeys = values.getString(KEY_OPENAI_COMPATIBLE_KEYS)
                 ?: defaults.openAiCompatibleKeys,
@@ -326,6 +338,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 ?: defaults.openAiCompatibleBaseUrl,
             anthropicKeys = values.getString(KEY_ANTHROPIC_KEYS) ?: defaults.anthropicKeys,
             anthropicModel = values.getString(KEY_ANTHROPIC_MODEL) ?: defaults.anthropicModel,
+            anthropicFallbackModels = values.getString(KEY_ANTHROPIC_FALLBACK_MODELS)
+                ?: defaults.anthropicFallbackModels,
             deeplKeys = values.getString(KEY_DEEPL_KEYS) ?: defaults.deeplKeys,
             yandexCloudKeys = values.getString(KEY_YANDEX_CLOUD_KEYS)
                 ?: defaults.yandexCloudKeys,
@@ -336,8 +350,17 @@ class SettingsStore(private val values: KeyValueStore) {
                     ?: defaults.openAiCompatibleResponsePath,
             deepThinkingEffort = values.getString(KEY_DEEP_THINKING_EFFORT)
                 ?: defaults.deepThinkingEffort,
+            geminiTranslationTuningExtraBody =
+                values.getString(KEY_GEMINI_TUNING_EXTRA_BODY)
+                    ?: defaults.geminiTranslationTuningExtraBody,
+            openAiTranslationTuningExtraBody =
+                values.getString(KEY_OPENAI_TUNING_EXTRA_BODY)
+                    ?: defaults.openAiTranslationTuningExtraBody,
             translationTuningExtraBody = values.getString(KEY_TRANSLATION_TUNING_EXTRA_BODY)
                 ?: defaults.translationTuningExtraBody,
+            anthropicTranslationTuningExtraBody =
+                values.getString(KEY_ANTHROPIC_TUNING_EXTRA_BODY)
+                    ?: defaults.anthropicTranslationTuningExtraBody,
             activePrompt = values.getString(KEY_ACTIVE_PROMPT) ?: defaults.activePrompt,
             mangaPrompt = values.getString(KEY_MANGA_PROMPT) ?: defaults.mangaPrompt,
             promptPresets = values.getString(KEY_PROMPT_PRESETS)
@@ -472,8 +495,10 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_GOOGLE_PA_KEYS to settings.googlePaKeys,
                 KEY_GEMINI_KEYS to settings.geminiKeys,
                 KEY_GEMINI_MODEL to settings.geminiModel,
+                KEY_GEMINI_FALLBACK_MODELS to settings.geminiFallbackModels,
                 KEY_OPENAI_KEYS to settings.openAiKeys,
                 KEY_OPENAI_MODEL to settings.openAiModel,
+                KEY_OPENAI_FALLBACK_MODELS to settings.openAiFallbackModels,
                 KEY_OPENAI_BASE_URL to settings.openAiBaseUrl,
                 KEY_OPENAI_COMPATIBLE_KEYS to settings.openAiCompatibleKeys,
                 KEY_OPENAI_COMPATIBLE_MODEL to settings.openAiCompatibleModel,
@@ -482,13 +507,18 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_OPENAI_COMPATIBLE_BASE_URL to settings.openAiCompatibleBaseUrl,
                 KEY_ANTHROPIC_KEYS to settings.anthropicKeys,
                 KEY_ANTHROPIC_MODEL to settings.anthropicModel,
+                KEY_ANTHROPIC_FALLBACK_MODELS to settings.anthropicFallbackModels,
                 KEY_DEEPL_KEYS to settings.deeplKeys,
                 KEY_YANDEX_CLOUD_KEYS to settings.yandexCloudKeys,
                 KEY_YANDEX_CLOUD_FOLDER_ID to settings.yandexCloudFolderId,
                 KEY_OPENAI_COMPATIBLE_RESPONSE_PATH to
                     settings.openAiCompatibleResponsePath,
                 KEY_DEEP_THINKING_EFFORT to settings.deepThinkingEffort,
+                KEY_GEMINI_TUNING_EXTRA_BODY to settings.geminiTranslationTuningExtraBody,
+                KEY_OPENAI_TUNING_EXTRA_BODY to settings.openAiTranslationTuningExtraBody,
                 KEY_TRANSLATION_TUNING_EXTRA_BODY to settings.translationTuningExtraBody,
+                KEY_ANTHROPIC_TUNING_EXTRA_BODY to
+                    settings.anthropicTranslationTuningExtraBody,
                 KEY_ACTIVE_PROMPT to settings.activePrompt,
                 KEY_MANGA_PROMPT to settings.mangaPrompt,
                 KEY_PROMPT_PRESETS to encodePresets(settings.promptPresets),
@@ -580,8 +610,10 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_GOOGLE_PA_KEYS = "TRANSLATION_GOOGLE_PA_KEYS"
         private const val KEY_GEMINI_KEYS = "TRANSLATION_GEMINI_KEYS"
         private const val KEY_GEMINI_MODEL = "TRANSLATION_GEMINI_MODEL"
+        private const val KEY_GEMINI_FALLBACK_MODELS = "TRANSLATION_GEMINI_FALLBACK_MODELS"
         private const val KEY_OPENAI_KEYS = "TRANSLATION_OPENAI_KEYS"
         private const val KEY_OPENAI_MODEL = "TRANSLATION_OPENAI_MODEL"
+        private const val KEY_OPENAI_FALLBACK_MODELS = "TRANSLATION_OPENAI_FALLBACK_MODELS"
         private const val KEY_OPENAI_BASE_URL = "TRANSLATION_OPENAI_BASE_URL"
         private const val KEY_OPENAI_COMPATIBLE_KEYS = "TRANSLATION_OPENAI_COMPATIBLE_KEYS"
         private const val KEY_OPENAI_COMPATIBLE_MODEL = "TRANSLATION_OPENAI_COMPATIBLE_MODEL"
@@ -590,14 +622,20 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_OPENAI_COMPATIBLE_BASE_URL = "TRANSLATION_OPENAI_COMPATIBLE_BASE_URL"
         private const val KEY_ANTHROPIC_KEYS = "TRANSLATION_ANTHROPIC_KEYS"
         private const val KEY_ANTHROPIC_MODEL = "TRANSLATION_ANTHROPIC_MODEL"
+        private const val KEY_ANTHROPIC_FALLBACK_MODELS =
+            "TRANSLATION_ANTHROPIC_FALLBACK_MODELS"
         private const val KEY_DEEPL_KEYS = "TRANSLATION_DEEPL_KEYS"
         private const val KEY_YANDEX_CLOUD_KEYS = "TRANSLATION_YANDEX_CLOUD_KEYS"
         private const val KEY_YANDEX_CLOUD_FOLDER_ID = "TRANSLATION_YANDEX_CLOUD_FOLDER_ID"
         private const val KEY_OPENAI_COMPATIBLE_RESPONSE_PATH =
             "TRANSLATION_OPENAI_COMPATIBLE_RESPONSE_PATH"
         private const val KEY_DEEP_THINKING_EFFORT = "TRANSLATION_DEEP_THINKING_EFFORT"
+        private const val KEY_GEMINI_TUNING_EXTRA_BODY = "TRANSLATION_GEMINI_TUNING_EXTRA_BODY"
+        private const val KEY_OPENAI_TUNING_EXTRA_BODY = "TRANSLATION_OPENAI_TUNING_EXTRA_BODY"
         private const val KEY_TRANSLATION_TUNING_EXTRA_BODY =
             "TRANSLATION_TUNING_EXTRA_BODY"
+        private const val KEY_ANTHROPIC_TUNING_EXTRA_BODY =
+            "TRANSLATION_ANTHROPIC_TUNING_EXTRA_BODY"
         private const val KEY_ACTIVE_PROMPT = "TRANSLATION_ACTIVE_SYSTEM_PROMPT"
         private const val KEY_MANGA_PROMPT = "TRANSLATION_MANGA_SYSTEM_PROMPT"
         private const val KEY_PROMPT_PRESETS = "TRANSLATION_PROMPT_PRESETS"

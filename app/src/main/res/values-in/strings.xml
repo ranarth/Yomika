@@ -1068,6 +1068,9 @@
     <string name="st_tr_deep_thinking_tip">Biarkan model berpikir lebih lama sebelum menerjemahkan. Lebih lambat dan memakai lebih banyak token; hanya model reasoning yang mendukungnya.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>
     <string name="st_tr_translation_tuning_tip">JSON tambahan yang digabung ke body request, mis. temperature atau top_p. Kosong = mati.</string>
+    <string name="st_tr_translation_tuning_tip_gemini">JSON tambahan yang digabung ke generationConfig, mis. temperature atau topP. responseMimeType dan responseSchema tetap. Kosong = mati.</string>
+    <string name="st_tr_translation_tuning_tip_openai">JSON tambahan yang digabung ke body request, mis. temperature atau top_p. model, instructions, input, dan text tetap. Kosong = mati.</string>
+    <string name="st_tr_translation_tuning_tip_anthropic">JSON tambahan yang digabung ke body request, mis. temperature atau top_p. model, system, messages, dan output_config tetap. Kosong = mati.</string>
     <string name="st_tr_translation_tuning_invalid">Bukan objek JSON yang valid, jadi akan diabaikan.</string>
     <string name="st_tr_test_model">Tes model</string>
     <string name="st_tr_test_model_desc">Kirim terjemahan tes</string>
@@ -1909,12 +1912,22 @@
     <string name="st_manga_ocr_models">OCR models</string>
     <string name="st_manga_ocr_models_desc">Which source scripts can be recognised on this device</string>
     <string name="st_manga_models_title">Manga engine models</string>
-    <string name="st_manga_models_missing">About 160 MB, downloaded once over the network</string>
+    <string name="st_manga_models_missing">Sekitar 70 MB, diunduh sekali lewat jaringan</string>
     <string name="st_manga_models_ready">Ready</string>
     <string name="st_manga_models_download">Download</string>
     <string name="st_manga_models_progress">%1$d%%</string>
     <string name="st_manga_models_failed">Download failed. Check your connection and try again.</string>
-    <string name="st_manga_models_confirm">The on-device engine needs about 160 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
+    <string name="st_manga_models_confirm">Mesin di perangkat membutuhkan model sekitar 70 MB (penghapusan teks). Model diunduh sekali dan tetap tersimpan di penyimpanan aplikasi. Unduh sekarang?</string>
+    <string name="st_manga_ocr_models_header_desc">Unduh atau hapus model pengenalan teks untuk tiap bahasa sumber</string>
+    <string name="st_manga_ocr_unit_ja_zh">Jepang + Tionghoa</string>
+    <string name="st_manga_ocr_unit_en">Inggris</string>
+    <string name="st_manga_ocr_unit_ko">Korea</string>
+    <string name="st_manga_ocr_installed">Terpasang · %1$s</string>
+    <string name="st_manga_ocr_not_installed">Belum terpasang · %1$s</string>
+    <string name="st_manga_ocr_delete_confirm">Hapus model OCR %1$s? Manga berbahasa ini tidak bisa dikenali sampai modelnya diunduh lagi.</string>
+    <string name="st_manga_models_delete">Hapus mesin manga</string>
+    <string name="st_manga_models_delete_confirm">Semua model mesin manga yang sudah diunduh akan dihapus. Terjemahan manga berhenti bekerja sampai modelnya (sekitar 70 MB) diunduh lagi. Halaman yang sudah diterjemahkan tetap disimpan.</string>
+    <string name="st_manga_models_verify_confirm">Model yang sudah diunduh diperiksa terhadap versi terbaru. Model yang usang atau rusak akan diunduh lagi.</string>
     <string name="st_manga_clear_confirm">Every lettered manga page is deleted. Pages are translated again on the next reading.</string>
     <string name="st_tr_pair_missing_toast">Translation is on for this book, but the language pair is not set. Choose both languages in the book translator.</string>
     <string name="st_manga_engine_stopped">Manga translation engine stopped: %1$s</string>

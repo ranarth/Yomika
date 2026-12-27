@@ -93,19 +93,31 @@ object ChapterTranslationPlanner {
         val glossaryId = glossary.joinToString("\u0001") {
             "${it.source}\u0002${it.replacement}"
         }
-        // Deep Thinking / Translation Tuning change the output, so they
-        // join the cache identity for LLM providers when set.
+        // Deep Thinking / Translation Tuning / fallback models change the
+        // output, so they join the cache identity for LLM providers when
+        // set. Tuning and fallbacks are per provider: only the active
+        // provider's pair counts, so editing another provider's rows does
+        // not invalidate this provider's cached chapters. The join shape
+        // is unchanged from the OpenAI-compatible-only era, so existing
+        // cache rows keep their hash when nothing new is set.
+        val providerTuning = when (provider) {
+            ProviderId.GEMINI -> AppSettings.geminiTranslationTuningExtraBody to
+                AppSettings.geminiFallbackModels
+            ProviderId.OPENAI -> AppSettings.openAiTranslationTuningExtraBody to
+                AppSettings.openAiFallbackModels
+            ProviderId.OPENAI_COMPATIBLE -> AppSettings.translationTuningExtraBody to
+                AppSettings.openAiCompatibleFallbackModels
+            ProviderId.ANTHROPIC -> AppSettings.anthropicTranslationTuningExtraBody to
+                AppSettings.anthropicFallbackModels
+            else -> "" to ""
+        }
         val tuning = if (provider in LLM_PROVIDERS) {
             listOf(
                 AppSettings.deepThinkingEffort.trim(),
-                if (provider == ProviderId.OPENAI_COMPATIBLE) {
-                    listOf(
-                        AppSettings.translationTuningExtraBody.trim(),
-                        AppSettings.openAiCompatibleFallbackModels.trim(),
-                    ).filter { it.isNotEmpty() }.joinToString("\u0000")
-                } else {
-                    ""
-                },
+                listOf(
+                    providerTuning.first.trim(),
+                    providerTuning.second.trim(),
+                ).filter { it.isNotEmpty() }.joinToString("\u0000"),
             ).filter { it.isNotEmpty() }.joinToString("\u0000")
         } else {
             ""

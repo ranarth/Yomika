@@ -136,6 +136,7 @@ import ranarth.yomika.app.features.settings.ui.LibrarySettingsScreen
 import ranarth.yomika.app.features.settings.ui.NetworkSettingsScreen
 import ranarth.yomika.app.features.settings.ui.NovelPromptsScreen
 import ranarth.yomika.app.features.settings.ui.NovelTranslationScreen
+import ranarth.yomika.app.features.settings.ui.OcrModelsScreen
 import ranarth.yomika.app.features.settings.ui.PluginTranslationScreen
 import ranarth.yomika.app.features.settings.ui.ReaderSettingsScreen
 import ranarth.yomika.app.features.tracker.ui.TrackerSettingsScreen
@@ -874,6 +875,9 @@ fun MiruShell(
             }
             composable(SettingsRoutes.TranslationLogs) {
                 TranslationLogsScreen(contentPadding = padding)
+            }
+            composable(SettingsRoutes.OcrModels) {
+                OcrModelsScreen(contentPadding = padding)
             }
             composable(
                 route = SettingsRoutes.RegexPattern,

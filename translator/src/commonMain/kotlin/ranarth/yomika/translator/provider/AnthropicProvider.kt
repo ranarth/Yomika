@@ -18,7 +18,10 @@ import ranarth.yomika.translator.internal.boundedMap
 import ranarth.yomika.translator.internal.chunkUnitGroups
 import ranarth.yomika.translator.internal.jsonInput
 import ranarth.yomika.translator.internal.llmMaxChars
+import ranarth.yomika.translator.internal.FallbackModelChain
 import ranarth.yomika.translator.internal.normalizedEffort
+import ranarth.yomika.translator.internal.parseExtraBody
+import ranarth.yomika.translator.internal.usedModelLabel
 import ranarth.yomika.translator.internal.thinkingBudget
 import ranarth.yomika.translator.internal.parseTranslations
 import ranarth.yomika.translator.internal.renderPrompt
@@ -29,14 +32,18 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.TimeSource
 
 internal class AnthropicProvider(
@@ -54,11 +61,28 @@ internal class AnthropicProvider(
     private val maxCharsPerRequest = config.maxCharsPerRequest
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
     private val reasoningEffort = normalizedEffort(config.reasoningEffort)
+    // Translation Tuning: JSON merged into the request body (see body()).
+    private val extraBody = parseExtraBody(config.extraBodyJson)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
-    private val executor = KeyedHttpExecutor(
-        keys, id, config.maxAttempts,
-        eventListener = config.eventListener, logModel = model, logHost = hostOf(endpoint),
-    )
+    private val maxAttempts = config.maxAttempts
+    private val eventListener = config.eventListener
+    private val fallbackChain = FallbackModelChain(id, config.fallbackModels, timeSource)
+
+    // One executor per model so translation logs name the model that
+    // actually ran; they all share the same key rotation.
+    private val executors = mutableMapOf<String, KeyedHttpExecutor>()
+    private val executorsMutex = Mutex()
+
+    private suspend fun executorFor(model: String): KeyedHttpExecutor =
+        executorsMutex.withLock {
+            executors.getOrPut(model) {
+                KeyedHttpExecutor(
+                    keys, id, maxAttempts,
+                    eventListener = eventListener, logModel = model,
+                    logHost = hostOf(endpoint),
+                )
+            }
+        }
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val prompt = renderPrompt(request.prompt, request.source, request.target)
@@ -76,22 +100,35 @@ internal class AnthropicProvider(
             boundedMap(groups, concurrency) { group -> translateGroup(group, prompt) }
         }
         val translations = linkedMapOf<String, String>()
-        for (parsed in results) {
+        for ((parsed, _) in results) {
             translations.putAll(parsed)
         }
 
-        return ProviderResult(plan.restore(translations), model)
+        return ProviderResult(
+            plan.restore(translations),
+            usedModelLabel(model, results.map { it.second }),
+        )
     }
 
+    /** One group through the model chain (see [FallbackModelChain]). */
     private suspend fun translateGroup(
         group: List<TranslationUnit>,
         prompt: String,
-    ): Map<String, String> = executor.execute(
+    ): Pair<Map<String, String>, String> =
+        fallbackChain.run(model) { chainModel ->
+            translateGroupWithModel(group, prompt, chainModel)
+        }
+
+    private suspend fun translateGroupWithModel(
+        group: List<TranslationUnit>,
+        prompt: String,
+        model: String,
+    ): Map<String, String> = executorFor(model).execute(
         request = { key ->
             withProviderTimeout(id, timeout) {
                 http.post(
                     url = endpoint,
-                    body = body(prompt, jsonInput(group)),
+                    body = body(model, prompt, jsonInput(group)),
                     contentType = ContentType.Application.Json.toString(),
                     headers = mapOf(
                         "x-api-key" to key.orEmpty(),
@@ -106,17 +143,38 @@ internal class AnthropicProvider(
         },
     )
 
-    private fun body(prompt: String, input: String): String = buildJsonObject {
-        put("model", model)
-        // Extended thinking counts toward max_tokens; keep room for the answer.
+    private fun body(model: String, prompt: String, input: String): String = buildJsonObject {
+        // Translation Tuning first: extraBody may tune sampling etc., but
+        // model/system/messages/output_config below always win so the
+        // prompt and the structured-output contract cannot be tuned away.
+        extraBody?.forEach { (key, value) -> put(key, value) }
+        // Extended thinking counts toward max_tokens; keep room for the
+        // answer. A tuned max_tokens is honored but clamped to at least
+        // budget + 4096 (the Deep Thinking budget, or a larger budget the
+        // tuning itself asked for); an unusable tuned value falls back to
+        // the configured limit instead of failing the request shape.
         val budget = reasoningEffort?.let(::thinkingBudget)
-        put("max_tokens", if (budget == null) maxTokens else maxOf(maxTokens, budget + 4_096))
-        budget?.let {
+        val tunedBudget = (extraBody?.get("thinking") as? JsonObject)
+            ?.get("budget_tokens")?.let { it as? JsonPrimitive }?.intOrNull
+        val clampBudget = listOfNotNull(budget, tunedBudget).maxOrNull()
+        val tunedMaxTokens = (extraBody?.get("max_tokens") as? JsonPrimitive)
+            ?.intOrNull?.takeIf { it > 0 }
+        val requestedMaxTokens = tunedMaxTokens ?: maxTokens
+        put(
+            "max_tokens",
+            if (clampBudget == null) {
+                requestedMaxTokens
+            } else {
+                maxOf(requestedMaxTokens, clampBudget + 4_096)
+            },
+        )
+        if (budget != null && extraBody?.containsKey("thinking") != true) {
             putJsonObject("thinking") {
                 put("type", "enabled")
-                put("budget_tokens", it)
+                put("budget_tokens", budget)
             }
         }
+        put("model", model)
         put("system", prompt)
         putJsonArray("messages") {
             add(

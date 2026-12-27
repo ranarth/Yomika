@@ -182,10 +182,15 @@ data class TranslationProviderConfig(
     val responsePath: String? = null,
     /** Deep Thinking effort: "low", "medium" or "high"; null/blank = provider default. LLM providers only. */
     val reasoningEffort: String? = null,
-    /** Translation Tuning: raw JSON object merged into the OpenAI-compatible request body. */
+    /**
+     * Translation Tuning (LLM providers only): raw JSON object merged into
+     * the request — the body for OpenAI/OpenAI-compatible/Anthropic,
+     * `generationConfig` for Gemini. Protected fields (model, prompt,
+     * structured-output format) always win over tuned ones.
+     */
     val extraBodyJson: String? = null,
     /**
-     * Fallback models (OpenAI-compatible only, max 5): tried in order when
+     * Fallback models (LLM providers only, max 5): tried in order when
      * the primary model fails, MiruProxy-style.
      */
     val fallbackModels: List<String> = emptyList(),
