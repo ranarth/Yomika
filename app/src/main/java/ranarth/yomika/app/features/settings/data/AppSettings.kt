@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import ranarth.yomika.app.features.finder.domain.FilterPreset
 import ranarth.yomika.app.features.library.domain.CardStyle
+import ranarth.yomika.core.network.security.DohConfig
+import ranarth.yomika.core.network.security.DohProviderId
 import ranarth.yomika.core.text.RegexRule
 import ranarth.yomika.core.text.RegexRuleScope
 import ranarth.yomika.core.text.RegexRuleTarget
@@ -337,6 +339,10 @@ object AppSettings {
     // in lua_preferences, never in app prefs.
     var userAgent by mutableStateOf("")
     var cloudflareBypass by mutableStateOf(true)
+    var dohProvider by mutableStateOf(DohProviderId.Cloudflare)
+    var dohCustomUrl by mutableStateOf("")
+
+    fun dohConfig(): DohConfig = DohConfig(dohProvider, dohCustomUrl)
     var massAddDelayMs by mutableIntStateOf(2000)
     var downloadDelayMs by mutableIntStateOf(2000)
 
@@ -558,6 +564,8 @@ object AppSettings {
         nextRuleId = nextRuleId,
         userAgent = userAgent,
         cloudflareBypass = cloudflareBypass,
+        dohProvider = dohProvider.name,
+        dohCustomUrl = dohCustomUrl,
         massAddDelayMs = massAddDelayMs,
         downloadDelayMs = downloadDelayMs,
         autoBackup = autoBackup,
@@ -691,6 +699,8 @@ object AppSettings {
         nextRuleId = settings.nextRuleId
         userAgent = settings.userAgent
         cloudflareBypass = settings.cloudflareBypass
+        dohProvider = DohConfig.fromPersisted(settings.dohProvider, settings.dohCustomUrl).provider
+        dohCustomUrl = settings.dohCustomUrl
         massAddDelayMs = settings.massAddDelayMs
         downloadDelayMs = settings.downloadDelayMs
         autoBackup = settings.autoBackup

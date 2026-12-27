@@ -197,7 +197,11 @@ class PluginGraph(
     // builds pass an empty set, so the SSRF rules are unchanged.
     private val debugAllowedHosts: Set<String> =
         if (BuildConfig.DEBUG) setOf("10.0.2.2", "127.0.0.1", "localhost") else emptySet()
-    private val engine = createEngine(MiruCoreLogger, allowedHosts = debugAllowedHosts)
+    private val engine = createEngine(
+        MiruCoreLogger,
+        allowedHosts = debugAllowedHosts,
+        dohConfig = { AppSettings.dohConfig() },
+    )
     // System-DNS engine: repo/update (and, later, images/translation) must
     // reach LAN/private hosts. The plugin engine keeps SafeDns; this one is
     // shared, never created twice.

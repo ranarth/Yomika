@@ -52,6 +52,13 @@ class EngineDnsSelectionTest {
     }
 
     @Test
+    fun pluginEngineDnsWithDohOffStillFiltersPrivateAddresses() {
+        val dns = createEngineDns(safeDns = true, config = { DohConfig(DohProviderId.Off) })
+        assertIs<SafeDns>(dns)
+        assertFailsWith<UnknownHostException> { dns.lookup("127.0.0.1") }
+    }
+
+    @Test
     fun pluginEngineDnsStillFiltersPrivateAddresses() {
         val dns = createEngineDns(safeDns = true)
         assertIs<SafeDns>(dns)

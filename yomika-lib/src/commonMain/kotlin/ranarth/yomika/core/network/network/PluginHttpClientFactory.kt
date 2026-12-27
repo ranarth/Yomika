@@ -1,6 +1,7 @@
 package ranarth.yomika.core.network
 
 import ranarth.yomika.core.host.Logger
+import ranarth.yomika.core.network.security.DohConfig
 import io.ktor.client.engine.HttpClientEngine
 
 // Platform engine selection for PluginHttpClient: CIO on JVM, OkHttp on Android.
@@ -17,4 +18,5 @@ expect fun createEngine(
     logger: Logger? = null,
     safeDns: Boolean = true,
     allowedHosts: Set<String> = emptySet(),
+    dohConfig: () -> DohConfig = { DohConfig() },
 ): HttpClientEngine

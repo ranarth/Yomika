@@ -35,6 +35,8 @@ class SettingsStoreTest {
         assertEquals(defaultPinnedSources, loaded.pinnedSources)
         assertTrue(loaded.filterPresets.isEmpty())
         assertTrue(loaded.searchHistory.isEmpty())
+        assertEquals("Cloudflare", loaded.dohProvider)
+        assertEquals("", loaded.dohCustomUrl)
         assertEquals(3_500, loaded.videoControllerAutoHideMs)
         assertEquals(0.06f, loaded.videoGestureDragThreshold, 0.0001f)
         assertTrue(loaded.novelPrompts.none { it.bookUrl.startsWith("fake://") })
@@ -222,6 +224,8 @@ class SettingsStoreTest {
             nextRuleId = 200L,
             userAgent = "MiruTest/1.0",
             cloudflareBypass = false,
+            dohProvider = "Custom",
+            dohCustomUrl = "https://dns.quad9.net/dns-query",
             catalogCoverBackfill = false,
             massAddDelayMs = 1500,
             downloadDelayMs = 2500,

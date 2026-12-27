@@ -122,6 +122,8 @@ data class PersistedSettings(
     val nextRuleId: Long = 100L,
     val userAgent: String = "",
     val cloudflareBypass: Boolean = true,
+    val dohProvider: String = "Cloudflare",
+    val dohCustomUrl: String = "",
     val massAddDelayMs: Int = 2000,
     val downloadDelayMs: Int = 2000,
     val autoBackup: Boolean = false,
@@ -425,6 +427,8 @@ class SettingsStore(private val values: KeyValueStore) {
             userAgent = values.getString(KEY_USER_AGENT) ?: defaults.userAgent,
             cloudflareBypass = values.getBoolean(KEY_CLOUDFLARE_BYPASS)
                 ?: defaults.cloudflareBypass,
+            dohProvider = values.getString(KEY_DOH_PROVIDER) ?: defaults.dohProvider,
+            dohCustomUrl = values.getString(KEY_DOH_CUSTOM_URL) ?: defaults.dohCustomUrl,
             catalogCoverBackfill = values.getBoolean(KEY_CATALOG_COVER_BACKFILL)
                 ?: defaults.catalogCoverBackfill,
             massAddDelayMs = values.getInt(KEY_MASS_ADD_DELAY_MS) ?: defaults.massAddDelayMs,
@@ -552,6 +556,8 @@ class SettingsStore(private val values: KeyValueStore) {
                 KEY_NEXT_RULE_ID to settings.nextRuleId,
                 KEY_USER_AGENT to settings.userAgent,
                 KEY_CLOUDFLARE_BYPASS to settings.cloudflareBypass,
+                KEY_DOH_PROVIDER to settings.dohProvider,
+                KEY_DOH_CUSTOM_URL to settings.dohCustomUrl,
                 KEY_CATALOG_COVER_BACKFILL to settings.catalogCoverBackfill,
                 KEY_MASS_ADD_DELAY_MS to settings.massAddDelayMs,
                 KEY_DOWNLOAD_DELAY_MS to settings.downloadDelayMs,
@@ -668,6 +674,8 @@ class SettingsStore(private val values: KeyValueStore) {
         private const val KEY_NEXT_RULE_ID = "USER_REGEX_CLEANUP_NEXT_ID"
         private const val KEY_USER_AGENT = "SCRAPER_USER_AGENT"
         private const val KEY_CLOUDFLARE_BYPASS = "CLOUDFLARE_BYPASS_ENABLED"
+        private const val KEY_DOH_PROVIDER = "NETWORK_DOH_PROVIDER"
+        private const val KEY_DOH_CUSTOM_URL = "NETWORK_DOH_CUSTOM_URL"
         private const val KEY_CATALOG_COVER_BACKFILL = "CATALOG_COVER_BACKFILL"
         private const val KEY_MASS_ADD_DELAY_MS = "MASS_ADD_DELAY_MS"
         private const val KEY_DOWNLOAD_DELAY_MS = "DOWNLOAD_DELAY_MS"

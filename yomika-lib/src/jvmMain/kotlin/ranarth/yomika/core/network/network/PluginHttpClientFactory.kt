@@ -1,6 +1,7 @@
 package ranarth.yomika.core.network
 
 import ranarth.yomika.core.host.Logger
+import ranarth.yomika.core.network.security.DohConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.cio.CIO
 
@@ -16,4 +17,5 @@ actual fun createEngine(
     logger: Logger?,
     safeDns: Boolean,
     allowedHosts: Set<String>,
+    dohConfig: () -> DohConfig,
 ): HttpClientEngine = CIO.create()

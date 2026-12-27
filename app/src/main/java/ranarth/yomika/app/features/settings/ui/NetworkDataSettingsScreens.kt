@@ -2,6 +2,9 @@ package ranarth.yomika.app.features.settings.ui
 
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -11,9 +14,21 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +41,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -34,12 +53,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import ranarth.yomika.app.R
+import ranarth.yomika.core.network.security.DohProviderId
+import ranarth.yomika.core.network.security.isValidDohUrl
+import ranarth.yomika.core.network.security.normalizeDohUrl
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.LocalMiruLocale
 import ranarth.yomika.uikit.MiruSize
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.AppBottomSheet
 import ranarth.yomika.uikit.MiruCompactButton
+import ranarth.yomika.uikit.MiruRadius
+import ranarth.yomika.uikit.MiruTextField
+import ranarth.yomika.uikit.miruModalSurface
 import ranarth.yomika.uikit.MiruRowDivider
 import ranarth.yomika.uikit.SettingsHint
 import ranarth.yomika.uikit.SettingsPage
@@ -137,6 +162,9 @@ fun NetworkSettingsScreen(contentPadding: PaddingValues) {
                 }
             }
         }
+        item(key = "doh") {
+            DohSettingsSection()
+        }
         item(key = "delays") {
             SettingsSectionCard(
                 title = stringResource(R.string.st_network_delays),
@@ -195,6 +223,263 @@ fun NetworkSettingsScreen(contentPadding: PaddingValues) {
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun dohLabel(provider: DohProviderId): String = stringResource(
+    when (provider) {
+        DohProviderId.CleanBrowsing -> R.string.st_network_doh_cleanbrowsing
+        DohProviderId.OpenDns -> R.string.st_network_doh_opendns
+        DohProviderId.NextDns -> R.string.st_network_doh_nextdns
+        DohProviderId.Cloudflare -> R.string.st_network_doh_cloudflare
+        DohProviderId.Google -> R.string.st_network_doh_google
+        DohProviderId.AdGuard -> R.string.st_network_doh_adguard
+        DohProviderId.Off -> R.string.st_network_doh_off
+        DohProviderId.Custom -> R.string.st_network_doh_custom
+    },
+)
+
+@Composable
+private fun dohShortLabel(provider: DohProviderId): String = stringResource(
+    when (provider) {
+        DohProviderId.CleanBrowsing -> R.string.st_network_doh_short_cleanbrowsing
+        DohProviderId.Cloudflare -> R.string.st_network_doh_short_cloudflare
+        DohProviderId.Google -> R.string.st_network_doh_short_google
+        else -> when (provider) {
+            DohProviderId.OpenDns -> R.string.st_network_doh_opendns
+            DohProviderId.NextDns -> R.string.st_network_doh_nextdns
+            DohProviderId.AdGuard -> R.string.st_network_doh_adguard
+            DohProviderId.Off -> R.string.st_network_doh_off
+            else -> R.string.st_network_doh_custom
+        }
+    },
+)
+
+@Composable
+private fun DohSettingsSection() {
+    val s = AppSettings
+    val extra = LocalMiruExtraColors.current
+    val scheme = MaterialTheme.colorScheme
+    var expanded by remember { mutableStateOf(false) }
+    // Custom only becomes the active provider on Apply; the other choices
+    // apply as soon as they are picked.
+    var selected by remember(s.dohProvider) { mutableStateOf(s.dohProvider) }
+    var draft by remember(s.dohCustomUrl) { mutableStateOf(s.dohCustomUrl) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val invalidMessage = stringResource(R.string.st_network_doh_invalid)
+    val applied = selected == DohProviderId.Custom &&
+        s.dohProvider == DohProviderId.Custom &&
+        draft.trim() == s.dohCustomUrl &&
+        isValidDohUrl(draft) &&
+        error == null
+
+    SettingsSectionCard(
+        title = stringResource(R.string.st_network_doh_title),
+        description = stringResource(R.string.st_network_doh_desc),
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S)
+                .defaultMinSize(minHeight = MiruSize.Row),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.st_network_doh_use),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = scheme.onSurface,
+                )
+                Text(
+                    text = if (selected == DohProviderId.Custom) {
+                        stringResource(R.string.st_network_doh_custom_subtitle)
+                    } else {
+                        stringResource(R.string.st_network_doh_active_fmt, dohLabel(selected))
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = extra.accent,
+                )
+            }
+            Box {
+                val pillFilled = selected == DohProviderId.Custom
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(MiruSpace.Xs),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(
+                            if (pillFilled) extra.accent else scheme.surfaceContainerLow,
+                        )
+                        .border(
+                            MiruSize.Stroke,
+                            when {
+                                pillFilled -> extra.accent
+                                expanded -> extra.accent
+                                else -> scheme.outlineVariant
+                            },
+                            RoundedCornerShape(50),
+                        )
+                        .clickable(role = Role.Button) { expanded = true }
+                        .heightIn(min = MiruSize.Control)
+                        .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+                ) {
+                    Text(
+                        text = dohShortLabel(selected),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (pillFilled) extra.onAccent else scheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Icon(
+                        imageVector = if (expanded) {
+                            Icons.Filled.ExpandLess
+                        } else {
+                            Icons.Filled.ExpandMore
+                        },
+                        contentDescription = null,
+                        tint = if (pillFilled) extra.onAccent else scheme.onSurface,
+                        modifier = Modifier.size(MiruSize.Indicator),
+                    )
+                }
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    containerColor = miruModalSurface(),
+                    modifier = Modifier.width(256.dp),
+                ) {
+                    DohProviderId.entries.forEach { provider ->
+                        if (provider == DohProviderId.Off || provider == DohProviderId.Custom) {
+                            HorizontalDivider(
+                                color = scheme.outlineVariant,
+                                modifier = Modifier.padding(
+                                    horizontal = MiruSpace.M,
+                                    vertical = MiruSpace.Xs,
+                                ),
+                            )
+                        }
+                        val isSelected = provider == selected
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = dohLabel(provider),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            trailingIcon = if (isSelected) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(MiruSize.Indicator),
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                            colors = MenuDefaults.itemColors(
+                                textColor = if (isSelected) extra.onAccent else scheme.onSurface,
+                                trailingIconColor = extra.onAccent,
+                            ),
+                            contentPadding = PaddingValues(
+                                horizontal = MiruSpace.M,
+                                vertical = MiruSpace.S,
+                            ),
+                            modifier = Modifier
+                                .padding(horizontal = MiruSpace.Xs)
+                                .clip(RoundedCornerShape(MiruRadius.BadgeLarge))
+                                .background(
+                                    if (isSelected) {
+                                        extra.accent
+                                    } else {
+                                        androidx.compose.ui.graphics.Color.Transparent
+                                    },
+                                ),
+                            onClick = {
+                                expanded = false
+                                selected = provider
+                                error = null
+                                if (provider != DohProviderId.Custom) {
+                                    s.dohProvider = provider
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        if (selected == DohProviderId.Custom) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MiruSpace.M),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MiruSpace.L),
+            ) {
+                MiruTextField(
+                    value = draft,
+                    onValueChange = {
+                        draft = it
+                        error = null
+                    },
+                    placeholder = stringResource(R.string.st_network_doh_custom_placeholder),
+                    isError = error != null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    modifier = Modifier.weight(1f),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(extra.accent)
+                        .clickable(role = Role.Button) {
+                            val normalized = normalizeDohUrl(draft)
+                            if (normalized == null) {
+                                error = invalidMessage
+                            } else {
+                                draft = normalized
+                                s.dohCustomUrl = normalized
+                                s.dohProvider = DohProviderId.Custom
+                                error = null
+                            }
+                        }
+                        .heightIn(min = MiruSize.Control)
+                        .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (applied) {
+                                R.string.st_network_doh_applied
+                            } else {
+                                R.string.st_network_doh_apply
+                            },
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = extra.onAccent,
+                        maxLines = 1,
+                    )
+                }
+            }
+            Text(
+                text = error ?: stringResource(R.string.st_network_doh_custom_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (error != null) scheme.error else extra.muted,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = MiruSpace.L,
+                        end = MiruSpace.L,
+                        top = MiruSpace.S,
+                        bottom = MiruSpace.M,
+                    ),
+            )
         }
     }
 }
