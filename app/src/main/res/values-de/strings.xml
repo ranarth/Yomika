@@ -1106,6 +1106,13 @@
     <string name="st_tr_max_chars_desc">Automatisch leitet die Grenze aus dem Modell oder Endpunkt ab. Standard: Automatisch</string>
     <string name="st_tr_concurrency">Parallele Anfragen</string>
     <string name="st_tr_concurrency_desc">Gleichzeitig übersetzte Blöcke. Yandex PA erlaubt bis zu 16.</string>
+    <string name="st_tr_limit_template">Grenzwert-Vorlage</string>
+    <string name="st_tr_limit_template_desc">Wählen Sie eine Vorlage, um Zeitlimit der Anfrage, Wiederholungsversuche, Zeichen pro Anfrage und Parallele Anfragen zu aktualisieren.</string>
+    <string name="st_tr_limit_template_custom">Benutzerdefiniert</string>
+    <string name="st_tr_limit_template_default">Standard</string>
+    <string name="st_tr_limit_template_paid_api">Kostenpflichtige API</string>
+    <string name="st_tr_limit_template_slower_free_api">Langsamere KOSTENLOSE API</string>
+    <string name="st_tr_limit_template_apply">ANWENDEN</string>
     <string name="st_tr_seconds_fmt">%1$d s</string>
     <string name="st_tr_display">Übersetzung beim Lesen</string>
     <string name="st_tr_display_desc">Die Übersetzung zusammen mit dem Original anzeigen und festlegen, welcher Text zuerst kommt</string>

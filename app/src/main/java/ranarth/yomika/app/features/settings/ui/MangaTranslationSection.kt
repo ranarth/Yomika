@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.Role
 import ranarth.yomika.app.R
 import ranarth.yomika.app.features.manga.MangaFeature
 import ranarth.yomika.app.features.settings.data.AppSettings
-import ranarth.yomika.uikit.AppBottomSheet
+import ranarth.yomika.uikit.AppCenteredDialog
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.MiruButton
 import ranarth.yomika.uikit.MiruButtonStyle
@@ -181,20 +181,19 @@ fun MangaTranslationSection(
             MiruButton(
                 onClick = { confirmDeleteEngine = true },
                 modifier = Modifier.fillMaxWidth(),
-                style = MiruButtonStyle.Secondary,
+                // Error-tinted pill, not Secondary: in light glass the
+                // near-white secondary fill left this looking washed out.
+                style = MiruButtonStyle.DestructiveContainer,
                 enabled = !downloading && !deletingEngine,
                 busy = deletingEngine,
             ) {
-                Text(
-                    text = stringResource(R.string.st_manga_models_delete),
-                    color = MaterialTheme.colorScheme.error,
-                )
+                Text(text = stringResource(R.string.st_manga_models_delete))
             }
         }
     }
 
     if (confirmDownload) {
-        AppBottomSheet(
+        AppCenteredDialog(
             title = stringResource(R.string.st_manga_models_title),
             description = stringResource(
                 if (ui.modelsPresent) {
@@ -229,7 +228,7 @@ fun MangaTranslationSection(
     }
 
     if (confirmDeleteEngine) {
-        AppBottomSheet(
+        AppCenteredDialog(
             title = stringResource(R.string.st_manga_models_delete),
             description = stringResource(R.string.st_manga_models_delete_confirm),
             onClose = { confirmDeleteEngine = false },

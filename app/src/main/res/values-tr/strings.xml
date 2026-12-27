@@ -1106,6 +1106,13 @@
     <string name="st_tr_max_chars_desc">Otomatik, sınırı modelden veya uç noktadan türetir. Varsayılan: Otomatik</string>
     <string name="st_tr_concurrency">Paralel istekler</string>
     <string name="st_tr_concurrency_desc">Aynı anda çevrilen yığınlar. Yandex PA 16\'ya kadar izin verir.</string>
+    <string name="st_tr_limit_template">Sınır Şablonu</string>
+    <string name="st_tr_limit_template_desc">İstek zaman aşımı, Yeniden deneme sayısı, İstek başına karakter ve Paralel istekler değerlerini güncellemek için bir hazır ayar seçin.</string>
+    <string name="st_tr_limit_template_custom">Özel</string>
+    <string name="st_tr_limit_template_default">Varsayılan</string>
+    <string name="st_tr_limit_template_paid_api">Ücretli API</string>
+    <string name="st_tr_limit_template_slower_free_api">Daha Yavaş ÜCRETSİZ API</string>
+    <string name="st_tr_limit_template_apply">UYGULA</string>
     <string name="st_tr_seconds_fmt">%1$d sn</string>
     <string name="st_tr_display">Okurken çeviri</string>
     <string name="st_tr_display_desc">Çeviriyi orijinalle birlikte gösterin ve hangi metnin önce geleceğini seçin</string>

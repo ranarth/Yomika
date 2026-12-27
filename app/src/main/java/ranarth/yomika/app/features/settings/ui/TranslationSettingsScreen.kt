@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ import ranarth.yomika.app.R
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.AppBottomSheet
+import ranarth.yomika.uikit.AppCenteredDialog
 import ranarth.yomika.uikit.ChipOption
 import ranarth.yomika.uikit.ChipRow
 import ranarth.yomika.uikit.MiruChipFlow
@@ -60,6 +62,7 @@ import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.features.manga.MangaFeature
 import ranarth.yomika.app.features.library.data.LibraryDataProvider
 import ranarth.yomika.app.features.settings.data.AppSettings
+import ranarth.yomika.app.features.settings.data.LimitTemplate
 import ranarth.yomika.app.features.translation.data.PartialTranslationCache
 import ranarth.yomika.app.features.translation.data.TranslationLogStore
 import ranarth.yomika.core.api.Outcome
@@ -108,6 +111,7 @@ fun TranslationSettingsScreen(
     var tabName by rememberSaveable { mutableStateOf(GlobalTranslationTab.Provider.name) }
     val tab = GlobalTranslationTab.entries.firstOrNull { it.name == tabName } ?: GlobalTranslationTab.Provider
     var confirmClearPartial by remember { mutableStateOf(false) }
+    var limitTemplateOpen by remember { mutableStateOf(false) }
     var providerSheet by remember { mutableStateOf<ProviderSheetTarget?>(null) }
     var partialCleared by remember { mutableStateOf(false) }
     val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
@@ -622,8 +626,10 @@ fun TranslationSettingsScreen(
                     valueText = stringResource(R.string.st_tr_seconds_fmt, s.timeoutSeconds),
                     value = s.timeoutSeconds.toFloat(),
                     range = 30f..600f,
-                    steps = 18,
-                    onChange = { s.timeoutSeconds = it.toInt() / 30 * 30 },
+                    steps = 56,
+                    onChange = {
+                        s.timeoutSeconds = ((it.toInt() + 5) / 10 * 10).coerceIn(30, 600)
+                    },
                 )
                 MiruRowDivider()
                 SettingsSliderRow(
@@ -659,6 +665,32 @@ fun TranslationSettingsScreen(
                     steps = maxConcurrency - 2,
                     onChange = { s.chunkConcurrency = it.toInt().coerceIn(1, maxConcurrency) },
                 )
+                val currentTemplate = LimitTemplate.matching(
+                    timeoutSeconds = s.timeoutSeconds,
+                    retryAttempts = s.maxAttempts,
+                    maxCharsPerRequest = s.maxCharsPerRequest,
+                    parallelRequests = concurrency,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+                ) {
+                    MiruFilterChip(
+                        selected = false,
+                        onClick = { limitTemplateOpen = true },
+                        label = stringResource(R.string.st_tr_limit_template),
+                        leadingIcon = Icons.Filled.Tune,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = currentTemplate?.let { limitTemplateLabel(it) }
+                            ?: stringResource(R.string.st_tr_limit_template_custom),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalMiruExtraColors.current.muted,
+                    )
+                }
             }
         }
         if (tab == GlobalTranslationTab.Prompts) item(key = "display") {
@@ -815,6 +847,26 @@ fun TranslationSettingsScreen(
         }
     }
 
+    if (limitTemplateOpen) {
+        LimitTemplateDialog(
+            current = LimitTemplate.matching(
+                timeoutSeconds = s.timeoutSeconds,
+                retryAttempts = s.maxAttempts,
+                maxCharsPerRequest = s.maxCharsPerRequest,
+                parallelRequests = s.chunkConcurrency
+                    .coerceIn(1, providerOption.maxChunkConcurrency),
+            ),
+            onClose = { limitTemplateOpen = false },
+            onApply = { template ->
+                s.timeoutSeconds = template.timeoutSeconds
+                s.maxAttempts = template.retryAttempts
+                s.maxCharsPerRequest = template.maxCharsPerRequest
+                s.chunkConcurrency = template.parallelRequests
+                limitTemplateOpen = false
+            },
+        )
+    }
+
     providerSheet?.let { target ->
         val fallback = target == ProviderSheetTarget.Fallback
         AppBottomSheet(
@@ -880,6 +932,50 @@ fun TranslationSettingsScreen(
             onSaveText = { s.mangaPrompt = it },
         )
         null -> Unit
+    }
+}
+
+@Composable
+private fun limitTemplateLabel(template: LimitTemplate): String = when (template) {
+    LimitTemplate.Default -> stringResource(R.string.st_tr_limit_template_default)
+    // Brand names stay untranslated in every locale.
+    LimitTemplate.OpenRouter -> "OpenRouter"
+    LimitTemplate.Gemini -> "Gemini"
+    LimitTemplate.PaidApi -> stringResource(R.string.st_tr_limit_template_paid_api)
+    LimitTemplate.SlowerFreeApi ->
+        stringResource(R.string.st_tr_limit_template_slower_free_api)
+}
+
+// Stitch Limit Template selection: centered dialog, single-select preset
+// chips, Cancel/APPLY at the end of the action row. Nothing is written
+// until APPLY; a Custom current state starts with no chip selected.
+@Composable
+private fun LimitTemplateDialog(
+    current: LimitTemplate?,
+    onClose: () -> Unit,
+    onApply: (LimitTemplate) -> Unit,
+) {
+    var selected by remember(current) { mutableStateOf(current) }
+    AppCenteredDialog(
+        title = stringResource(R.string.st_tr_limit_template),
+        description = stringResource(R.string.st_tr_limit_template_desc),
+        onClose = onClose,
+        closeLabel = stringResource(R.string.st_cancel),
+        doneLabel = stringResource(R.string.st_tr_limit_template_apply),
+        doneEnabled = selected != null,
+        actionsAtEnd = true,
+        onDone = { selected?.let(onApply) },
+    ) {
+        Spacer(Modifier.height(MiruSpace.M))
+        MiruChipFlow {
+            LimitTemplate.entries.forEach { template ->
+                MiruFilterChip(
+                    selected = selected == template,
+                    onClick = { selected = template },
+                    label = limitTemplateLabel(template),
+                )
+            }
+        }
     }
 }
 
@@ -1055,7 +1151,7 @@ private fun FallbackModelsRow(
         val clean = input.trim()
         val duplicate = clean.isNotEmpty() &&
             (clean in models || clean == primaryModel.trim())
-        AppBottomSheet(
+        AppCenteredDialog(
             title = stringResource(R.string.st_tr_fallback_add),
             description = stringResource(R.string.st_tr_fallback_add_desc),
             onClose = { adding = false },

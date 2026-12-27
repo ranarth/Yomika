@@ -1169,6 +1169,13 @@
     <string name="st_tr_max_chars_desc">Otomatis menurunkan batas dari model atau endpoint. Bawaan: Otomatis</string>
     <string name="st_tr_concurrency">Permintaan paralel</string>
     <string name="st_tr_concurrency_desc">Potongan yang diterjemahkan sekaligus. Yandex PA mengizinkan hingga 16.</string>
+    <string name="st_tr_limit_template">Template Batas</string>
+    <string name="st_tr_limit_template_desc">Pilih preset untuk mengubah Batas waktu permintaan, Jumlah percobaan ulang, Karakter per permintaan, dan Permintaan paralel.</string>
+    <string name="st_tr_limit_template_custom">Kustom</string>
+    <string name="st_tr_limit_template_default">Bawaan</string>
+    <string name="st_tr_limit_template_paid_api">API Berbayar</string>
+    <string name="st_tr_limit_template_slower_free_api">API GRATIS Lebih Lambat</string>
+    <string name="st_tr_limit_template_apply">TERAPKAN</string>
     <string name="st_tr_seconds_fmt">%1$d dtk</string>
     <string name="st_tr_display">Terjemahan saat membaca</string>
     <string name="st_tr_display_desc">Tampilkan terjemahan bersama teks asli dan pilih teks mana yang lebih dulu</string>

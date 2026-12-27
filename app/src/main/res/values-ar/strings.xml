@@ -1149,6 +1149,13 @@
     <string name="st_tr_max_chars_desc">يستنتج «تلقائي» الحد من النموذج أو نقطة النهاية. الافتراضي: تلقائي</string>
     <string name="st_tr_concurrency">طلبات متوازية</string>
     <string name="st_tr_concurrency_desc">أجزاء تُترجم في وقت واحد. يسمح Yandex PA بما يصل إلى 16.</string>
+    <string name="st_tr_limit_template">قالب الحدود</string>
+    <string name="st_tr_limit_template_desc">اختر إعدادًا مسبقًا لتحديث مهلة الطلب ومحاولات إعادة والحروف لكل طلب والطلبات المتوازية.</string>
+    <string name="st_tr_limit_template_custom">مخصص</string>
+    <string name="st_tr_limit_template_default">افتراضي</string>
+    <string name="st_tr_limit_template_paid_api">API مدفوع</string>
+    <string name="st_tr_limit_template_slower_free_api">API مجاني أبطأ</string>
+    <string name="st_tr_limit_template_apply">تطبيق</string>
     <string name="st_tr_seconds_fmt">%1$d ث</string>
     <string name="st_tr_display">الترجمة أثناء القراءة</string>
     <string name="st_tr_display_desc">إظهار الترجمة مع الأصل واختيار النص الذي يأتي أولاً</string>

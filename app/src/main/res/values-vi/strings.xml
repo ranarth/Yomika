@@ -1095,6 +1095,13 @@
     <string name="st_tr_max_chars_desc">Tự động suy ra giới hạn từ mô hình hoặc điểm cuối. Mặc định: Tự động</string>
     <string name="st_tr_concurrency">Yêu cầu song song</string>
     <string name="st_tr_concurrency_desc">Số khối dịch cùng lúc. Yandex PA cho phép tối đa 16.</string>
+    <string name="st_tr_limit_template">Mẫu giới hạn</string>
+    <string name="st_tr_limit_template_desc">Chọn một cài đặt sẵn để cập nhật Thời gian chờ yêu cầu, Số lần thử lại, Ký tự mỗi yêu cầu và Yêu cầu song song.</string>
+    <string name="st_tr_limit_template_custom">Tùy chỉnh</string>
+    <string name="st_tr_limit_template_default">Mặc định</string>
+    <string name="st_tr_limit_template_paid_api">API trả phí</string>
+    <string name="st_tr_limit_template_slower_free_api">API MIỄN PHÍ chậm hơn</string>
+    <string name="st_tr_limit_template_apply">ÁP DỤNG</string>
     <string name="st_tr_seconds_fmt">%1$d giây</string>
     <string name="st_tr_display">Dịch khi đọc</string>
     <string name="st_tr_display_desc">Hiện bản dịch cùng bản gốc và chọn văn bản nào đứng trước</string>

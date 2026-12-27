@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 
-enum class MiruButtonStyle { Primary, InversePrimary, Secondary, Destructive, Text }
+enum class MiruButtonStyle { Primary, InversePrimary, Secondary, Destructive, DestructiveContainer, Text }
 
 enum class MiruIconButtonStyle { Bare, Plate }
 
@@ -69,6 +69,9 @@ fun MiruButton(
         MiruButtonStyle.InversePrimary -> scheme.onBackground
         MiruButtonStyle.Secondary -> scheme.surfaceContainerLow
         MiruButtonStyle.Destructive -> scheme.error
+        // Tinted destructive pill: errorContainer stays visibly pink/red in
+        // light glass, where Secondary's near-white fill washed out.
+        MiruButtonStyle.DestructiveContainer -> scheme.errorContainer
         MiruButtonStyle.Text -> Color.Transparent
     }
     val ink = when (style) {
@@ -76,6 +79,7 @@ fun MiruButton(
         MiruButtonStyle.InversePrimary -> scheme.background
         MiruButtonStyle.Secondary -> scheme.onSurface
         MiruButtonStyle.Destructive -> scheme.onError
+        MiruButtonStyle.DestructiveContainer -> scheme.onErrorContainer
         MiruButtonStyle.Text -> extra.accent
     }
     // A busy button keeps the active fill and ink even when the caller also
@@ -107,6 +111,8 @@ fun MiruButton(
                 .then(
                     if (style == MiruButtonStyle.Secondary && (enabled || busy)) {
                         Modifier.border(MiruSize.Stroke, scheme.outlineVariant, shape)
+                    } else if (style == MiruButtonStyle.DestructiveContainer && (enabled || busy)) {
+                        Modifier.border(MiruSize.Stroke, scheme.error.copy(alpha = 0.45f), shape)
                     } else {
                         Modifier
                     },

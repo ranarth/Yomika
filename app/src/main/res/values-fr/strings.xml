@@ -1117,6 +1117,13 @@
     <string name="st_tr_max_chars_desc">Auto déduit la limite du modèle ou du point d\'accès. Par défaut : Auto</string>
     <string name="st_tr_concurrency">Requêtes parallèles</string>
     <string name="st_tr_concurrency_desc">Blocs traduits simultanément. Yandex PA autorise jusqu\'à 16.</string>
+    <string name="st_tr_limit_template">Modèle de limites</string>
+    <string name="st_tr_limit_template_desc">Sélectionnez un préréglage pour mettre à jour Délai d\'expiration des requêtes, Nombre de tentatives, Caractères par requête et Requêtes parallèles.</string>
+    <string name="st_tr_limit_template_custom">Personnalisé</string>
+    <string name="st_tr_limit_template_default">Par défaut</string>
+    <string name="st_tr_limit_template_paid_api">API payante</string>
+    <string name="st_tr_limit_template_slower_free_api">API GRATUITE plus lente</string>
+    <string name="st_tr_limit_template_apply">APPLIQUER</string>
     <string name="st_tr_seconds_fmt">%1$d s</string>
     <string name="st_tr_display">Traduction pendant la lecture</string>
     <string name="st_tr_display_desc">Afficher la traduction avec l\'original et choisir le texte qui vient en premier</string>

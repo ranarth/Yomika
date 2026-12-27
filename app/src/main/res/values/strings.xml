@@ -1196,6 +1196,13 @@
     <string name="st_tr_max_chars_desc">Auto derives the limit from the model or endpoint. Default: Auto</string>
     <string name="st_tr_concurrency">Parallel requests</string>
     <string name="st_tr_concurrency_desc">Chunks translated at once. Yandex PA allows up to 16.</string>
+    <string name="st_tr_limit_template">Limit Template</string>
+    <string name="st_tr_limit_template_desc">Select a preset to update Request timeout, Retry attempts, Characters per request, and Parallel requests.</string>
+    <string name="st_tr_limit_template_custom">Custom</string>
+    <string name="st_tr_limit_template_default">Default</string>
+    <string name="st_tr_limit_template_paid_api">Paid API</string>
+    <string name="st_tr_limit_template_slower_free_api">Slower FREE API</string>
+    <string name="st_tr_limit_template_apply">APPLY</string>
     <string name="st_tr_seconds_fmt">%1$d s</string>
     <string name="st_tr_display">Translation while reading</string>
     <string name="st_tr_display_desc">Show the translation together with the original and choose which text comes first</string>
