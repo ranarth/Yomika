@@ -10,7 +10,7 @@ permissions:
   contents: write
 env:
   BANGUMI_CLIENT_SECRET: ${{ secrets.BANGUMI_CLIENT_SECRET }}
-    SHIKIMORI_CLIENT_SECRET: ${{ secrets.SHIKIMORI_CLIENT_SECRET }}
+  SHIKIMORI_CLIENT_SECRET: ${{ secrets.SHIKIMORI_CLIENT_SECRET }}
   
 # The nightly tag and release are shared by every run, so runs must be
 # serialized even when dispatched from different refs. Never cancel: a
