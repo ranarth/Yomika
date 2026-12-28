@@ -22,6 +22,7 @@
     <string name="rd_manga_rtl">من اليمين إلى اليسار</string>
     <string name="rd_manga_invert_taps">عكس مناطق النقر</string>
     <string name="rd_manga_page_counter">عدّاد الصفحات</string>
+    <string name="rd_manga_floating_navigation">Floating Navigation</string>
     <string name="rd_manga_navigation">التنقل</string>
     <string name="rd_manga_nav_swipe">سحب</string>
     <string name="rd_manga_nav_tap">النقر على الحواف</string>

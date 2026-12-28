@@ -366,7 +366,7 @@ internal fun ReaderMangaPager(
             }
 
             AnimatedVisibility(
-                visible = navVisible && !chromeVisible && pages.size > 1,
+                visible = style.floatingNavigation && navVisible && !chromeVisible && pages.size > 1,
                 enter = fadeIn(tween(200)),
                 exit = fadeOut(tween(300)),
                 modifier = Modifier
@@ -376,13 +376,13 @@ internal fun ReaderMangaPager(
             ) {
                 Column(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(RoundedCornerShape(20.dp))
                         .background(Color(0xFF3A3A3A).copy(alpha = 0.72f)),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
                         Modifier
-                            .size(48.dp)
+                            .size(40.dp)
                             .clickable {
                                 navActivity++
                                 scrubber.seek(0)
@@ -394,18 +394,18 @@ internal fun ReaderMangaPager(
                             Icons.Filled.KeyboardArrowUp,
                             contentDescription = stringResource(R.string.rd_manga_scroll_top),
                             tint = Color.White,
-                            modifier = Modifier.size(26.dp),
+                            modifier = Modifier.size(22.dp),
                         )
                     }
                     Box(
                         Modifier
-                            .width(28.dp)
+                            .width(24.dp)
                             .height(1.dp)
                             .background(Color.White.copy(alpha = 0.35f)),
                     )
                     Box(
                         Modifier
-                            .size(48.dp)
+                            .size(40.dp)
                             .clickable {
                                 navActivity++
                                 scrubber.seek(pages.lastIndex)
@@ -417,7 +417,7 @@ internal fun ReaderMangaPager(
                             Icons.Filled.KeyboardArrowDown,
                             contentDescription = stringResource(R.string.rd_manga_scroll_bottom),
                             tint = Color.White,
-                            modifier = Modifier.size(26.dp),
+                            modifier = Modifier.size(22.dp),
                         )
                     }
                 }

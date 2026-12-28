@@ -1376,7 +1376,7 @@
     <string name="st_backup_never">Hiçbir zaman</string>
     <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Sürüm</string>
-    <string name="st_about_repo">GitHub deposu</string>
+    <string name="st_about_repo">Yomika Website</string>
     <string name="st_about_report">Sorun bildir</string>
     <string name="st_about_report_desc">GitHub\'da hata raporu oluştur</string>
     <string name="st_support">Destek</string>

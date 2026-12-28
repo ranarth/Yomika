@@ -17,6 +17,7 @@ data class MangaReaderStyle(
     val direction: MangaReadingDirection = MangaReadingDirection.Ltr,
     val tapZoneInvert: Boolean = false,
     val showPageCounter: Boolean = true,
+    val floatingNavigation: Boolean = true,
     val webtoonPadding: MangaWebtoonPadding = MangaWebtoonPadding.None,
     // Double tap opens the menu instead of zooming; mutually exclusive with zoom.
     val doubleTapMenu: Boolean = false,

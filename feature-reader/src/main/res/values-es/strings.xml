@@ -22,6 +22,7 @@
     <string name="rd_manga_rtl">De derecha a izquierda</string>
     <string name="rd_manga_invert_taps">Invertir zonas de toque</string>
     <string name="rd_manga_page_counter">Contador de páginas</string>
+    <string name="rd_manga_floating_navigation">Floating Navigation</string>
     <string name="rd_manga_navigation">Navegación</string>
     <string name="rd_manga_nav_swipe">Deslizar</string>
     <string name="rd_manga_nav_tap">Tocar los bordes</string>

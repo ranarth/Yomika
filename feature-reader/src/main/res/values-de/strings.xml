@@ -22,6 +22,7 @@
     <string name="rd_manga_rtl">Von rechts nach links</string>
     <string name="rd_manga_invert_taps">Tippzonen umkehren</string>
     <string name="rd_manga_page_counter">Seitenzähler</string>
+    <string name="rd_manga_floating_navigation">Floating Navigation</string>
     <string name="rd_manga_navigation">Navigation</string>
     <string name="rd_manga_nav_swipe">Wischen</string>
     <string name="rd_manga_nav_tap">Ränder antippen</string>

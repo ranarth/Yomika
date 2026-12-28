@@ -14,6 +14,7 @@ class MangaReaderStyleTest {
         assertEquals(MangaReadingDirection.Ltr, s.direction)
         assertFalse(s.tapZoneInvert)
         assertTrue(s.showPageCounter)
+        assertTrue(s.floatingNavigation)
         assertEquals(MangaWebtoonPadding.None, s.webtoonPadding)
         assertFalse(s.doubleTapMenu)
         assertEquals(1f, s.brightness, 0.001f)

@@ -136,6 +136,7 @@ internal fun mangaStyleToJson(style: MangaReaderStyle): JsonObject = buildJsonOb
     put("direction", style.direction.name)
     put("tapZoneInvert", style.tapZoneInvert)
     put("showPageCounter", style.showPageCounter)
+    put("floatingNavigation", style.floatingNavigation)
     put("webtoonPadding", style.webtoonPadding.name)
     put("doubleTapMenu", style.doubleTapMenu)
     put("brightness", style.brightness)
@@ -156,6 +157,7 @@ internal fun mangaStyleFromJson(json: JsonObject): MangaReaderStyle {
         ),
         tapZoneInvert = json.bool("tapZoneInvert", defaults.tapZoneInvert),
         showPageCounter = json.bool("showPageCounter", defaults.showPageCounter),
+        floatingNavigation = json.bool("floatingNavigation", defaults.floatingNavigation),
         webtoonPadding = parseMangaWebtoonPadding(
             json.str("webtoonPadding", defaults.webtoonPadding.name),
         ),

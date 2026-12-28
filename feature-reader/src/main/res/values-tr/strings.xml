@@ -22,6 +22,7 @@
     <string name="rd_manga_rtl">Sağdan sola</string>
     <string name="rd_manga_invert_taps">Dokunma bölgelerini ters çevir</string>
     <string name="rd_manga_page_counter">Sayfa sayacı</string>
+    <string name="rd_manga_floating_navigation">Floating Navigation</string>
     <string name="rd_manga_navigation">Gezinme</string>
     <string name="rd_manga_nav_swipe">Kaydırma</string>
     <string name="rd_manga_nav_tap">Kenarlara dokun</string>
