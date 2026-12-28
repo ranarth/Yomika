@@ -123,7 +123,6 @@ data class PersistedSettings(
     val userAgent: String = "",
     val cloudflareBypass: Boolean = true,
     val dohProvider: String = "Off",
-    val dohDefaultMigrated: Boolean = true,
     val dohCustomUrl: String = "",
     val massAddDelayMs: Int = 2000,
     val downloadDelayMs: Int = 2000,
@@ -434,7 +433,6 @@ class SettingsStore(private val values: KeyValueStore) {
                         values.getBoolean(KEY_DOH_DEFAULT_MIGRATED) != true
                 }
                 ?: defaults.dohProvider,
-            dohDefaultMigrated = true,
             dohCustomUrl = values.getString(KEY_DOH_CUSTOM_URL) ?: defaults.dohCustomUrl,
             catalogCoverBackfill = values.getBoolean(KEY_CATALOG_COVER_BACKFILL)
                 ?: defaults.catalogCoverBackfill,
