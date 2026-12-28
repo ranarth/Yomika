@@ -219,9 +219,12 @@ data class DownloadProgress(
     val completed: Int,
     val total: Int,
     val chapterTitle: String? = null,
+    /** Partial progress of running chapters (manga pages), 0..running count. */
+    val currentFraction: Float = 0f,
 ) {
     val fraction: Float
-        get() = if (total <= 0) 0f else completed.toFloat() / total
+        get() = if (total <= 0) 0f else ((completed + currentFraction) / total).coerceIn(0f, 1f)
+    val percent: Int get() = (fraction * 100).toInt().coerceIn(0, 100)
 }
 
 data class DownloadBookSnapshot(

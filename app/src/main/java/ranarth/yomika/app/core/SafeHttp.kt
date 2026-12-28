@@ -1,6 +1,7 @@
 package ranarth.yomika.app.core
 
 import ranarth.yomika.app.di.host.MiruCoreLogger
+import ranarth.yomika.app.features.settings.data.AppSettings
 import ranarth.yomika.core.network.security.HostResolver
 import ranarth.yomika.core.network.security.createCheckedHostResolver
 
@@ -14,6 +15,8 @@ internal object SafeHttp {
     private const val TAG = "network"
 
     val resolver: HostResolver by lazy {
-        createCheckedHostResolver { message -> MiruCoreLogger.d(TAG, message) }
+        createCheckedHostResolver({ AppSettings.dohConfig() }) { message ->
+            MiruCoreLogger.d(TAG, message)
+        }
     }
 }

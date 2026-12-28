@@ -6,16 +6,16 @@ import org.junit.Test
 
 class MangaPreloadTest {
     @Test
-    fun `the window keeps five pages ahead and two behind`() {
+    fun `the window keeps two pages ahead and two behind by default`() {
         assertEquals(
-            listOf(6, 7, 8, 9, 10, 3, 4),
+            listOf(6, 7, 3, 4),
             mangaPreloadIndices(currentPage = 5, pageCount = 20),
         )
     }
 
     @Test
     fun `the window clamps at the chapter edges`() {
-        assertEquals(listOf(1, 2, 3, 4, 5), mangaPreloadIndices(currentPage = 0, pageCount = 20))
+        assertEquals(listOf(1, 2), mangaPreloadIndices(currentPage = 0, pageCount = 20))
         assertEquals(listOf(17, 18), mangaPreloadIndices(currentPage = 19, pageCount = 20))
         assertEquals(listOf(2, 0), mangaPreloadIndices(currentPage = 1, pageCount = 3))
         assertTrue(mangaPreloadIndices(currentPage = 0, pageCount = 0).isEmpty())

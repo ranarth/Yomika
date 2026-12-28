@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ import ranarth.yomika.app.R
 import ranarth.yomika.uikit.LocalMiruExtraColors
 import ranarth.yomika.uikit.MiruSpace
 import ranarth.yomika.uikit.AppBottomSheet
+import ranarth.yomika.uikit.AppCenteredDialog
 import ranarth.yomika.uikit.ChipOption
 import ranarth.yomika.uikit.ChipRow
 import ranarth.yomika.uikit.MiruChipFlow
@@ -60,6 +62,7 @@ import ranarth.yomika.app.YomikaApp
 import ranarth.yomika.app.features.manga.MangaFeature
 import ranarth.yomika.app.features.library.data.LibraryDataProvider
 import ranarth.yomika.app.features.settings.data.AppSettings
+import ranarth.yomika.app.features.settings.data.LimitTemplate
 import ranarth.yomika.app.features.translation.data.PartialTranslationCache
 import ranarth.yomika.app.features.translation.data.TranslationLogStore
 import ranarth.yomika.core.api.Outcome
@@ -87,6 +90,8 @@ private val OpenAiModels = listOf("gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "deep
 
 private enum class PromptSheetTarget { System, Manga }
 
+private enum class ProviderSheetTarget { Primary, Fallback }
+
 private enum class GlobalTranslationTab { Provider, Manga, Prompts, Logs }
 
 // Translation (ported from NoveLA's translation settings): the global pair and
@@ -106,7 +111,8 @@ fun TranslationSettingsScreen(
     var tabName by rememberSaveable { mutableStateOf(GlobalTranslationTab.Provider.name) }
     val tab = GlobalTranslationTab.entries.firstOrNull { it.name == tabName } ?: GlobalTranslationTab.Provider
     var confirmClearPartial by remember { mutableStateOf(false) }
-    var providerSheet by remember { mutableStateOf(false) }
+    var limitTemplateOpen by remember { mutableStateOf(false) }
+    var providerSheet by remember { mutableStateOf<ProviderSheetTarget?>(null) }
     var partialCleared by remember { mutableStateOf(false) }
     val partialBlockCount by PartialTranslationCache.blockCount().collectAsState()
     val settingsScope = rememberCoroutineScope()
@@ -194,7 +200,10 @@ fun TranslationSettingsScreen(
                     description = stringResource(R.string.st_manga_desc),
                     contentPadding = PaddingValues(0.dp),
                 ) {
-                    MangaTranslationSection(showPerformance = true)
+                    MangaTranslationSection(
+                        showPerformance = true,
+                        onOpenOcrModels = { onOpen(SettingsRoutes.OcrModels) },
+                    )
                 }
             }
         }
@@ -205,45 +214,36 @@ fun TranslationSettingsScreen(
                 contentPadding = PaddingValues(0.dp),
             ) {
                 // Stitch: one selected-provider field; the list opens on tap
-                // and only the chosen provider's fields follow below.
+                // and only the chosen provider's fields follow below. The
+                // fallback provider is optional: blank means off, and a
+                // chapter that fails mid-way resumes its remaining chunks
+                // on the backup instead of stopping.
                 Column(
                     Modifier.padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
                 ) {
-                    Text(
-                        text = stringResource(R.string.st_tr_selected_provider),
-                        style = MaterialTheme.typography.bodyMedium
-                            .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
+                    ProviderPillField(
+                        label = stringResource(R.string.st_tr_selected_provider),
+                        value = stringResource(providerOption.label),
+                        onClick = { providerSheet = ProviderSheetTarget.Primary },
+                    )
+                    Spacer(Modifier.height(MiruSpace.M))
+                    ProviderPillField(
+                        label = stringResource(R.string.st_tr_fallback_provider),
+                        value = if (s.fallbackProvider.isBlank()) {
+                            stringResource(R.string.st_tr_fallback_provider_off)
+                        } else {
+                            stringResource(
+                                TranslationProviderOption.from(s.fallbackProvider).label,
+                            )
+                        },
+                        onClick = { providerSheet = ProviderSheetTarget.Fallback },
                     )
                     Spacer(Modifier.height(MiruSpace.S))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(50))
-                            .background(ranarth.yomika.uikit.miruCardSurface())
-                            .border(
-                                1.dp,
-                                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                                RoundedCornerShape(50),
-                            )
-                            .clickable { providerSheet = true }
-                            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
-                    ) {
-                        Text(
-                            text = stringResource(providerOption.label),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Icon(
-                            imageVector = Icons.Filled.ExpandMore,
-                            contentDescription = null,
-                            tint = LocalMiruExtraColors.current.muted,
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.st_tr_fallback_provider_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LocalMiruExtraColors.current.muted,
+                    )
                 }
             }
         }
@@ -291,7 +291,21 @@ fun TranslationSettingsScreen(
                     )
                     ModelChips(models = GeminiModels, selected = s.geminiModel, onPick = { s.geminiModel = it })
                     MiruRowDivider()
+                    FallbackModelsRow(
+                        value = s.geminiFallbackModels,
+                        primaryModel = s.geminiModel,
+                        placeholder = "gemini-3.1-flash-lite",
+                        onChange = { s.geminiFallbackModels = it },
+                    )
+                    MiruRowDivider()
                     DeepThinkingRow()
+                    MiruRowDivider()
+                    TranslationTuningField(
+                        value = s.geminiTranslationTuningExtraBody,
+                        tipRes = R.string.st_tr_translation_tuning_tip_gemini,
+                        placeholder = "{\"topP\": 0.8}",
+                        onChange = { s.geminiTranslationTuningExtraBody = it },
+                    )
                 }
             }
             TranslationProviderOption.OpenAi -> item(key = "openai") {
@@ -342,7 +356,21 @@ fun TranslationSettingsScreen(
                     )
                     ModelChips(models = OpenAiModels, selected = s.openAiModel, onPick = { s.openAiModel = it })
                     MiruRowDivider()
+                    FallbackModelsRow(
+                        value = s.openAiFallbackModels,
+                        primaryModel = s.openAiModel,
+                        placeholder = "gpt-4o",
+                        onChange = { s.openAiFallbackModels = it },
+                    )
+                    MiruRowDivider()
                     DeepThinkingRow()
+                    MiruRowDivider()
+                    TranslationTuningField(
+                        value = s.openAiTranslationTuningExtraBody,
+                        tipRes = R.string.st_tr_translation_tuning_tip_openai,
+                        placeholder = "{\"temperature\": 0.3}",
+                        onChange = { s.openAiTranslationTuningExtraBody = it },
+                    )
                 }
             }
             TranslationProviderOption.OpenAiCompatible -> item(key = "openai_compatible") {
@@ -392,7 +420,12 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_openai_compatible_model_tip),
                     )
                     MiruRowDivider()
-                    FallbackModelsRow()
+                    FallbackModelsRow(
+                        value = s.openAiCompatibleFallbackModels,
+                        primaryModel = s.openAiCompatibleModel,
+                        placeholder = "gpt-4o-mini",
+                        onChange = { s.openAiCompatibleFallbackModels = it },
+                    )
                     MiruRowDivider()
                     SettingsTextField(
                         label = stringResource(R.string.st_tr_response_path),
@@ -404,25 +437,11 @@ fun TranslationSettingsScreen(
                     MiruRowDivider()
                     DeepThinkingRow()
                     MiruRowDivider()
-                    SettingsTextField(
-                        label = stringResource(R.string.st_tr_translation_tuning),
+                    TranslationTuningField(
                         value = s.translationTuningExtraBody,
-                        onChange = { s.translationTuningExtraBody = it },
+                        tipRes = R.string.st_tr_translation_tuning_tip,
                         placeholder = "{\"temperature\": 0.3}",
-                        tip = stringResource(R.string.st_tr_translation_tuning_tip),
-                        error = if (
-                            s.translationTuningExtraBody.isNotBlank() &&
-                            runCatching {
-                                org.json.JSONObject(s.translationTuningExtraBody.trim())
-                            }.isFailure
-                        ) {
-                            stringResource(R.string.st_tr_translation_tuning_invalid)
-                        } else {
-                            null
-                        },
-                        singleLine = false,
-                        minLines = 2,
-                        maxLines = 5,
+                        onChange = { s.translationTuningExtraBody = it },
                     )
                     MiruRowDivider()
                     OpenAiCompatibleTestRow()
@@ -452,7 +471,21 @@ fun TranslationSettingsScreen(
                         tip = stringResource(R.string.st_tr_anthropic_model_tip),
                     )
                     MiruRowDivider()
+                    FallbackModelsRow(
+                        value = s.anthropicFallbackModels,
+                        primaryModel = s.anthropicModel,
+                        placeholder = "claude-sonnet-5-5",
+                        onChange = { s.anthropicFallbackModels = it },
+                    )
+                    MiruRowDivider()
                     DeepThinkingRow()
+                    MiruRowDivider()
+                    TranslationTuningField(
+                        value = s.anthropicTranslationTuningExtraBody,
+                        tipRes = R.string.st_tr_translation_tuning_tip_anthropic,
+                        placeholder = "{\"temperature\": 0.3}",
+                        onChange = { s.anthropicTranslationTuningExtraBody = it },
+                    )
                 }
             }
             TranslationProviderOption.DeepL -> item(key = "deepl") {
@@ -593,8 +626,10 @@ fun TranslationSettingsScreen(
                     valueText = stringResource(R.string.st_tr_seconds_fmt, s.timeoutSeconds),
                     value = s.timeoutSeconds.toFloat(),
                     range = 30f..600f,
-                    steps = 18,
-                    onChange = { s.timeoutSeconds = it.toInt() / 30 * 30 },
+                    steps = 56,
+                    onChange = {
+                        s.timeoutSeconds = ((it.toInt() + 5) / 10 * 10).coerceIn(30, 600)
+                    },
                 )
                 MiruRowDivider()
                 SettingsSliderRow(
@@ -630,6 +665,32 @@ fun TranslationSettingsScreen(
                     steps = maxConcurrency - 2,
                     onChange = { s.chunkConcurrency = it.toInt().coerceIn(1, maxConcurrency) },
                 )
+                val currentTemplate = LimitTemplate.matching(
+                    timeoutSeconds = s.timeoutSeconds,
+                    retryAttempts = s.maxAttempts,
+                    maxCharsPerRequest = s.maxCharsPerRequest,
+                    parallelRequests = concurrency,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = MiruSpace.L, vertical = MiruSpace.S),
+                ) {
+                    MiruFilterChip(
+                        selected = false,
+                        onClick = { limitTemplateOpen = true },
+                        label = stringResource(R.string.st_tr_limit_template),
+                        leadingIcon = Icons.Filled.Tune,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = currentTemplate?.let { limitTemplateLabel(it) }
+                            ?: stringResource(R.string.st_tr_limit_template_custom),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = LocalMiruExtraColors.current.muted,
+                    )
+                }
             }
         }
         if (tab == GlobalTranslationTab.Prompts) item(key = "display") {
@@ -786,22 +847,75 @@ fun TranslationSettingsScreen(
         }
     }
 
-    if (providerSheet) {
+    if (limitTemplateOpen) {
+        LimitTemplateDialog(
+            current = LimitTemplate.matching(
+                timeoutSeconds = s.timeoutSeconds,
+                retryAttempts = s.maxAttempts,
+                maxCharsPerRequest = s.maxCharsPerRequest,
+                parallelRequests = s.chunkConcurrency
+                    .coerceIn(1, providerOption.maxChunkConcurrency),
+            ),
+            onClose = { limitTemplateOpen = false },
+            onApply = { template ->
+                s.timeoutSeconds = template.timeoutSeconds
+                s.maxAttempts = template.retryAttempts
+                s.maxCharsPerRequest = template.maxCharsPerRequest
+                s.chunkConcurrency = template.parallelRequests
+                limitTemplateOpen = false
+            },
+        )
+    }
+
+    providerSheet?.let { target ->
+        val fallback = target == ProviderSheetTarget.Fallback
         AppBottomSheet(
-            title = stringResource(R.string.st_tr_provider),
-            description = stringResource(R.string.st_tr_provider_desc),
-            onClose = { providerSheet = false },
+            title = stringResource(
+                if (fallback) {
+                    R.string.st_tr_fallback_provider
+                } else {
+                    R.string.st_tr_provider
+                },
+            ),
+            description = stringResource(
+                if (fallback) {
+                    R.string.st_tr_fallback_provider_desc
+                } else {
+                    R.string.st_tr_provider_desc
+                },
+            ),
+            onClose = { providerSheet = null },
         ) {
+            if (fallback) {
+                SettingsRadioRow(
+                    title = stringResource(R.string.st_tr_fallback_provider_off),
+                    subtitle = stringResource(R.string.st_tr_fallback_provider_off_desc),
+                    selected = s.fallbackProvider.isBlank(),
+                    onClick = {
+                        s.fallbackProvider = ""
+                        providerSheet = null
+                    },
+                )
+            }
             TranslationProviderOption.entries.forEachIndexed { index, option ->
-                if (index > 0) MiruRowDivider()
+                if (index > 0 || fallback) MiruRowDivider()
                 SettingsRadioRow(
                     title = stringResource(option.label),
                     subtitle = stringResource(option.description),
-                    selected = s.provider == option.key,
+                    selected = if (fallback) {
+                        s.fallbackProvider == option.key
+                    } else {
+                        s.provider == option.key
+                    },
                     onClick = {
-                        s.provider = option.key
-                        s.chunkConcurrency = s.chunkConcurrency.coerceAtMost(option.maxChunkConcurrency)
-                        providerSheet = false
+                        if (fallback) {
+                            s.fallbackProvider = option.key
+                        } else {
+                            s.provider = option.key
+                            s.chunkConcurrency =
+                                s.chunkConcurrency.coerceAtMost(option.maxChunkConcurrency)
+                        }
+                        providerSheet = null
                     },
                 )
             }
@@ -821,15 +935,109 @@ fun TranslationSettingsScreen(
     }
 }
 
+@Composable
+private fun limitTemplateLabel(template: LimitTemplate): String = when (template) {
+    LimitTemplate.Default -> stringResource(R.string.st_tr_limit_template_default)
+    // Brand names stay untranslated in every locale.
+    LimitTemplate.OpenRouter -> "OpenRouter"
+    LimitTemplate.Gemini -> "Gemini"
+    LimitTemplate.PaidApi -> stringResource(R.string.st_tr_limit_template_paid_api)
+    LimitTemplate.SlowerFreeApi ->
+        stringResource(R.string.st_tr_limit_template_slower_free_api)
+}
+
+// Stitch Limit Template selection: centered dialog, single-select preset
+// chips, Cancel/APPLY at the end of the action row. Nothing is written
+// until APPLY; a Custom current state starts with no chip selected.
+@Composable
+private fun LimitTemplateDialog(
+    current: LimitTemplate?,
+    onClose: () -> Unit,
+    onApply: (LimitTemplate) -> Unit,
+) {
+    var selected by remember(current) { mutableStateOf(current) }
+    AppCenteredDialog(
+        title = stringResource(R.string.st_tr_limit_template),
+        description = stringResource(R.string.st_tr_limit_template_desc),
+        onClose = onClose,
+        closeLabel = stringResource(R.string.st_cancel),
+        doneLabel = stringResource(R.string.st_tr_limit_template_apply),
+        doneEnabled = selected != null,
+        actionsAtEnd = true,
+        onDone = { selected?.let(onApply) },
+    ) {
+        Spacer(Modifier.height(MiruSpace.M))
+        MiruChipFlow {
+            LimitTemplate.entries.forEach { template ->
+                MiruFilterChip(
+                    selected = selected == template,
+                    onClick = { selected = template },
+                    label = limitTemplateLabel(template),
+                )
+            }
+        }
+    }
+}
+
+// Stitch selected-provider pill field, shared by the primary and the
+// optional fallback provider rows.
+@Composable
+private fun ProviderPillField(
+    label: String,
+    value: String,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.bodyMedium
+            .copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    Spacer(Modifier.height(MiruSpace.S))
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(50))
+            .background(ranarth.yomika.uikit.miruCardSurface())
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                RoundedCornerShape(50),
+            )
+            .clickable { onClick() }
+            .padding(horizontal = MiruSpace.L, vertical = MiruSpace.M),
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.Filled.ExpandMore,
+            contentDescription = null,
+            tint = LocalMiruExtraColors.current.muted,
+        )
+    }
+}
+
 // Fallback models (Stitch): pill container with a round "+" button on the
 // left and the added models as removable chips scrolling horizontally.
 // Max 5; stored one per line, tried in order when the primary fails.
+// One row per LLM provider, each bound to that provider's own list.
 @Composable
-private fun FallbackModelsRow() {
-    val s = AppSettings
+private fun FallbackModelsRow(
+    value: String,
+    primaryModel: String,
+    placeholder: String,
+    onChange: (String) -> Unit,
+) {
     val extra = LocalMiruExtraColors.current
     val scheme = MaterialTheme.colorScheme
-    val models = s.openAiCompatibleFallbackModels.lineSequence()
+    val models = value.lineSequence()
         .map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(5).toList()
     var adding by remember { mutableStateOf(false) }
     val atLimit = models.size >= 5
@@ -914,8 +1122,7 @@ private fun FallbackModelsRow() {
                         )
                         IconButton(
                             onClick = {
-                                s.openAiCompatibleFallbackModels =
-                                    models.filter { it != model }.joinToString("\n")
+                                onChange(models.filter { it != model }.joinToString("\n"))
                             },
                             modifier = Modifier.size(32.dp),
                         ) {
@@ -943,16 +1150,15 @@ private fun FallbackModelsRow() {
         var input by remember { mutableStateOf("") }
         val clean = input.trim()
         val duplicate = clean.isNotEmpty() &&
-            (clean in models || clean == s.openAiCompatibleModel.trim())
-        AppBottomSheet(
+            (clean in models || clean == primaryModel.trim())
+        AppCenteredDialog(
             title = stringResource(R.string.st_tr_fallback_add),
             description = stringResource(R.string.st_tr_fallback_add_desc),
             onClose = { adding = false },
             doneLabel = stringResource(R.string.st_tr_fallback_add_button),
             doneEnabled = clean.isNotEmpty() && !duplicate && !atLimit,
             onDone = {
-                s.openAiCompatibleFallbackModels =
-                    (models + clean).take(5).joinToString("\n")
+                onChange((models + clean).take(5).joinToString("\n"))
                 adding = false
             },
             closeLabel = stringResource(R.string.st_cancel),
@@ -961,7 +1167,7 @@ private fun FallbackModelsRow() {
                 value = input,
                 onValueChange = { input = it },
                 label = stringResource(R.string.st_tr_model),
-                placeholder = "gpt-4o-mini",
+                placeholder = placeholder,
                 isError = duplicate,
                 supportingText = if (duplicate) {
                     stringResource(R.string.st_tr_fallback_duplicate)
@@ -972,6 +1178,36 @@ private fun FallbackModelsRow() {
             )
         }
     }
+}
+
+// Translation Tuning: extra JSON merged into the provider request (the
+// body, or generationConfig for Gemini). One field per LLM provider, each
+// bound to that provider's own JSON; the tip names its merge target.
+@Composable
+private fun TranslationTuningField(
+    value: String,
+    tipRes: Int,
+    placeholder: String,
+    onChange: (String) -> Unit,
+) {
+    SettingsTextField(
+        label = stringResource(R.string.st_tr_translation_tuning),
+        value = value,
+        onChange = onChange,
+        placeholder = placeholder,
+        tip = stringResource(tipRes),
+        error = if (
+            value.isNotBlank() &&
+            runCatching { org.json.JSONObject(value.trim()) }.isFailure
+        ) {
+            stringResource(R.string.st_tr_translation_tuning_invalid)
+        } else {
+            null
+        },
+        singleLine = false,
+        minLines = 2,
+        maxLines = 5,
+    )
 }
 
 @Composable

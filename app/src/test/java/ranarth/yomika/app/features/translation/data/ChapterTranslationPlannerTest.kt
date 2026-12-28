@@ -5,6 +5,7 @@ import ranarth.yomika.app.features.reader.document.BlockKind
 import ranarth.yomika.app.features.reader.document.ReaderBlock
 import ranarth.yomika.app.features.reader.document.ReaderDocument
 import ranarth.yomika.app.features.settings.data.AppSettings
+import ranarth.yomika.translator.ProviderId
 import ranarth.yomika.core.text.RegexRule
 import ranarth.yomika.core.text.RegexRuleScope
 import org.junit.Assert.assertEquals
@@ -264,6 +265,72 @@ class ChapterTranslationPlannerTest {
             } else {
                 AppSettings.setNovelRegexApplyTo(bookUrl, previousApplyTo)
             }
+        }
+    }
+
+    @Test
+    fun `prompt hash follows only the active provider tuning and fallbacks`() {
+        val previous = listOf(
+            AppSettings.deepThinkingEffort,
+            AppSettings.geminiTranslationTuningExtraBody,
+            AppSettings.geminiFallbackModels,
+            AppSettings.openAiTranslationTuningExtraBody,
+            AppSettings.openAiFallbackModels,
+            AppSettings.translationTuningExtraBody,
+            AppSettings.openAiCompatibleFallbackModels,
+            AppSettings.anthropicTranslationTuningExtraBody,
+            AppSettings.anthropicFallbackModels,
+        )
+        try {
+            AppSettings.deepThinkingEffort = ""
+            AppSettings.geminiTranslationTuningExtraBody = ""
+            AppSettings.geminiFallbackModels = ""
+            AppSettings.openAiTranslationTuningExtraBody = ""
+            AppSettings.openAiFallbackModels = ""
+            AppSettings.translationTuningExtraBody = ""
+            AppSettings.openAiCompatibleFallbackModels = ""
+            AppSettings.anthropicTranslationTuningExtraBody = ""
+            AppSettings.anthropicFallbackModels = ""
+
+            fun hash(provider: ProviderId) =
+                ChapterTranslationPlanner.promptHash(null, provider)
+
+            val geminiBase = hash(ProviderId.GEMINI)
+            val openAiBase = hash(ProviderId.OPENAI)
+            val anthropicBase = hash(ProviderId.ANTHROPIC)
+            val deeplBase = hash(ProviderId.DEEPL)
+
+            // Gemini tuning/fallbacks move only the Gemini hash.
+            AppSettings.geminiTranslationTuningExtraBody = "{\"topP\":0.8}"
+            assertNotEquals(geminiBase, hash(ProviderId.GEMINI))
+            assertEquals(openAiBase, hash(ProviderId.OPENAI))
+            assertEquals(deeplBase, hash(ProviderId.DEEPL))
+            AppSettings.geminiTranslationTuningExtraBody = ""
+            AppSettings.geminiFallbackModels = "gemini-backup"
+            assertNotEquals(geminiBase, hash(ProviderId.GEMINI))
+            assertEquals(anthropicBase, hash(ProviderId.ANTHROPIC))
+            AppSettings.geminiFallbackModels = ""
+            assertEquals(geminiBase, hash(ProviderId.GEMINI))
+
+            // OpenAI and Anthropic pairs behave the same way.
+            AppSettings.openAiFallbackModels = "gpt-backup"
+            assertNotEquals(openAiBase, hash(ProviderId.OPENAI))
+            assertEquals(geminiBase, hash(ProviderId.GEMINI))
+            AppSettings.openAiFallbackModels = ""
+            AppSettings.anthropicTranslationTuningExtraBody = "{\"temperature\":0.4}"
+            assertNotEquals(anthropicBase, hash(ProviderId.ANTHROPIC))
+            assertEquals(openAiBase, hash(ProviderId.OPENAI))
+            assertEquals(deeplBase, hash(ProviderId.DEEPL))
+        } finally {
+            AppSettings.deepThinkingEffort = previous[0]
+            AppSettings.geminiTranslationTuningExtraBody = previous[1]
+            AppSettings.geminiFallbackModels = previous[2]
+            AppSettings.openAiTranslationTuningExtraBody = previous[3]
+            AppSettings.openAiFallbackModels = previous[4]
+            AppSettings.translationTuningExtraBody = previous[5]
+            AppSettings.openAiCompatibleFallbackModels = previous[6]
+            AppSettings.anthropicTranslationTuningExtraBody = previous[7]
+            AppSettings.anthropicFallbackModels = previous[8]
         }
     }
 }

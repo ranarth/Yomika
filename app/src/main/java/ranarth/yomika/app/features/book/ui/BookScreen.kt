@@ -2053,6 +2053,7 @@ internal fun BookScreen(
                                 }
                             },
                             onDownloadNext100 = {
+                                ensureExportNotifications()
                                 if (isVideoBook) {
                                     MiruLog.event(
                                         "video",
@@ -2185,6 +2186,7 @@ internal fun BookScreen(
                                 pendingTranslationDeleteDone = onDone
                             },
                             onDownloadSelected = { indexes ->
+                                ensureExportNotifications()
                                 if (isVideoBook) {
                                     if (bulkBusy == null) {
                                         bulkBusy = BulkAction.Download
@@ -2315,6 +2317,7 @@ internal fun BookScreen(
                 enqueueVideoChapters(target) { downloadAllBusy = false }
                 return
             }
+            ensureExportNotifications()
             val engine = downloadEngine
             if (engine == null) {
                 bookToast(context, resources.getString(R.string.book_download_unavailable))
@@ -2672,6 +2675,7 @@ internal fun BookScreen(
                             }
                         }
                         ChapterRangeAction.Download -> {
+                            ensureExportNotifications()
                             if (isVideoBook) {
                                 if (bulkBusy == null) {
                                     bulkBusy = BulkAction.Download

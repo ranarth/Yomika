@@ -74,10 +74,13 @@ class TranslationConfigResolverTest {
     }
 
     @Test
-    fun `deep thinking and translation tuning map to llm providers only`() {
+    fun `deep thinking maps to llm providers only, tuning is per provider`() {
         val snapshot = TranslationSettingsSnapshot(
             deepThinkingEffort = " high ",
+            geminiTranslationTuningExtraBody = " {\"topP\":0.8} ",
+            openAiTranslationTuningExtraBody = " {\"temperature\":0.2} ",
             translationTuningExtraBody = " {\"temperature\":0.3} ",
+            anthropicTranslationTuningExtraBody = " {\"temperature\":0.4} ",
         )
         for (provider in listOf(
             ProviderId.GEMINI,
@@ -87,26 +90,63 @@ class TranslationConfigResolverTest {
         )) {
             assertEquals("high", config(provider, snapshot).reasoningEffort)
         }
+        // Each LLM provider gets only its own tuning JSON.
+        assertEquals("{\"topP\":0.8}", config(ProviderId.GEMINI, snapshot).extraBodyJson)
+        assertEquals("{\"temperature\":0.2}", config(ProviderId.OPENAI, snapshot).extraBodyJson)
         assertEquals(
             "{\"temperature\":0.3}",
             config(ProviderId.OPENAI_COMPATIBLE, snapshot).extraBodyJson,
         )
-        assertNull(config(ProviderId.OPENAI, snapshot).extraBodyJson)
-        assertNull(config(ProviderId.GOOGLE_PA, snapshot).reasoningEffort)
+        assertEquals(
+            "{\"temperature\":0.4}",
+            config(ProviderId.ANTHROPIC, snapshot).extraBodyJson,
+        )
+        // Non-LLM providers never receive effort or tuning.
+        for (provider in listOf(
+            ProviderId.GOOGLE_PA,
+            ProviderId.GOOGLE_FREE,
+            ProviderId.DEEPL,
+            ProviderId.YANDEX_CLOUD,
+            ProviderId.YANDEX_FREE,
+            ProviderId.YANDEX_PA,
+        )) {
+            assertNull(config(provider, snapshot).reasoningEffort)
+            assertNull(config(provider, snapshot).extraBodyJson)
+            assertTrue(config(provider, snapshot).fallbackModels.isEmpty())
+        }
         assertNull(config(ProviderId.GEMINI).reasoningEffort)
+        assertNull(config(ProviderId.GEMINI).extraBodyJson)
     }
 
     @Test
-    fun `fallback models map to openai compatible only, capped at five`() {
+    fun `fallback models map per llm provider, capped at five`() {
         val snapshot = TranslationSettingsSnapshot(
+            geminiModel = "gemini-main",
+            geminiFallbackModels = " g1 \ngemini-main\ng1\ng2\ng3\ng4\ng5\ng6\n",
+            openAiModel = "gpt-main",
+            openAiFallbackModels = "gpt-backup",
             openAiCompatibleModel = "main",
             openAiCompatibleFallbackModels = " a \nmain\na\nb\nc\nd\ne\nf\n",
+            anthropicModel = "claude-main",
+            anthropicFallbackModels = "claude-backup\nclaude-main",
+        )
+        assertEquals(
+            listOf("g1", "g2", "g3", "g4", "g5"),
+            config(ProviderId.GEMINI, snapshot).fallbackModels,
+        )
+        assertEquals(
+            listOf("gpt-backup"),
+            config(ProviderId.OPENAI, snapshot).fallbackModels,
         )
         assertEquals(
             listOf("a", "b", "c", "d", "e"),
             config(ProviderId.OPENAI_COMPATIBLE, snapshot).fallbackModels,
         )
-        assertTrue(config(ProviderId.OPENAI, snapshot).fallbackModels.isEmpty())
+        assertEquals(
+            listOf("claude-backup"),
+            config(ProviderId.ANTHROPIC, snapshot).fallbackModels,
+        )
+        assertTrue(config(ProviderId.GEMINI).fallbackModels.isEmpty())
         assertTrue(config(ProviderId.OPENAI_COMPATIBLE).fallbackModels.isEmpty())
     }
 

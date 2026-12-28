@@ -52,8 +52,10 @@ internal fun checkAddresses(
 // Public seam for transports that build their own client (repo/index fetch,
 // video probe/downloader): the returned addresses are already checked, so the
 // caller can pin them into the connection instead of re-resolving at connect.
-fun createCheckedHostResolver(log: (String) -> Unit = {}): HostResolver =
-    CheckedHostResolver(DnsOverHttps(log = log), log)
+fun createCheckedHostResolver(
+    config: () -> DohConfig = { DohConfig() },
+    log: (String) -> Unit = {},
+): HostResolver = CheckedHostResolver(DnsOverHttps(config = config, log = log), log)
 
 internal class CheckedHostResolver(
     private val delegate: HostResolver,
@@ -68,7 +70,8 @@ internal class CheckedHostResolver(
 internal fun createSafeDns(
     log: (String) -> Unit = {},
     allowedHosts: Set<String> = emptySet(),
-): Dns = SafeDns(DnsOverHttps(log = log), log, allowedHosts)
+    config: () -> DohConfig = { DohConfig() },
+): Dns = SafeDns(DnsOverHttps(config = config, log = log), log, allowedHosts)
 
 // Engine DNS selection. The plugin/install/repo/video engine uses the gate; the
 // local translation engine falls back to the plain system resolver so a
@@ -78,5 +81,6 @@ internal fun createEngineDns(
     safeDns: Boolean,
     log: (String) -> Unit = {},
     allowedHosts: Set<String> = emptySet(),
+    config: () -> DohConfig = { DohConfig() },
 ): Dns =
-    if (safeDns) createSafeDns(log, allowedHosts) else Dns.SYSTEM
+    if (safeDns) createSafeDns(log, allowedHosts, config) else Dns.SYSTEM

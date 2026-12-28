@@ -12,6 +12,9 @@ object AppRelease {
     const val RepoUrl = "https://github.com/ranarth/Yomika"
     const val LatestReleaseApi = "https://api.github.com/repos/ranarth/Yomika/releases/latest"
     const val ReleasesUrl = "$RepoUrl/releases"
+    // Update modal/notification send users to the website root, not GitHub
+    // or its /download page; the version check still uses the GitHub API.
+    const val DownloadUrl = "https://dev-yomika.vercel.app"
     // Note the braces: "$AppRelease.RepoUrl" would interpolate the object only.
     const val NewIssueUrl = "$RepoUrl/issues/new"
 }
@@ -171,7 +174,7 @@ class AppUpdateChecker(
                     MiruLog.i("updates", "app release available tag=$tag current=$currentVersion")
                     AppUpdateResult.Available(
                         version = tag,
-                        url = release.htmlUrl,
+                        url = AppRelease.DownloadUrl,
                         name = release.name,
                         body = release.body,
                         sizeBytes = appUpdateAssetSize(release.assets, currentVersion),

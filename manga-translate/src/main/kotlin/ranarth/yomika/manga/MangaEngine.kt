@@ -14,7 +14,8 @@ import java.io.File
 /**
  * Owns the two on-device models (download + sha256 verification) and builds pipelines.
  *
- * Weights never ship in the APK; ~164 MB is fetched on first use. Pipeline creation is per call
+ * Weights never ship in the APK; ~70 MB is fetched on first use (more on non-arm64, where the
+ * ONNX inpainter replaces the smaller NCNN one). Pipeline creation is per call
  * because a pipeline owns native sessions and is not concurrency-safe.
  */
 class MangaEngine(
@@ -36,32 +37,53 @@ class MangaEngine(
     private val aotOnnxFile: () -> File? = { null },
 ) {
 
-    /** Downloads what is missing. Returns true when both roles are present and verified. */
-    suspend fun ensureModels(onProgress: (ModelProgress) -> Unit = {}): Boolean {
+    /** Downloads what is missing. Returns true when every role is present and verified. */
+    suspend fun ensureModels(onProgress: (ModelProgress) -> Unit = {}): Boolean =
+        ensureRoles(ROLES, pruneStale = true, onProgress)
+
+    /**
+     * Downloads/verifies only [roles] (one OCR language from the OCR models screen). Unlike the
+     * full ensure this never prunes: files belonging to other roles stay exactly as they are.
+     */
+    suspend fun ensureModelRoles(
+        roles: Set<String>,
+        onProgress: (ModelProgress) -> Unit = {},
+    ): Boolean = ensureRoles(roles, pruneStale = false, onProgress)
+
+    private suspend fun ensureRoles(
+        roles: Set<String>,
+        pruneStale: Boolean,
+        onProgress: (ModelProgress) -> Unit,
+    ): Boolean {
+        if (roles.isEmpty()) return false
         val manifest = runCatching {
-            ModelDownloader.fetchManifest().filter { it.role in ROLES }
+            ModelDownloader.fetchManifest().filter { it.role in roles }
         }.onFailure {
             MiruLog.event(TAG, "models-manifest-failed", "error" to (it::class.simpleName ?: "unknown"))
         }.getOrNull() ?: return false
-        if (manifest.size < ROLES.size) {
+        if (!manifest.mapTo(HashSet()) { it.role }.containsAll(roles)) {
             MiruLog.event(TAG, "models-manifest-incomplete", "count" to manifest.size)
             return false
         }
         val done = runCatching { ModelDownloader.ensure(manifest, modelsDir, onProgress) }
             .onFailure { MiruLog.event(TAG, "models-download-failed", "error" to (it::class.simpleName ?: "unknown")) }
             .getOrNull() ?: return false
-        // Remove models from earlier releases that are no longer part of this ABI's set (old NCNN
-        // DBNet detector / 48px OCR, ~230 MB), so an upgraded device does not keep them forever.
-        val keep = manifest.mapTo(HashSet()) { it.name }
-        modelsDir.listFiles()?.forEach { f ->
-            val isModel = f.isFile &&
-                (f.name.endsWith(".param") || f.name.endsWith(".bin") || f.name.endsWith(".onnx"))
-            if (isModel && f.name !in keep && f.delete()) {
-                MiruLog.event(TAG, "model-pruned", "name" to f.name)
+        if (pruneStale) {
+            // Remove models from earlier releases that are no longer part of this ABI's set (old
+            // NCNN DBNet detector / 48px OCR, ~230 MB), so an upgraded device does not keep them
+            // forever. Only the full ensure may do this: a per-language download must not delete
+            // the other languages (or the detector/inpainter) it was not asked about.
+            val keep = manifest.mapTo(HashSet()) { it.name }
+            modelsDir.listFiles()?.forEach { f ->
+                val isModel = f.isFile &&
+                    (f.name.endsWith(".param") || f.name.endsWith(".bin") || f.name.endsWith(".onnx"))
+                if (isModel && f.name !in keep && f.delete()) {
+                    MiruLog.event(TAG, "model-pruned", "name" to f.name)
+                }
             }
         }
         MiruLog.event(TAG, "models-ready", "roles" to done.size)
-        return done.size >= ROLES.size
+        return done.size >= roles.size
     }
 
     /** Resolves already-downloaded models without touching the network. */

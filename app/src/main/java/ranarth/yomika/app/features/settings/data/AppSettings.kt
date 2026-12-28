@@ -10,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import ranarth.yomika.app.features.finder.domain.FilterPreset
 import ranarth.yomika.app.features.library.domain.CardStyle
+import ranarth.yomika.core.network.security.DohConfig
+import ranarth.yomika.core.network.security.DohProviderId
 import ranarth.yomika.core.text.RegexRule
 import ranarth.yomika.core.text.RegexRuleScope
 import ranarth.yomika.core.text.RegexRuleTarget
@@ -194,35 +196,48 @@ object AppSettings {
     // YANDEX_CLOUD, YANDEX_FREE, YANDEX_PA). Keys are newline-separated lists;
     // the resolver splits them into TranslationProviderConfig.apiKeys.
     var provider by mutableStateOf("GOOGLE_PA")
+    // TRANSLATION_FALLBACK_PROVIDER: optional backup ProviderId name.
+    // Blank = off; when set, a chapter whose provider fails mid-way
+    // resumes its unfinished chunks on this provider instead of stopping.
+    var fallbackProvider by mutableStateOf("")
     // Manga lettering (manga build only): on-device detection/OCR/erase with the
     // provider and language pair above. "chapter" translates the whole chapter up
     // front (better context, prefetches the next one); "page" keeps only the
     // visible page's window warm, for very long chapters.
     var mangaTranslationMode by mutableStateOf("chapter")
-    var mangaTranslationAhead by mutableIntStateOf(5)
+    var mangaTranslationAhead by mutableIntStateOf(2)
     var googlePaKeys by mutableStateOf("")
     var geminiKeys by mutableStateOf("")
     var geminiModel by mutableStateOf("gemini-3.5-flash-lite")
+    // Fallback models per LLM provider, one per line (max 5), tried in
+    // order when that provider's primary model fails.
+    var geminiFallbackModels by mutableStateOf("")
     var openAiKeys by mutableStateOf("")
     var openAiModel by mutableStateOf("gpt-4o-mini")
+    var openAiFallbackModels by mutableStateOf("")
     var openAiBaseUrl by mutableStateOf("https://api.openai.com")
     var openAiCompatibleKeys by mutableStateOf("")
     var openAiCompatibleModel by mutableStateOf("")
-    // Fallback models, one per line (max 5), tried in order on failure.
     var openAiCompatibleFallbackModels by mutableStateOf("")
     var openAiCompatibleBaseUrl by mutableStateOf("")
     var anthropicKeys by mutableStateOf("")
     var anthropicModel by mutableStateOf("claude-sonnet-5-5")
+    var anthropicFallbackModels by mutableStateOf("")
     var deeplKeys by mutableStateOf("")
     var yandexCloudKeys by mutableStateOf("")
     var yandexCloudFolderId by mutableStateOf("")
     // TRANSLATION_OPENAI_COMPATIBLE_RESPONSE_PATH: where the translated
     // text lives in the JSON response; blank = automatic parsing.
     var openAiCompatibleResponsePath by mutableStateOf("")
-    // Deep Thinking effort ("" = off, low/medium/high) and Translation
-    // Tuning extraBody JSON for the OpenAI-compatible provider.
+    // Deep Thinking effort ("" = off, low/medium/high), shared by the LLM
+    // providers. Translation Tuning extraBody JSON is per provider (the
+    // merge target differs per API); translationTuningExtraBody is the
+    // OpenAI-compatible one, kept under its original name/key.
     var deepThinkingEffort by mutableStateOf("")
+    var geminiTranslationTuningExtraBody by mutableStateOf("")
+    var openAiTranslationTuningExtraBody by mutableStateOf("")
     var translationTuningExtraBody by mutableStateOf("")
+    var anthropicTranslationTuningExtraBody by mutableStateOf("")
     // TRANSLATION_ACTIVE_SYSTEM_PROMPT ("" = built-in), _MANGA_SYSTEM_PROMPT,
     // _PROMPT_PRESETS, _PROMPT_USE_ENGLISH_LOCALE
     var activePrompt by mutableStateOf("")
@@ -324,6 +339,10 @@ object AppSettings {
     // in lua_preferences, never in app prefs.
     var userAgent by mutableStateOf("")
     var cloudflareBypass by mutableStateOf(true)
+    var dohProvider by mutableStateOf(DohProviderId.Off)
+    var dohCustomUrl by mutableStateOf("")
+
+    fun dohConfig(): DohConfig = DohConfig(dohProvider, dohCustomUrl)
     var massAddDelayMs by mutableIntStateOf(2000)
     var downloadDelayMs by mutableIntStateOf(2000)
 
@@ -492,11 +511,14 @@ object AppSettings {
         globalSource = globalSource,
         globalTarget = globalTarget,
         provider = provider,
+        fallbackProvider = fallbackProvider,
         googlePaKeys = googlePaKeys,
         geminiKeys = geminiKeys,
         geminiModel = geminiModel,
+        geminiFallbackModels = geminiFallbackModels,
         openAiKeys = openAiKeys,
         openAiModel = openAiModel,
+        openAiFallbackModels = openAiFallbackModels,
         openAiBaseUrl = openAiBaseUrl,
         openAiCompatibleKeys = openAiCompatibleKeys,
         openAiCompatibleModel = openAiCompatibleModel,
@@ -504,12 +526,16 @@ object AppSettings {
         openAiCompatibleBaseUrl = openAiCompatibleBaseUrl,
         anthropicKeys = anthropicKeys,
         anthropicModel = anthropicModel,
+        anthropicFallbackModels = anthropicFallbackModels,
         deeplKeys = deeplKeys,
         yandexCloudKeys = yandexCloudKeys,
         yandexCloudFolderId = yandexCloudFolderId,
         openAiCompatibleResponsePath = openAiCompatibleResponsePath,
         deepThinkingEffort = deepThinkingEffort,
+        geminiTranslationTuningExtraBody = geminiTranslationTuningExtraBody,
+        openAiTranslationTuningExtraBody = openAiTranslationTuningExtraBody,
         translationTuningExtraBody = translationTuningExtraBody,
+        anthropicTranslationTuningExtraBody = anthropicTranslationTuningExtraBody,
         activePrompt = activePrompt,
         mangaPrompt = mangaPrompt,
         promptPresets = promptPresets.toList(),
@@ -538,6 +564,8 @@ object AppSettings {
         nextRuleId = nextRuleId,
         userAgent = userAgent,
         cloudflareBypass = cloudflareBypass,
+        dohProvider = dohProvider.name,
+        dohCustomUrl = dohCustomUrl,
         massAddDelayMs = massAddDelayMs,
         downloadDelayMs = downloadDelayMs,
         autoBackup = autoBackup,
@@ -597,11 +625,14 @@ object AppSettings {
         globalSource = settings.globalSource
         globalTarget = settings.globalTarget
         provider = settings.provider
+        fallbackProvider = settings.fallbackProvider
         googlePaKeys = settings.googlePaKeys
         geminiKeys = settings.geminiKeys
         geminiModel = settings.geminiModel
+        geminiFallbackModels = settings.geminiFallbackModels
         openAiKeys = settings.openAiKeys
         openAiModel = settings.openAiModel
+        openAiFallbackModels = settings.openAiFallbackModels
         openAiBaseUrl = settings.openAiBaseUrl
         openAiCompatibleKeys = settings.openAiCompatibleKeys
         openAiCompatibleModel = settings.openAiCompatibleModel
@@ -609,12 +640,16 @@ object AppSettings {
         openAiCompatibleBaseUrl = settings.openAiCompatibleBaseUrl
         anthropicKeys = settings.anthropicKeys
         anthropicModel = settings.anthropicModel
+        anthropicFallbackModels = settings.anthropicFallbackModels
         deeplKeys = settings.deeplKeys
         yandexCloudKeys = settings.yandexCloudKeys
         yandexCloudFolderId = settings.yandexCloudFolderId
         openAiCompatibleResponsePath = settings.openAiCompatibleResponsePath
         deepThinkingEffort = settings.deepThinkingEffort
+        geminiTranslationTuningExtraBody = settings.geminiTranslationTuningExtraBody
+        openAiTranslationTuningExtraBody = settings.openAiTranslationTuningExtraBody
         translationTuningExtraBody = settings.translationTuningExtraBody
+        anthropicTranslationTuningExtraBody = settings.anthropicTranslationTuningExtraBody
         activePrompt = settings.activePrompt
         mangaPrompt = settings.mangaPrompt
         promptPresets.clear()
@@ -664,6 +699,8 @@ object AppSettings {
         nextRuleId = settings.nextRuleId
         userAgent = settings.userAgent
         cloudflareBypass = settings.cloudflareBypass
+        dohProvider = DohConfig.fromPersisted(settings.dohProvider, settings.dohCustomUrl).provider
+        dohCustomUrl = settings.dohCustomUrl
         massAddDelayMs = settings.massAddDelayMs
         downloadDelayMs = settings.downloadDelayMs
         autoBackup = settings.autoBackup

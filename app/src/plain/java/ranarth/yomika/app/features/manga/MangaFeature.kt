@@ -54,7 +54,32 @@ object MangaFeature {
         onDone: (Boolean) -> Unit,
     ) = onDone(false)
 
-    data class UiState(val modelsPresent: Boolean, val artifactsBytes: Long, val sources: List<String>)
+    data class OcrModelUnit(
+        val id: String,
+        val sources: List<String>,
+        val installed: Boolean,
+        val bytes: Long,
+    )
+
+    fun ocrModelUnits(context: Context): List<OcrModelUnit> = emptyList()
+
+    fun downloadOcrModel(
+        context: Context,
+        unitId: String,
+        onProgress: (Int, String) -> Unit,
+        onDone: (Boolean) -> Unit,
+    ) = onDone(false)
+
+    fun deleteOcrModel(context: Context, unitId: String, onDone: (Boolean) -> Unit) = onDone(false)
+
+    fun deleteEngineModels(context: Context, onDone: (Boolean) -> Unit) = onDone(false)
+
+    data class UiState(
+        val modelsPresent: Boolean,
+        val artifactsBytes: Long,
+        val sources: List<String>,
+        val anyModelsPresent: Boolean = false,
+    )
 
     fun uiState(context: Context): UiState = UiState(false, 0L, emptyList())
 

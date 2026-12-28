@@ -35,11 +35,24 @@ class SettingsStoreTest {
         assertEquals(defaultPinnedSources, loaded.pinnedSources)
         assertTrue(loaded.filterPresets.isEmpty())
         assertTrue(loaded.searchHistory.isEmpty())
+        assertEquals("Off", loaded.dohProvider)
+        assertEquals("", loaded.dohCustomUrl)
         assertEquals(3_500, loaded.videoControllerAutoHideMs)
         assertEquals(0.06f, loaded.videoGestureDragThreshold, 0.0001f)
         assertTrue(loaded.novelPrompts.none { it.bookUrl.startsWith("fake://") })
         assertTrue(loaded.novelTranslation.keys.none { it.startsWith("fake://") })
         assertFalse(loaded.toString().contains("fake://"))
+    }
+
+    @Test
+    fun legacyCloudflareDefaultMigratesToOff() {
+        val values = InMemoryKeyValueStore()
+        values.put(mapOf("NETWORK_DOH_PROVIDER" to "Cloudflare"))
+        assertEquals("Off", SettingsStore(values).load().dohProvider)
+
+        val explicit = InMemoryKeyValueStore()
+        SettingsStore(explicit).save(PersistedSettings(dohProvider = "Cloudflare"))
+        assertEquals("Cloudflare", SettingsStore(explicit).load().dohProvider)
     }
 
     @Test
@@ -127,17 +140,27 @@ class SettingsStoreTest {
             globalSource = "ja",
             globalTarget = "ru",
             provider = "OPENAI_COMPATIBLE",
+            fallbackProvider = "GOOGLE_FREE",
             googlePaKeys = "google-key",
             geminiKeys = "gemini-key",
             geminiModel = "gemma-4-31b-it",
+            geminiFallbackModels = "gemini-backup\ngemini-backup-2",
             openAiKeys = "openai-key",
             openAiModel = "gpt-4o",
+            openAiFallbackModels = "gpt-backup",
             openAiBaseUrl = "https://proxy.example",
             openAiCompatibleKeys = "compatible-key",
             openAiCompatibleModel = "local-model",
+            openAiCompatibleFallbackModels = "local-backup",
             openAiCompatibleBaseUrl = "http://localhost:8080/v1",
             anthropicKeys = "anthropic-key",
             anthropicModel = "claude-test",
+            anthropicFallbackModels = "claude-backup",
+            deepThinkingEffort = "medium",
+            geminiTranslationTuningExtraBody = "{\"topP\":0.8}",
+            openAiTranslationTuningExtraBody = "{\"temperature\":0.2}",
+            translationTuningExtraBody = "{\"temperature\":0.3}",
+            anthropicTranslationTuningExtraBody = "{\"temperature\":0.4}",
             deeplKeys = "deepl-key",
             yandexCloudKeys = "yandex-key",
             yandexCloudFolderId = "folder-42",
@@ -212,6 +235,8 @@ class SettingsStoreTest {
             nextRuleId = 200L,
             userAgent = "MiruTest/1.0",
             cloudflareBypass = false,
+            dohProvider = "Custom",
+            dohCustomUrl = "https://dns.quad9.net/dns-query",
             catalogCoverBackfill = false,
             massAddDelayMs = 1500,
             downloadDelayMs = 2500,

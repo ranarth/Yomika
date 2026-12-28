@@ -144,6 +144,15 @@ class DownloadWorkPolicyTest {
     }
 }
 
+class DownloadProgressTest {
+    @Test
+    fun `percent includes partial running chapter`() {
+        assertEquals(37, DownloadProgress(1, completed = 1, total = 4, currentFraction = 0.5f).percent)
+        assertEquals(100, DownloadProgress(1, completed = 4, total = 4, currentFraction = 1f).percent)
+        assertEquals(0, DownloadProgress(1, completed = 0, total = 0).percent)
+    }
+}
+
 class DownloadNotificationPolicyTest {
     @Test
     fun `source action offers open source only with a URL`() {

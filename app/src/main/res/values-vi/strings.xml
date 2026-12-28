@@ -93,7 +93,8 @@
     <string name="dl_channel_name">Tải xuống</string>
     <string name="dl_channel_desc">Tiến độ tải chương và trang</string>
     <string name="dl_notification_downloading">Đang tải xuống</string>
-    <string name="dl_notification_progress_fmt">%1$d trên %2$d chương</string>
+    <string name="dl_notification_complete">Tải xuống hoàn tất</string>
+    <string name="dl_notification_progress_fmt">%3$d%% • %1$d trên %2$d chương</string>
     <string name="dl_notification_paused">Đã tạm dừng tải xuống</string>
     <string name="dl_notification_paused_fmt">Tạm dừng ở %1$d%%</string>
     <string name="dl_notification_failed">Tải xuống thất bại</string>
@@ -999,6 +1000,10 @@
     <string name="st_tr_pair_desc">Chọn một ngôn ngữ.</string>
     <string name="st_tr_levels_hint">Dịch bật khi tiểu thuyết, tiện ích của nó hoặc công tắc toàn cầu yêu cầu. Cặp ngôn ngữ lấy từ tiểu thuyết trước, rồi đến tiện ích, rồi đến đây.</string>
     <string name="st_tr_selected_provider">Nhà cung cấp đã chọn</string>
+    <string name="st_tr_fallback_provider">Nhà cung cấp dự phòng</string>
+    <string name="st_tr_fallback_provider_desc">Tùy chọn. Nếu nhà cung cấp đã chọn lỗi giữa chương, các phần còn lại tiếp tục với nhà cung cấp này.</string>
+    <string name="st_tr_fallback_provider_off">Tắt</string>
+    <string name="st_tr_fallback_provider_off_desc">Không có nhà cung cấp dự phòng. Chương lỗi sẽ dừng và có thể thử lại.</string>
     <string name="st_tr_provider">Dịch vụ dịch</string>
     <string name="st_tr_provider_desc">Ai dịch văn bản</string>
     <string name="st_provider_google_pa">Google Translate (Nâng cao)</string>
@@ -1091,6 +1096,13 @@
     <string name="st_tr_max_chars_desc">Tự động suy ra giới hạn từ mô hình hoặc điểm cuối. Mặc định: Tự động</string>
     <string name="st_tr_concurrency">Yêu cầu song song</string>
     <string name="st_tr_concurrency_desc">Số khối dịch cùng lúc. Yandex PA cho phép tối đa 16.</string>
+    <string name="st_tr_limit_template">Mẫu giới hạn</string>
+    <string name="st_tr_limit_template_desc">Chọn một cài đặt sẵn để cập nhật Thời gian chờ yêu cầu, Số lần thử lại, Ký tự mỗi yêu cầu và Yêu cầu song song.</string>
+    <string name="st_tr_limit_template_custom">Tùy chỉnh</string>
+    <string name="st_tr_limit_template_default">Mặc định</string>
+    <string name="st_tr_limit_template_paid_api">API trả phí</string>
+    <string name="st_tr_limit_template_slower_free_api">API MIỄN PHÍ chậm hơn</string>
+    <string name="st_tr_limit_template_apply">ÁP DỤNG</string>
     <string name="st_tr_seconds_fmt">%1$d giây</string>
     <string name="st_tr_display">Dịch khi đọc</string>
     <string name="st_tr_display_desc">Hiện bản dịch cùng bản gốc và chọn văn bản nào đứng trước</string>
@@ -1208,6 +1220,27 @@
     <string name="st_net_local_network_desc">Cần trên Android 17+ để tới các máy chủ trong mạng cục bộ: kho tiện ích LAN, máy chủ dịch cục bộ và luồng video cục bộ.</string>
     <string name="st_net_local_network_denied">Quyền truy cập bị từ chối. Kho LAN, dịch và video sẽ thất bại cho đến khi bạn cho phép.</string>
     <string name="st_net_local_network_repo_required">Cần quyền truy cập mạng cục bộ cho địa chỉ kho này. Hãy cho phép trong Cài đặt → Mạng.</string>
+    <string name="st_network_doh_title">DNS Over HTTPS</string>
+    <string name="st_network_doh_desc">Mã hóa truy vấn DNS để tăng quyền riêng tư và giúp vượt qua chặn của ISP hoặc mạng</string>
+    <string name="st_network_doh_use">Dùng DNS an toàn</string>
+    <string name="st_network_doh_active_fmt">Đang hoạt động: %1$s</string>
+    <string name="st_network_doh_custom_subtitle">Endpoint DoH tùy chỉnh</string>
+    <string name="st_network_doh_custom_hint">Nhập URL endpoint DoH HTTPS hợp lệ rồi chạm Áp dụng.</string>
+    <string name="st_network_doh_custom_placeholder">https://dns.example.com/dns-query</string>
+    <string name="st_network_doh_apply">Áp dụng</string>
+    <string name="st_network_doh_applied">Đã áp dụng</string>
+    <string name="st_network_doh_invalid">Input your Valid DNS Url first</string>
+    <string name="st_network_doh_cleanbrowsing">CleanBrowsing (Thân thiện với gia đình)</string>
+    <string name="st_network_doh_opendns">OpenDNS</string>
+    <string name="st_network_doh_nextdns">NextDNS</string>
+    <string name="st_network_doh_cloudflare">Cloudflare (1.1.1.1)</string>
+    <string name="st_network_doh_google">Google (DNS công cộng)</string>
+    <string name="st_network_doh_adguard">AdGuard</string>
+    <string name="st_network_doh_off">Tắt</string>
+    <string name="st_network_doh_custom">Tùy chỉnh</string>
+    <string name="st_network_doh_short_cleanbrowsing">CleanBrowsing</string>
+    <string name="st_network_doh_short_cloudflare">Cloudflare</string>
+    <string name="st_network_doh_short_google">Google</string>
     <string name="st_network_delays">Độ trễ</string>
     <string name="st_network_delays_desc">Lịch sự với nguồn để tránh bị chặn</string>
     <string name="st_network_download_delay">Độ trễ tải xuống</string>
@@ -1838,12 +1871,22 @@
     <string name="st_manga_ocr_models">OCR models</string>
     <string name="st_manga_ocr_models_desc">Which source scripts can be recognised on this device</string>
     <string name="st_manga_models_title">Manga engine models</string>
-    <string name="st_manga_models_missing">About 160 MB, downloaded once over the network</string>
+    <string name="st_manga_models_missing">About 156 MB, downloaded once over the network</string>
     <string name="st_manga_models_ready">Ready</string>
     <string name="st_manga_models_download">Download</string>
     <string name="st_manga_models_progress">%1$d%%</string>
     <string name="st_manga_models_failed">Download failed. Check your connection and try again.</string>
-    <string name="st_manga_models_confirm">The on-device engine needs about 160 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
+    <string name="st_manga_models_confirm">The on-device engine needs about 156 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
+    <string name="st_manga_ocr_models_header_desc">Download or delete the recognition model for each source language</string>
+    <string name="st_manga_ocr_unit_ja_zh">Japanese + Chinese</string>
+    <string name="st_manga_ocr_unit_en">English</string>
+    <string name="st_manga_ocr_unit_ko">Korean</string>
+    <string name="st_manga_ocr_installed">Installed · %1$s</string>
+    <string name="st_manga_ocr_not_installed">Not installed · %1$s</string>
+    <string name="st_manga_ocr_delete_confirm">Delete the %1$s OCR model? Manga in this language cannot be recognised until the model is downloaded again.</string>
+    <string name="st_manga_models_delete">Delete manga engine</string>
+    <string name="st_manga_models_delete_confirm">All downloaded manga engine models are deleted. Manga translation stops working until the models (about 156 MB) are downloaded again. Lettered pages are kept.</string>
+    <string name="st_manga_models_verify_confirm">The downloaded models are checked against the latest versions. Anything outdated or damaged is downloaded again.</string>
     <string name="st_manga_clear_confirm">Every lettered manga page is deleted. Pages are translated again on the next reading.</string>
     <string name="st_tr_pair_missing_toast">Translation is on for this book, but the language pair is not set. Choose both languages in the book translator.</string>
     <string name="st_manga_engine_stopped">Manga translation engine stopped: %1$s</string>
@@ -1862,6 +1905,9 @@
     <string name="st_tr_deep_thinking_tip">Let the model think longer before translating. Slower and uses more tokens; only reasoning models support it.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>
     <string name="st_tr_translation_tuning_tip">Extra JSON merged into the request body, e.g. temperature or top_p. Empty = off.</string>
+    <string name="st_tr_translation_tuning_tip_gemini">Extra JSON merged into generationConfig, e.g. temperature or topP. responseMimeType and responseSchema stay fixed. Empty = off.</string>
+    <string name="st_tr_translation_tuning_tip_openai">Extra JSON merged into the request body, e.g. temperature or top_p. model, instructions, input and text stay fixed. Empty = off.</string>
+    <string name="st_tr_translation_tuning_tip_anthropic">Extra JSON merged into the request body, e.g. temperature or top_p. model, system, messages and output_config stay fixed. Empty = off.</string>
     <string name="st_tr_translation_tuning_invalid">Not a valid JSON object, so it will be ignored.</string>
     <string name="st_tr_test_model">Kiểm tra mô hình</string>
     <string name="st_tr_test_model_desc">Gửi bản dịch thử</string>

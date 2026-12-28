@@ -18,7 +18,10 @@ import ranarth.yomika.translator.internal.boundedMap
 import ranarth.yomika.translator.internal.chunkUnitGroups
 import ranarth.yomika.translator.internal.jsonInput
 import ranarth.yomika.translator.internal.llmMaxChars
+import ranarth.yomika.translator.internal.FallbackModelChain
 import ranarth.yomika.translator.internal.normalizedEffort
+import ranarth.yomika.translator.internal.parseExtraBody
+import ranarth.yomika.translator.internal.usedModelLabel
 import ranarth.yomika.translator.internal.parseTranslations
 import ranarth.yomika.translator.internal.renderPrompt
 import ranarth.yomika.translator.internal.splitToBudget
@@ -38,6 +41,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.TimeSource
 
 internal class OpenAiProvider(
@@ -54,11 +59,28 @@ internal class OpenAiProvider(
     private val maxCharsPerRequest = config.maxCharsPerRequest
     private val concurrency = config.chunkConcurrency.coerceIn(1, 32)
     private val reasoningEffort = normalizedEffort(config.reasoningEffort)
+    // Translation Tuning: JSON merged into the request body (see body()).
+    private val extraBody = parseExtraBody(config.extraBodyJson)
     private val keys = KeyRotator(config.apiKeys, timeSource = timeSource)
-    private val executor = KeyedHttpExecutor(
-        keys, id, config.maxAttempts,
-        eventListener = config.eventListener, logModel = model, logHost = hostOf(endpoint),
-    )
+    private val maxAttempts = config.maxAttempts
+    private val eventListener = config.eventListener
+    private val fallbackChain = FallbackModelChain(id, config.fallbackModels, timeSource)
+
+    // One executor per model so translation logs name the model that
+    // actually ran; they all share the same key rotation.
+    private val executors = mutableMapOf<String, KeyedHttpExecutor>()
+    private val executorsMutex = Mutex()
+
+    private suspend fun executorFor(model: String): KeyedHttpExecutor =
+        executorsMutex.withLock {
+            executors.getOrPut(model) {
+                KeyedHttpExecutor(
+                    keys, id, maxAttempts,
+                    eventListener = eventListener, logModel = model,
+                    logHost = hostOf(endpoint),
+                )
+            }
+        }
 
     override suspend fun translate(request: ProviderRequest): ProviderResult {
         val prompt = renderPrompt(request.prompt, request.source, request.target)
@@ -76,22 +98,35 @@ internal class OpenAiProvider(
             boundedMap(groups, concurrency) { group -> translateGroup(group, prompt) }
         }
         val translations = linkedMapOf<String, String>()
-        for (parsed in results) {
+        for ((parsed, _) in results) {
             translations.putAll(parsed)
         }
 
-        return ProviderResult(plan.restore(translations), model)
+        return ProviderResult(
+            plan.restore(translations),
+            usedModelLabel(model, results.map { it.second }),
+        )
     }
 
+    /** One group through the model chain (see [FallbackModelChain]). */
     private suspend fun translateGroup(
         group: List<TranslationUnit>,
         prompt: String,
-    ): Map<String, String> = executor.execute(
+    ): Pair<Map<String, String>, String> =
+        fallbackChain.run(model) { chainModel ->
+            translateGroupWithModel(group, prompt, chainModel)
+        }
+
+    private suspend fun translateGroupWithModel(
+        group: List<TranslationUnit>,
+        prompt: String,
+        model: String,
+    ): Map<String, String> = executorFor(model).execute(
         request = { key ->
             withProviderTimeout(id, timeout) {
                 http.post(
                     url = endpoint,
-                    body = body(prompt, jsonInput(group)),
+                    body = body(model, prompt, jsonInput(group)),
                     contentType = ContentType.Application.Json.toString(),
                     headers = mapOf(
                         HttpHeaders.Authorization to "Bearer ${key.orEmpty()}",
@@ -105,12 +140,22 @@ internal class OpenAiProvider(
         },
     )
 
-    private fun body(prompt: String, input: String): String = buildJsonObject {
+    private fun body(model: String, prompt: String, input: String): String = buildJsonObject {
+        // Translation Tuning first: extraBody may tune sampling etc., but
+        // model/instructions/input/text below always win so the prompt and
+        // the structured-output contract cannot be tuned away. Defaults
+        // only fill fields the tuning left unset, like the
+        // OpenAI-compatible provider.
+        extraBody?.forEach { (key, value) -> put(key, value) }
+        if (extraBody?.containsKey("max_output_tokens") != true) {
+            put("max_output_tokens", maxOutputTokens)
+        }
+        if (reasoningEffort != null && extraBody?.containsKey("reasoning") != true) {
+            putJsonObject("reasoning") { put("effort", reasoningEffort) }
+        }
         put("model", model)
         put("instructions", prompt)
         put("input", input)
-        put("max_output_tokens", maxOutputTokens)
-        reasoningEffort?.let { effort -> putJsonObject("reasoning") { put("effort", effort) } }
         putJsonObject("text") {
             putJsonObject("format") {
                 put("type", "json_schema")

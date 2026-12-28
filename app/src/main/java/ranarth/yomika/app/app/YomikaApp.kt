@@ -717,7 +717,7 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
             ranarth.yomika.app.features.manga.MangaFeature.installTrace(this@YomikaApp)
             return
         }
-        TrackerStore.init(this)
+        runCatching { TrackerStore.init(this) }.onFailure { MiruLog.w("app", "event=tracker_init_failed", it) }
         installStrictMode()
         // Verbose network/diagnostic lines exist in debug builds only; release
         // keeps warn/error/event. Core/KMP cannot read BuildConfig.
@@ -765,15 +765,23 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
         val restoredSettings = recovered?.settings
         // Synchronous read: every screen must see saved keys/provider/backup
         // settings on its first composition. Writes stay on appScope (IO).
-        val initialSettings = restoredSettings ?: settingsStore.load()
-        AppSettings.applyPersisted(initialSettings)
-        startSettingsPersistence()
+        val initialSettings = restoredSettings ?: runCatching { settingsStore.load() }
+            .onFailure { MiruLog.e("app", "event=settings_load_failed", it) }
+            .getOrElse { ranarth.yomika.app.features.settings.data.PersistedSettings() }
+        runCatching { AppSettings.applyPersisted(initialSettings) }
+            .onFailure { MiruLog.e("app", "event=settings_apply_failed", it) }
+        runCatching { startSettingsPersistence() }
+            .onFailure { MiruLog.e("app", "event=settings_persistence_failed", it) }
         registerNetworkRetry()
         appScope.launch {
             // Manga availability and disk-backed UI snapshots must never touch the UI thread.
-            ranarth.yomika.app.features.manga.MangaFeature.warmUp(this@YomikaApp)
-            readerGraph.warmMangaArtifacts()
-            logHistoricalExitReasons()
+            runCatching {
+                ranarth.yomika.app.features.manga.MangaFeature.warmUp(this@YomikaApp)
+                readerGraph.warmMangaArtifacts()
+                logHistoricalExitReasons()
+            }.onFailure {
+                MiruLog.w("app", "event=startup_warmup_failed", it)
+            }
             // Each step is independent: one recoverable failure must not skip
             // download reconciliation or translation re-arm for the session.
             suspend fun step(event: String, block: suspend () -> Unit) {
@@ -781,7 +789,7 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
                     block()
                 } catch (e: CancellationException) {
                     throw e
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
                     MiruLog.e("app", "event=$event", e)
                 }
             }
@@ -848,7 +856,7 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
             step("startup_plugin_libs_failed") { pluginGraph.ensureLibraries() }
         }
         // Warm the installed-plugin list once; screens read graph.installed.
-        pluginGraph.bootstrap()
+        runCatching { pluginGraph.bootstrap() }.onFailure { MiruLog.e("app", "event=plugin_bootstrap_failed", it) }
         // The TTS overlay must know when the whole app leaves the foreground:
         // one Activity stopping (reader -> library) is not "left the app".
         ProcessLifecycleOwner.get().lifecycle.addObserver(
@@ -958,10 +966,14 @@ class YomikaApp : Application(), SingletonImageLoader.Factory {
                 .drop(1)
                 .debounce(SETTINGS_DEBOUNCE_MS)
                 .collect { settings ->
-                    settingsStore.save(settings)
-                    AutoBackupScheduler.sync(this@YomikaApp, settings)
-                    LibraryUpdateScheduler.sync(this@YomikaApp, settings)
-                    AppUpdateScheduler.sync(this@YomikaApp, settings)
+                    runCatching {
+                        settingsStore.save(settings)
+                        AutoBackupScheduler.sync(this@YomikaApp, settings)
+                        LibraryUpdateScheduler.sync(this@YomikaApp, settings)
+                        AppUpdateScheduler.sync(this@YomikaApp, settings)
+                    }.onFailure {
+                        MiruLog.w("app", "event=settings_persist_failed", it)
+                    }
                 }
         }
     }

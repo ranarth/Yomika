@@ -58,7 +58,7 @@ object DownloadNotifications {
     fun active(context: Context, progress: DownloadProgress, bookTitle: String): Notification {
         val ui = localized(context)
         ensureChannel(context)
-        val percent = (progress.fraction * 100).toInt().coerceIn(0, 100)
+        val percent = progress.percent
         return base(context)
             .setContentTitle(bookTitle.ifBlank { ui.getString(R.string.dl_notification_downloading) })
             .setContentText(
@@ -66,6 +66,7 @@ object DownloadNotifications {
                     R.string.dl_notification_progress_fmt,
                     progress.completed,
                     progress.total,
+                    percent,
                 ),
             )
             .setSubText(
@@ -91,6 +92,14 @@ object DownloadNotifications {
             .build()
     }
 
+    fun postActive(context: Context, progress: DownloadProgress, bookTitle: String) {
+        if (!canPost(context)) return
+        runCatching {
+            context.getSystemService(NotificationManager::class.java)
+                ?.notify(idSlot(progress.bookId) + ForegroundBase, active(context, progress, bookTitle))
+        }
+    }
+
     fun foregroundInfo(context: Context, progress: DownloadProgress, bookTitle: String): ForegroundInfo {
         val notification = active(context, progress, bookTitle)
         val id = idSlot(progress.bookId) + ForegroundBase
@@ -99,6 +108,22 @@ object DownloadNotifications {
         } else {
             ForegroundInfo(id, notification)
         }
+    }
+
+    fun completed(context: Context, bookId: Long, bookTitle: String) {
+        runCatching {
+            context.getSystemService(NotificationManager::class.java)
+                ?.cancel(idSlot(bookId) + ForegroundBase)
+        }
+        val ui = localized(context)
+        post(
+            context = context,
+            bookId = bookId,
+            bookTitle = bookTitle,
+            state = DownloadState.COMPLETED,
+            title = ui.getString(R.string.dl_notification_complete),
+            text = ui.getString(R.string.dl_notification_complete),
+        )
     }
 
     fun paused(context: Context, bookId: Long, bookTitle: String, progress: Float) {
@@ -247,7 +272,7 @@ object DownloadNotifications {
 
     private fun base(context: Context): Notification.Builder =
         Notification.Builder(context, ChannelId)
-            .setSmallIcon(R.drawable.ic_stat_download)
+            .setSmallIcon(R.drawable.ic_stat_yomika)
             .setContentIntent(
                 PendingIntent.getActivity(
                     context,

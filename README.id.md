@@ -45,12 +45,18 @@ Pembaca novel, manga, dan video gratis dan open source untuk Android, dengan ter
 - Tampilan modern yang dirombak di seluruh aplikasi, dengan 24 tema sendiri: palet terang dan gelap yang lembut, plus Frosted Glass dan Dark Glass gaya iOS. Mode System mengikuti ponselmu di antara dua tema glass itu, dan Custom membuat tema dari latar belakang pilihanmu sendiri
 - Response JSON path dan tombol Test model untuk penyedia terjemahan OpenAI-compatible
 - Deep Thinking untuk penyedia Gemini, OpenAI, OpenAI-compatible, dan Anthropic. Pilih Off, Low, Medium, atau High supaya model berpikir lebih lama sebelum menerjemahkan. Hasilnya lebih lambat dan memakai lebih banyak token, jadi lebih cocok untuk bagian yang sulit daripada satu bab penuh
-- Translation Tuning untuk penyedia OpenAI-compatible: JSON tambahan yang digabung ke request, misalnya untuk temperature atau top_p. Kalau dikosongkan, tidak ada yang berubah
-- Fallback models untuk penyedia OpenAI-compatible. Tambahkan sampai lima model, dan kalau model utama gagal, model berikutnya mengambil alih sesuai urutan yang kamu atur
+- Translation Tuning untuk penyedia Gemini, OpenAI, OpenAI-compatible, dan Anthropic: JSON tambahan yang digabung ke request, misalnya untuk temperature atau top_p. Kalau dikosongkan, tidak ada yang berubah
+- Fallback models untuk penyedia Gemini, OpenAI, OpenAI-compatible, dan Anthropic. Tambahkan sampai lima model, dan kalau model utama gagal, model berikutnya mengambil alih sesuai urutan yang kamu atur
 - Log terjemahan gaya MiruProxy untuk semua penyedia: model, API key tersamar, status, dan durasi, dikelompokkan per sesi bab
 - Cache terjemahan parsial yang bisa dilanjutkan: kalau sebagian bab gagal, pengulangan hanya menerjemahkan potongan yang kurang; terjemahan yang sudah selesai tidak pernah terhapus saat cache dibersihkan, dan masa berlakunya bisa diatur (20 menit sampai 3 hari)
 - Tracker bacaan untuk [MyAnimeList](https://myanimelist.net), [AniList](https://anilist.co), [Kitsu](https://kitsu.app), [MangaUpdates](https://www.mangaupdates.com), [Shikimori](https://shikimori.io), [Bangumi](https://bgm.tv), [Hikka](https://hikka.io), [Comick](https://comick.dev), dan [MangaBaka](https://mangabaka.org): tautkan buku lewat tombol Tracker di halaman detailnya, lalu sinkronkan status, progres bab, skor, dan tanggal. Progres bisa terupdate sendiri setelah membaca atau saat bab ditandai sudah dibaca, dan skor bisa memakai desimal di layanan yang mendukungnya
 - Detail buku yang menampilkan nama author di atas status, dengan judul panjang yang bergeser dalam satu baris
+- Fallback provider opsional. Kalau penyedia utama gagal di tengah bab, potongan yang belum selesai dilanjutkan penyedia cadangan dan yang sudah selesai tetap seperti semula
+- Preset Limit Template di Advanced limits (Default, OpenRouter, Gemini, Paid API, dan Slower FREE API) untuk mengatur timeout, retry, karakter per request, dan request paralel dalam sekali ketuk
+- DNS Over HTTPS di Settings, bagian Network. Pilih CleanBrowsing, OpenDNS, NextDNS, Cloudflare, Google, AdGuard, atau alamat DoH sendiri, atau biarkan Off. Ini membantu sumber yang diblokir jaringanmu lewat DNS
+- Notifikasi unduhan menampilkan judul buku dan persentase saat mengunduh, lalu tetap muncul sebagai notifikasi Download complete dengan ikon Yomika
+- Kontrol manga engine: hapus engine yang sudah diunduh, lihat bahasa OCR yang terpasang, dan kelola model OCR satu per satu. Pages ahead sekarang default 2
+- Shikimori dan Bangumi login langsung, tanpa lembar setup
 - Glossary untuk istilah global dan per buku, supaya nama dan istilah tetap konsisten di hasil terjemahan
 
 ## Lisensi

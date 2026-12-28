@@ -32,6 +32,7 @@ object SettingsRoutes {
     const val NovelTranslation = "settings/translation/books"
     const val PluginTranslation = "settings/translation/plugins"
     const val TranslationLogs = "settings/translation/logs"
+    const val OcrModels = "settings/translation/ocr-models"
     const val Regex = "settings/regex"
     const val Glossary = "settings/translation/glossary"
     const val GlossaryBookPattern = "settings/translation/glossary/book?url={url}&title={title}"
@@ -54,6 +55,7 @@ object SettingsRoutes {
         NovelTranslation -> "novel_translation"
         PluginTranslation -> "plugin_translation"
         TranslationLogs -> "translation_logs"
+        OcrModels -> "ocr_models"
         RegexPattern -> "regex"
         Glossary -> "glossary"
         GlossaryBookPattern -> "glossary"
@@ -182,6 +184,7 @@ fun settingsHeaderRes(route: String?): Pair<Int, Int>? = when (SettingsRoutes.ti
     "novel_translation" -> R.string.st_tr_novels to R.string.st_tr_novels_header_desc
     "plugin_translation" -> R.string.st_tr_plugins to R.string.st_pt_header_desc
     "translation_logs" -> R.string.st_tr_logs to R.string.st_tr_logs_header_desc
+    "ocr_models" -> R.string.st_manga_ocr_models to R.string.st_manga_ocr_models_header_desc
     "regex" -> R.string.st_regex to R.string.st_regex_header_desc
     "glossary" -> R.string.st_glossary_manager to R.string.st_glossary_manager_desc
     "network" -> R.string.st_network to R.string.st_network_header_desc

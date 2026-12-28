@@ -9,8 +9,8 @@ object MangaReaderLimits {
     /** Pages the translator keeps ahead of the visible one, at least. */
     const val AheadMin = 2
 
-    /** Default window: five pages ahead. */
-    const val AheadDefault = 5
+    /** Default window: two pages ahead (the minimum; lighter on memory and battery). */
+    const val AheadDefault = 2
 
     /** Upper bound on devices with room. */
     const val AheadMax = 10

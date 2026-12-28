@@ -93,7 +93,8 @@
     <string name="dl_channel_name">Unduhan</string>
     <string name="dl_channel_desc">Kemajuan unduhan bab dan halaman</string>
     <string name="dl_notification_downloading">Mengunduh</string>
-    <string name="dl_notification_progress_fmt">%1$d dari %2$d bab</string>
+    <string name="dl_notification_complete">Unduhan selesai</string>
+    <string name="dl_notification_progress_fmt">%3$d%% • %1$d dari %2$d bab</string>
     <string name="dl_notification_paused">Unduhan dijeda</string>
     <string name="dl_notification_paused_fmt">Dijeda pada %1$d%%</string>
     <string name="dl_notification_failed">Unduhan gagal</string>
@@ -999,6 +1000,10 @@
     <string name="st_tr_pair_desc">Pilih bahasa.</string>
     <string name="st_tr_levels_hint">Terjemahan aktif ketika novel, plugin-nya, atau sakelar global memintanya. Pasangan diambil dari novel dulu, lalu plugin, lalu dari sini.</string>
     <string name="st_tr_selected_provider">Provider terpilih</string>
+    <string name="st_tr_fallback_provider">Provider fallback</string>
+    <string name="st_tr_fallback_provider_desc">Opsional. Jika provider terpilih gagal di tengah bab, chunk yang tersisa dilanjutkan provider ini.</string>
+    <string name="st_tr_fallback_provider_off">Mati</string>
+    <string name="st_tr_fallback_provider_off_desc">Tanpa provider cadangan. Bab yang gagal berhenti dan bisa dicoba lagi.</string>
     <string name="st_tr_provider">Layanan terjemahan</string>
     <string name="st_tr_provider_desc">Siapa yang menerjemahkan teks</string>
     <string name="st_provider_google_pa">Google Translate (Ditingkatkan)</string>
@@ -1068,6 +1073,9 @@
     <string name="st_tr_deep_thinking_tip">Biarkan model berpikir lebih lama sebelum menerjemahkan. Lebih lambat dan memakai lebih banyak token; hanya model reasoning yang mendukungnya.</string>
     <string name="st_tr_translation_tuning">Translation Tuning</string>
     <string name="st_tr_translation_tuning_tip">JSON tambahan yang digabung ke body request, mis. temperature atau top_p. Kosong = mati.</string>
+    <string name="st_tr_translation_tuning_tip_gemini">JSON tambahan yang digabung ke generationConfig, mis. temperature atau topP. responseMimeType dan responseSchema tetap. Kosong = mati.</string>
+    <string name="st_tr_translation_tuning_tip_openai">JSON tambahan yang digabung ke body request, mis. temperature atau top_p. model, instructions, input, dan text tetap. Kosong = mati.</string>
+    <string name="st_tr_translation_tuning_tip_anthropic">JSON tambahan yang digabung ke body request, mis. temperature atau top_p. model, system, messages, dan output_config tetap. Kosong = mati.</string>
     <string name="st_tr_translation_tuning_invalid">Bukan objek JSON yang valid, jadi akan diabaikan.</string>
     <string name="st_tr_test_model">Tes model</string>
     <string name="st_tr_test_model_desc">Kirim terjemahan tes</string>
@@ -1162,6 +1170,13 @@
     <string name="st_tr_max_chars_desc">Otomatis menurunkan batas dari model atau endpoint. Bawaan: Otomatis</string>
     <string name="st_tr_concurrency">Permintaan paralel</string>
     <string name="st_tr_concurrency_desc">Potongan yang diterjemahkan sekaligus. Yandex PA mengizinkan hingga 16.</string>
+    <string name="st_tr_limit_template">Template Batas</string>
+    <string name="st_tr_limit_template_desc">Pilih preset untuk mengubah Batas waktu permintaan, Jumlah percobaan ulang, Karakter per permintaan, dan Permintaan paralel.</string>
+    <string name="st_tr_limit_template_custom">Kustom</string>
+    <string name="st_tr_limit_template_default">Bawaan</string>
+    <string name="st_tr_limit_template_paid_api">API Berbayar</string>
+    <string name="st_tr_limit_template_slower_free_api">API GRATIS Lebih Lambat</string>
+    <string name="st_tr_limit_template_apply">TERAPKAN</string>
     <string name="st_tr_seconds_fmt">%1$d dtk</string>
     <string name="st_tr_display">Terjemahan saat membaca</string>
     <string name="st_tr_display_desc">Tampilkan terjemahan bersama teks asli dan pilih teks mana yang lebih dulu</string>
@@ -1279,6 +1294,27 @@
     <string name="st_net_local_network_desc">Diperlukan di Android 17+ untuk menjangkau server di jaringan lokal Anda: repositori plugin LAN, server terjemahan lokal, dan aliran video lokal.</string>
     <string name="st_net_local_network_denied">Akses ditolak. Repositori LAN, terjemahan, dan video gagal sampai Anda mengizinkannya.</string>
     <string name="st_net_local_network_repo_required">Akses jaringan lokal diperlukan untuk alamat repositori ini. Izinkan di Pengaturan → Jaringan.</string>
+    <string name="st_network_doh_title">DNS Over HTTPS</string>
+    <string name="st_network_doh_desc">Mengenkripsi kueri DNS untuk meningkatkan privasi dan membantu melewati blokir ISP atau jaringan</string>
+    <string name="st_network_doh_use">Gunakan DNS Aman</string>
+    <string name="st_network_doh_active_fmt">Aktif: %1$s</string>
+    <string name="st_network_doh_custom_subtitle">Endpoint DoH kustom</string>
+    <string name="st_network_doh_custom_hint">Masukkan URL endpoint DoH HTTPS yang valid lalu ketuk Terapkan.</string>
+    <string name="st_network_doh_custom_placeholder">https://dns.example.com/dns-query</string>
+    <string name="st_network_doh_apply">Terapkan</string>
+    <string name="st_network_doh_applied">Diterapkan</string>
+    <string name="st_network_doh_invalid">Input your Valid DNS Url first</string>
+    <string name="st_network_doh_cleanbrowsing">CleanBrowsing (Ramah Keluarga)</string>
+    <string name="st_network_doh_opendns">OpenDNS</string>
+    <string name="st_network_doh_nextdns">NextDNS</string>
+    <string name="st_network_doh_cloudflare">Cloudflare (1.1.1.1)</string>
+    <string name="st_network_doh_google">Google (DNS Publik)</string>
+    <string name="st_network_doh_adguard">AdGuard</string>
+    <string name="st_network_doh_off">Nonaktif</string>
+    <string name="st_network_doh_custom">Kustom</string>
+    <string name="st_network_doh_short_cleanbrowsing">CleanBrowsing</string>
+    <string name="st_network_doh_short_cloudflare">Cloudflare</string>
+    <string name="st_network_doh_short_google">Google</string>
     <string name="st_network_delays">Jeda</string>
     <string name="st_network_delays_desc">Bersikap sopan ke sumber agar tidak diblokir</string>
     <string name="st_network_download_delay">Jeda unduhan</string>
@@ -1909,12 +1945,22 @@
     <string name="st_manga_ocr_models">OCR models</string>
     <string name="st_manga_ocr_models_desc">Which source scripts can be recognised on this device</string>
     <string name="st_manga_models_title">Manga engine models</string>
-    <string name="st_manga_models_missing">About 160 MB, downloaded once over the network</string>
+    <string name="st_manga_models_missing">Sekitar 156 MB, diunduh sekali lewat jaringan</string>
     <string name="st_manga_models_ready">Ready</string>
     <string name="st_manga_models_download">Download</string>
     <string name="st_manga_models_progress">%1$d%%</string>
     <string name="st_manga_models_failed">Download failed. Check your connection and try again.</string>
-    <string name="st_manga_models_confirm">The on-device engine needs about 160 MB of models (text erasing). They are downloaded once and stay in the app storage. Download now?</string>
+    <string name="st_manga_models_confirm">Mesin di perangkat membutuhkan model sekitar 156 MB (penghapusan teks). Model diunduh sekali dan tetap tersimpan di penyimpanan aplikasi. Unduh sekarang?</string>
+    <string name="st_manga_ocr_models_header_desc">Unduh atau hapus model pengenalan teks untuk tiap bahasa sumber</string>
+    <string name="st_manga_ocr_unit_ja_zh">Jepang + Tionghoa</string>
+    <string name="st_manga_ocr_unit_en">Inggris</string>
+    <string name="st_manga_ocr_unit_ko">Korea</string>
+    <string name="st_manga_ocr_installed">Terpasang · %1$s</string>
+    <string name="st_manga_ocr_not_installed">Belum terpasang · %1$s</string>
+    <string name="st_manga_ocr_delete_confirm">Hapus model OCR %1$s? Manga berbahasa ini tidak bisa dikenali sampai modelnya diunduh lagi.</string>
+    <string name="st_manga_models_delete">Hapus mesin manga</string>
+    <string name="st_manga_models_delete_confirm">Semua model mesin manga yang sudah diunduh akan dihapus. Terjemahan manga berhenti bekerja sampai modelnya (sekitar 156 MB) diunduh lagi. Halaman yang sudah diterjemahkan tetap disimpan.</string>
+    <string name="st_manga_models_verify_confirm">Model yang sudah diunduh diperiksa terhadap versi terbaru. Model yang usang atau rusak akan diunduh lagi.</string>
     <string name="st_manga_clear_confirm">Every lettered manga page is deleted. Pages are translated again on the next reading.</string>
     <string name="st_tr_pair_missing_toast">Translation is on for this book, but the language pair is not set. Choose both languages in the book translator.</string>
     <string name="st_manga_engine_stopped">Manga translation engine stopped: %1$s</string>
