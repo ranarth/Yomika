@@ -107,12 +107,16 @@ android {
             ?: System.getenv("HIKKA_CLIENT_ID")
             ?: "da02ce8a-2ad4-4be4-bf25-0375ccee3a60"
         buildConfigField("String", "HIKKA_CLIENT_ID", "\"$hikkaClientId\"")
-        // Other tracker OAuth clients: user registers their own app and
-        // either pastes id/secret in Tracker settings (stored on device)
-        // or a build supplies them via gradle property / env. No secrets
-        // are committed.
+        // Shikimori OAuth client id (authorization code + PKCE, redirect
+        // yomika://shikimori-auth). Public client id of the registered
+        // Yomika app; override and pasted-id precedence as above. The
+        // secret comes from the SHIKIMORI_CLIENT_SECRET Actions secret.
+        val shikimoriClientId = providers.gradleProperty("SHIKIMORI_CLIENT_ID").orNull
+            ?: System.getenv("SHIKIMORI_CLIENT_ID")
+            ?: "34082f98f482f7ab19b42523697585daaf1dbd45f6b625b352d5773fdb4fe930"
+        buildConfigField("String", "SHIKIMORI_CLIENT_ID", "\"$shikimoriClientId\"")
         listOf(
-            "SHIKIMORI_CLIENT_ID", "SHIKIMORI_CLIENT_SECRET",
+            "SHIKIMORI_CLIENT_SECRET",
             "BANGUMI_CLIENT_SECRET",
             "HIKKA_CLIENT_SECRET",
             "COMICK_CLIENT_SECRET",

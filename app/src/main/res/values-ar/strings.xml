@@ -93,6 +93,7 @@
     <string name="dl_channel_name">التنزيلات</string>
     <string name="dl_channel_desc">تقدم تنزيل الفصول والصفحات</string>
     <string name="dl_notification_downloading">جارٍ التنزيل</string>
+    <string name="dl_notification_complete">اكتمل التنزيل</string>
     <string name="dl_notification_progress_fmt">%3$d%% • %1$d من %2$d فصل</string>
     <string name="dl_notification_paused">توقف التنزيل مؤقتًا</string>
     <string name="dl_notification_paused_fmt">متوقف عند %1$d%%</string>

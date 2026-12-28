@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.work.ForegroundInfo
 import ranarth.yomika.app.MainActivity
@@ -108,6 +109,22 @@ object DownloadNotifications {
         } else {
             ForegroundInfo(id, notification)
         }
+    }
+
+    fun completed(context: Context, bookId: Long, bookTitle: String) {
+        runCatching {
+            context.getSystemService(NotificationManager::class.java)
+                ?.cancel(idSlot(bookId) + ForegroundBase)
+        }
+        val ui = localized(context)
+        post(
+            context = context,
+            bookId = bookId,
+            bookTitle = bookTitle,
+            state = DownloadState.COMPLETED,
+            title = ui.getString(R.string.dl_notification_complete),
+            text = ui.getString(R.string.dl_notification_complete),
+        )
     }
 
     fun paused(context: Context, bookId: Long, bookTitle: String, progress: Float) {
@@ -256,7 +273,8 @@ object DownloadNotifications {
 
     private fun base(context: Context): Notification.Builder =
         Notification.Builder(context, ChannelId)
-            .setSmallIcon(R.drawable.ic_stat_download)
+            .setSmallIcon(R.drawable.ic_stat_yomika)
+            .setLargeIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
             .setContentIntent(
                 PendingIntent.getActivity(
                     context,

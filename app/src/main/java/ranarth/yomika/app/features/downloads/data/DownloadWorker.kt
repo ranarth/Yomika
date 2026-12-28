@@ -134,7 +134,8 @@ class DownloadWorker(
                             title,
                             app.getString(R.string.dl_notification_failed_chapters_fmt, outcome.failed),
                         )
-                        else -> DownloadNotifications.clearStatus(app, bookId)
+                        outcome.pending > 0 -> DownloadNotifications.clearStatus(app, bookId)
+                        else -> DownloadNotifications.completed(app, bookId, title)
                     }
                     MiruLog.i(
                         "downloads",

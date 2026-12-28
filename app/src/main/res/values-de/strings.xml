@@ -93,6 +93,7 @@
     <string name="dl_channel_name">Downloads</string>
     <string name="dl_channel_desc">Fortschritt beim Laden von Kapiteln und Seiten</string>
     <string name="dl_notification_downloading">Wird heruntergeladen</string>
+    <string name="dl_notification_complete">Download abgeschlossen</string>
     <string name="dl_notification_progress_fmt">%3$d%% • %1$d von %2$d Kapiteln</string>
     <string name="dl_notification_paused">Download pausiert</string>
     <string name="dl_notification_paused_fmt">Bei %1$d%% pausiert</string>

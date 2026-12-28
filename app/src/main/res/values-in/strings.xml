@@ -93,6 +93,7 @@
     <string name="dl_channel_name">Unduhan</string>
     <string name="dl_channel_desc">Kemajuan unduhan bab dan halaman</string>
     <string name="dl_notification_downloading">Mengunduh</string>
+    <string name="dl_notification_complete">Unduhan selesai</string>
     <string name="dl_notification_progress_fmt">%3$d%% • %1$d dari %2$d bab</string>
     <string name="dl_notification_paused">Unduhan dijeda</string>
     <string name="dl_notification_paused_fmt">Dijeda pada %1$d%%</string>

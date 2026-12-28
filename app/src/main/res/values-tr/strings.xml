@@ -93,6 +93,7 @@
     <string name="dl_channel_name">İndirmeler</string>
     <string name="dl_channel_desc">Bölüm ve sayfa indirme ilerlemesi</string>
     <string name="dl_notification_downloading">İndiriliyor</string>
+    <string name="dl_notification_complete">İndirme tamamlandı</string>
     <string name="dl_notification_progress_fmt">%3$d%% • %1$d / %2$d bölüm</string>
     <string name="dl_notification_paused">İndirme duraklatıldı</string>
     <string name="dl_notification_paused_fmt">%1$d%% konumunda duraklatıldı</string>
