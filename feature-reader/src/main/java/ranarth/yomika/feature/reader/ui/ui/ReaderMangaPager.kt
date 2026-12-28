@@ -376,7 +376,7 @@ internal fun ReaderMangaPager(
             ) {
                 Column(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(MiruRadius.Plate))
                         .background(Color(0xFF3A3A3A).copy(alpha = 0.72f)),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
