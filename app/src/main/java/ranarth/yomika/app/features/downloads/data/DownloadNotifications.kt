@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
-import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.work.ForegroundInfo
 import ranarth.yomika.app.MainActivity
@@ -274,7 +273,6 @@ object DownloadNotifications {
     private fun base(context: Context): Notification.Builder =
         Notification.Builder(context, ChannelId)
             .setSmallIcon(R.drawable.ic_stat_yomika)
-            .setLargeIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
             .setContentIntent(
                 PendingIntent.getActivity(
                     context,
