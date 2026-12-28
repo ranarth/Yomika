@@ -102,6 +102,8 @@
     <string name="rd_manga_last_chapter">الفصل الأخير</string>
     <string name="rd_manga_next_chapter">الفصل التالي</string>
     <string name="rd_manga_page_fmt">الصفحة %1$d / %2$d</string>
+    <string name="rd_manga_scroll_top">التمرير إلى بداية الفصل</string>
+    <string name="rd_manga_scroll_bottom">التمرير إلى نهاية الفصل</string>
     <string name="rd_manga_page_failed">تعذّر تحميل الصفحة</string>
     <string name="rd_manga_prev_chapter">الفصل السابق</string>
     <string name="rd_manga_settings_desc">وضع القراءة والاتجاه وعرض الصور</string>

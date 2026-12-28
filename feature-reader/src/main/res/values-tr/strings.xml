@@ -102,6 +102,8 @@
     <string name="rd_manga_last_chapter">Son bölüm</string>
     <string name="rd_manga_next_chapter">Sonraki bölüm</string>
     <string name="rd_manga_page_fmt">Sayfa %1$d / %2$d</string>
+    <string name="rd_manga_scroll_top">Bölümün başına git</string>
+    <string name="rd_manga_scroll_bottom">Bölümün sonuna git</string>
     <string name="rd_manga_page_failed">Sayfa yüklenemedi</string>
     <string name="rd_manga_prev_chapter">Önceki bölüm</string>
     <string name="rd_manga_settings_desc">Okuma modu, yön ve görsel gösterimi</string>

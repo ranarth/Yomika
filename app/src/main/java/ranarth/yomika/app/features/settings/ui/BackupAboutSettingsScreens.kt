@@ -128,8 +128,8 @@ fun AboutSettingsScreen(contentPadding: PaddingValues) {
                 MiruActionRow(
                     icon = Icons.Filled.Code,
                     title = stringResource(R.string.st_about_repo),
-                    subtitle = AppRelease.RepoUrl.removePrefix("https://"),
-                    onClick = { open(AppRelease.RepoUrl) },
+                    subtitle = "",
+                    onClick = { open(AppRelease.DownloadUrl) },
                 )
                 MiruRowDivider()
                 MiruActionRow(

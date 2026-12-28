@@ -102,6 +102,8 @@
     <string name="rd_manga_last_chapter">Bab terakhir</string>
     <string name="rd_manga_next_chapter">Bab berikutnya</string>
     <string name="rd_manga_page_fmt">Halaman %1$d / %2$d</string>
+    <string name="rd_manga_scroll_top">Gulir ke awal bab</string>
+    <string name="rd_manga_scroll_bottom">Gulir ke akhir bab</string>
     <string name="rd_manga_page_failed">Halaman gagal dimuat</string>
     <string name="rd_manga_prev_chapter">Bab sebelumnya</string>
     <string name="rd_manga_settings_desc">Mode baca, arah, dan tampilan gambar</string>
