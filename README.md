@@ -50,13 +50,9 @@ English · [Bahasa Indonesia](README.id.md)
 - Translation logs in the MiruProxy style, for every provider. Each entry shows the model, a masked API key, the status and how long it took, grouped by chapter session
 - If part of a chapter fails to translate, you do not start over. Retrying only redoes the missing chunks, clearing that partial cache never deletes finished translations, and you can set how long it is kept (20 minutes to 3 days)
 - Reading trackers for [MyAnimeList](https://myanimelist.net), [AniList](https://anilist.co), [Kitsu](https://kitsu.app), [MangaUpdates](https://www.mangaupdates.com), [Shikimori](https://shikimori.io), [Bangumi](https://bgm.tv), [Hikka](https://hikka.io), [Comick](https://comick.dev) and [MangaBaka](https://mangabaka.org). Link a book with the Tracker button on its detail page, then sync status, chapter progress, score and dates. Progress can update on its own after reading or when you mark chapters as read, and scores can use decimals where the service allows it
-- Book details show the author above the status, and long titles scroll on one line instead of wrapping into a block
 - An optional Fallback provider. If the main provider fails partway through a chapter, the unfinished chunks continue on the backup provider and finished chunks stay as they are
 - Limit Template presets in Advanced limits (Default, OpenRouter, Gemini, Paid API and Slower FREE API) that set timeout, retries, characters per request and parallel requests in one tap
 - DNS Over HTTPS in Settings, under Network. Pick CleanBrowsing, OpenDNS, NextDNS, Cloudflare, Google, AdGuard or your own DoH address, or leave it Off. It helps sources your network blocks by DNS
-- Download notifications show the book title and percentage while downloading, then stay as a Download complete notification with the Yomika icon
-- Manga engine controls: delete the downloaded engine, see which OCR languages are installed, and manage OCR models one by one. Pages ahead now defaults to 2
-- Shikimori and Bangumi log in directly, with no setup sheet
 - A glossary for global and per-book terms, so names stay the same from one chapter to the next
 
 ## Screenshots
