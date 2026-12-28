@@ -24,12 +24,16 @@ val signingProperties = Properties().apply {
 // suffix ("1.0.0-rc1"). versionCode is derived from it, so the two can never
 // disagree; a prerelease keeps the code of its final build, which only matters
 // for sideloaded builds (GitHub releases, never Play).
-val appVersionName = "1.3.4"
+val appVersionName = "1.3.4a"
 
-// MAJOR*10000 + MINOR*100 + PATCH: 1.0.0 -> 10000, 1.2.3 -> 10203.
+// MAJOR*100000 + MINOR*1000 + PATCH*10 + letter (a = 1), so a letter
+// release sorts after its plain patch and before the next one:
+// 1.3.4 -> 103040, 1.3.4a -> 103041, 1.3.5 -> 103050.
 val appVersionCode = appVersionName.substringBefore('-').split('.').let { parts ->
     fun part(index: Int) = parts.getOrNull(index).orEmpty().takeWhile(Char::isDigit).toIntOrNull() ?: 0
-    part(0) * 10_000 + part(1) * 100 + part(2)
+    val letter = parts.getOrNull(2).orEmpty().dropWhile(Char::isDigit).firstOrNull()
+        ?.let { it.lowercaseChar() - 'a' + 1 } ?: 0
+    part(0) * 100_000 + part(1) * 1_000 + part(2) * 10 + letter.coerceIn(0, 9)
 }
 
 android {
