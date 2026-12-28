@@ -1387,7 +1387,7 @@
     <string name="st_backup_never">Jamais</string>
     <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">Version</string>
-    <string name="st_about_repo">Dépôt GitHub</string>
+    <string name="st_about_repo">Yomika Website</string>
     <string name="st_about_report">Signaler un problème</string>
     <string name="st_about_report_desc">Créer un rapport de bug sur GitHub</string>
     <string name="st_support">Assistance</string>

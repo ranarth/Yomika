@@ -1419,7 +1419,7 @@
     <string name="st_backup_never">أبدًا</string>
     <string name="st_about_desc">Yomika</string>
     <string name="st_about_version">الإصدار</string>
-    <string name="st_about_repo">مستودع GitHub</string>
+    <string name="st_about_repo">Yomika Website</string>
     <string name="st_about_report">الإبلاغ عن مشكلة</string>
     <string name="st_about_report_desc">إنشاء تقرير خطأ على GitHub</string>
     <string name="st_support">الدعم</string>

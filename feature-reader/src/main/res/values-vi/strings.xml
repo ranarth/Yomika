@@ -22,6 +22,7 @@
     <string name="rd_manga_rtl">Phải sang trái</string>
     <string name="rd_manga_invert_taps">Đảo vùng chạm</string>
     <string name="rd_manga_page_counter">Bộ đếm trang</string>
+    <string name="rd_manga_floating_navigation">Floating Navigation</string>
     <string name="rd_manga_navigation">Điều hướng</string>
     <string name="rd_manga_nav_swipe">Vuốt</string>
     <string name="rd_manga_nav_tap">Chạm mép</string>
@@ -102,6 +103,8 @@
     <string name="rd_manga_last_chapter">Chương cuối</string>
     <string name="rd_manga_next_chapter">Chương tiếp theo</string>
     <string name="rd_manga_page_fmt">Trang %1$d / %2$d</string>
+    <string name="rd_manga_scroll_top">Cuộn đến đầu chương</string>
+    <string name="rd_manga_scroll_bottom">Cuộn đến cuối chương</string>
     <string name="rd_manga_page_failed">Không tải được trang</string>
     <string name="rd_manga_prev_chapter">Chương trước</string>
     <string name="rd_manga_settings_desc">Chế độ đọc, hướng và hiển thị ảnh</string>

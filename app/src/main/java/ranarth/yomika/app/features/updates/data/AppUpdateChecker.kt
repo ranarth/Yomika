@@ -96,11 +96,17 @@ class AppVersion private constructor(
             } else {
                 null
             }
-            val parts = core.split('.').map { token ->
+            val tokens = core.split('.')
+            val parts = tokens.map { token ->
                 val digits = token.takeWhile(Char::isDigit)
                 if (digits.isEmpty()) return null
                 digits.toIntOrNull() ?: return null
-            }
+            }.toMutableList()
+            // A trailing letter is a small release after the plain patch:
+            // 1.3.4a counts as one step past 1.3.4, still before 1.3.5.
+            tokens.lastOrNull()?.dropWhile(Char::isDigit)?.firstOrNull()
+                ?.takeIf { it.isLetter() }
+                ?.let { parts += it.lowercaseChar() - 'a' + 1 }
             if (parts.isEmpty()) return null
             return AppVersion(parts, prerelease)
         }

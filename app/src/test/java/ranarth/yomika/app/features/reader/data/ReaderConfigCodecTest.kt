@@ -91,11 +91,13 @@ class ReaderConfigCodecTest {
             pagedNavigation = MangaPagedNavigation.TapEdges,
             pageTransition = false,
             doubleTapMenu = true,
+            floatingNavigation = false,
         )
         val decoded = mangaStyleFromJson(mangaStyleToJson(style))
         assertEquals(MangaPagedNavigation.TapEdges, decoded.pagedNavigation)
         assertEquals(false, decoded.pageTransition)
         assertEquals(true, decoded.doubleTapMenu)
+        assertEquals(false, decoded.floatingNavigation)
     }
 
     @Test
@@ -103,6 +105,7 @@ class ReaderConfigCodecTest {
         val legacy = mangaStyleFromJson(buildJsonObject { put("mode", "Paged") })
         assertEquals(MangaPagedNavigation.Both, legacy.pagedNavigation)
         assertEquals(true, legacy.pageTransition)
+        assertEquals(true, legacy.floatingNavigation)
     }
 
     @Test

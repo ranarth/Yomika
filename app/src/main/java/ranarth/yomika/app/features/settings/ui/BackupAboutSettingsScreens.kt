@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -126,10 +126,10 @@ fun AboutSettingsScreen(contentPadding: PaddingValues) {
                 )
                 MiruRowDivider()
                 MiruActionRow(
-                    icon = Icons.Filled.Code,
+                    icon = Icons.Filled.Language,
                     title = stringResource(R.string.st_about_repo),
-                    subtitle = AppRelease.RepoUrl.removePrefix("https://"),
-                    onClick = { open(AppRelease.RepoUrl) },
+                    subtitle = "",
+                    onClick = { open(AppRelease.DownloadUrl) },
                 )
                 MiruRowDivider()
                 MiruActionRow(

@@ -180,6 +180,24 @@ fun MangaReaderSettingsControls(
         }
 
         SheetSection(
+            title = stringResource(R.string.rd_manga_floating_navigation),
+            summary = stringResource(if (style.floatingNavigation) R.string.rd_on else R.string.rd_off),
+        ) {
+            ChipRow(
+                options = listOf(
+                    ChipOption("on", stringResource(R.string.rd_on)),
+                    ChipOption("off", stringResource(R.string.rd_off)),
+                ),
+                selectedIds = setOf(if (style.floatingNavigation) "on" else "off"),
+                onToggle = { choice ->
+                    update(style.copy(floatingNavigation = choice == "on"))
+                },
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.padding(vertical = MiruSpace.S),
+            )
+        }
+
+        SheetSection(
             title = stringResource(R.string.rd_manga_image),
             summary = "${(style.brightness * 100).roundToInt()}%",
         ) {

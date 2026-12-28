@@ -22,6 +22,7 @@
     <string name="rd_manga_rtl">Von rechts nach links</string>
     <string name="rd_manga_invert_taps">Tippzonen umkehren</string>
     <string name="rd_manga_page_counter">Seitenzähler</string>
+    <string name="rd_manga_floating_navigation">Floating Navigation</string>
     <string name="rd_manga_navigation">Navigation</string>
     <string name="rd_manga_nav_swipe">Wischen</string>
     <string name="rd_manga_nav_tap">Ränder antippen</string>
@@ -102,6 +103,8 @@
     <string name="rd_manga_last_chapter">Letztes Kapitel</string>
     <string name="rd_manga_next_chapter">Nächstes Kapitel</string>
     <string name="rd_manga_page_fmt">Seite %1$d / %2$d</string>
+    <string name="rd_manga_scroll_top">Zum Kapitelanfang scrollen</string>
+    <string name="rd_manga_scroll_bottom">Zum Kapitelende scrollen</string>
     <string name="rd_manga_page_failed">Seite konnte nicht geladen werden</string>
     <string name="rd_manga_prev_chapter">Vorheriges Kapitel</string>
     <string name="rd_manga_settings_desc">Lesemodus, Richtung und Bildanzeige</string>

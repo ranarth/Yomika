@@ -253,6 +253,14 @@ class AppUpdateCheckerTest {
     }
 
     @Test
+    fun `letter suffix sorts after the plain patch`() {
+        assertTrue(AppVersion.isNewer("v1.3.4a", "1.3.4"))
+        assertFalse(AppVersion.isNewer("v1.3.4", "1.3.4a"))
+        assertTrue(AppVersion.isNewer("v1.3.5", "1.3.4a"))
+        assertFalse(AppVersion.isNewer("v1.3.4a", "1.3.4a-manga"))
+    }
+
+    @Test
     fun `prerelease sorts before the final release`() {
         assertTrue(AppVersion.isNewer("1.0.0", "1.0.0-beta.1"))
         assertFalse(AppVersion.isNewer("1.0.0-beta.1", "1.0.0"))

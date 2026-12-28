@@ -2,6 +2,7 @@ package ranarth.yomika.feature.reader.ui
 
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -41,6 +43,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -201,6 +205,14 @@ internal fun ReaderMangaPager(
     val currentOnVisiblePage by rememberUpdatedState(onVisiblePage)
     val currentOnNearEnd by rememberUpdatedState(onNearEnd)
     var readerSize by remember { mutableStateOf(IntSize.Zero) }
+    var navVisible by remember(document.chapterUrl) { mutableStateOf(true) }
+    var navActivity by remember(document.chapterUrl) { mutableIntStateOf(0) }
+    LaunchedEffect(navActivity, document.chapterUrl) {
+        navVisible = true
+        delay(1_500)
+        navVisible = false
+    }
+    LaunchedEffect(visiblePage) { navActivity++ }
 
     LaunchedEffect(visiblePage) {
         currentOnVisiblePage(visiblePage)
@@ -228,6 +240,14 @@ internal fun ReaderMangaPager(
         modifier = modifier
             .fillMaxSize()
             .onSizeChanged { readerSize = it }
+            .pointerInput(document.chapterUrl) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (event.changes.any { it.pressed }) navActivity++
+                    }
+                }
+            }
             .background(Color.Black),
     ) {
         // The request size is chosen before the first decode; an unmeasured
@@ -340,6 +360,64 @@ internal fun ReaderMangaPager(
                                 visiblePage + 1,
                                 pages.size,
                             ),
+                        )
+                    }
+                }
+            }
+
+            AnimatedVisibility(
+                visible = style.floatingNavigation && navVisible && !chromeVisible && pages.size > 1,
+                enter = fadeIn(tween(200)),
+                exit = fadeOut(tween(300)),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .navigationBarsPadding()
+                    .padding(end = 16.dp, bottom = 16.dp),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(MiruRadius.Plate))
+                        .background(Color(0xFF3A3A3A).copy(alpha = 0.72f)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
+                        Modifier
+                            .size(40.dp)
+                            .clickable {
+                                navActivity++
+                                scrubber.seek(0)
+                                scrubber.finish()
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.KeyboardArrowUp,
+                            contentDescription = stringResource(R.string.rd_manga_scroll_top),
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .width(24.dp)
+                            .height(1.dp)
+                            .background(Color.White.copy(alpha = 0.35f)),
+                    )
+                    Box(
+                        Modifier
+                            .size(40.dp)
+                            .clickable {
+                                navActivity++
+                                scrubber.seek(pages.lastIndex)
+                                scrubber.finish()
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.KeyboardArrowDown,
+                            contentDescription = stringResource(R.string.rd_manga_scroll_bottom),
+                            tint = Color.White,
+                            modifier = Modifier.size(22.dp),
                         )
                     }
                 }

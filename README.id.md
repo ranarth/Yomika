@@ -54,6 +54,7 @@ Pembaca novel, manga, dan video gratis dan open source untuk Android, dengan ter
 - Preset Limit Template di Advanced limits (Default, OpenRouter, Gemini, Paid API, dan Slower FREE API) untuk mengatur timeout, retry, karakter per request, dan request paralel dalam sekali ketuk
 - DNS Over HTTPS di Settings, bagian Network. Pilih CleanBrowsing, OpenDNS, NextDNS, Cloudflare, Google, AdGuard, atau alamat DoH sendiri, atau biarkan Off. Ini membantu sumber yang diblokir jaringanmu lewat DNS
 - Glossary untuk istilah global dan per buku, supaya nama dan istilah tetap konsisten di hasil terjemahan
+- Floating Navigation di pembaca manga: tombol kecil Up dan Down di pojok kanan bawah untuk lompat ke awal atau akhir bab. Tombolnya hilang sendiri setelah 1,5 detik dan muncul lagi saat layar disentuh atau digulir, dan bisa dimatikan di Settings pembaca
 
 ## Lisensi
 

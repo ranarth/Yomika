@@ -54,6 +54,7 @@ English · [Bahasa Indonesia](README.id.md)
 - Limit Template presets in Advanced limits (Default, OpenRouter, Gemini, Paid API and Slower FREE API) that set timeout, retries, characters per request and parallel requests in one tap
 - DNS Over HTTPS in Settings, under Network. Pick CleanBrowsing, OpenDNS, NextDNS, Cloudflare, Google, AdGuard or your own DoH address, or leave it Off. It helps sources your network blocks by DNS
 - A glossary for global and per-book terms, so names stay the same from one chapter to the next
+- Floating Navigation in the manga reader: small Up and Down buttons in the bottom-right corner jump to the start or end of the chapter. They fade away after 1.5 seconds and come back when you touch or scroll, and you can turn them off in the reader Settings
 
 ## Screenshots
 

@@ -22,6 +22,7 @@
     <string name="rd_manga_rtl">Kanan ke kiri</string>
     <string name="rd_manga_invert_taps">Balik zona ketuk</string>
     <string name="rd_manga_page_counter">Penghitung halaman</string>
+    <string name="rd_manga_floating_navigation">Floating Navigation</string>
     <string name="rd_manga_navigation">Navigasi</string>
     <string name="rd_manga_nav_swipe">Geser</string>
     <string name="rd_manga_nav_tap">Ketuk tepi</string>
@@ -102,6 +103,8 @@
     <string name="rd_manga_last_chapter">Bab terakhir</string>
     <string name="rd_manga_next_chapter">Bab berikutnya</string>
     <string name="rd_manga_page_fmt">Halaman %1$d / %2$d</string>
+    <string name="rd_manga_scroll_top">Gulir ke awal bab</string>
+    <string name="rd_manga_scroll_bottom">Gulir ke akhir bab</string>
     <string name="rd_manga_page_failed">Halaman gagal dimuat</string>
     <string name="rd_manga_prev_chapter">Bab sebelumnya</string>
     <string name="rd_manga_settings_desc">Mode baca, arah, dan tampilan gambar</string>
