@@ -387,7 +387,7 @@ internal fun ReaderMangaPager(
                                 navActivity++
                                 scrubber.seek(0)
                                 scrubber.finish()
-                            }
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
