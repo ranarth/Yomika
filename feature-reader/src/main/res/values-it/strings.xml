@@ -102,7 +102,7 @@
     <string name="rd_manga_last_chapter">Ultimo capitolo</string>
     <string name="rd_manga_next_chapter">Capitolo successivo</string>
     <string name="rd_manga_page_fmt">Pagina %1$d / %2$d</string>
-    <string name="rd_manga_scroll_top">Vai all'inizio del capitolo</string>
+    <string name="rd_manga_scroll_top">Vai all\'inizio del capitolo</string>
     <string name="rd_manga_scroll_bottom">Vai alla fine del capitolo</string>
     <string name="rd_manga_page_failed">Impossibile caricare la pagina</string>
     <string name="rd_manga_prev_chapter">Capitolo precedente</string>
