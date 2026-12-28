@@ -1043,7 +1043,7 @@ class BackupRestoreServiceTest {
 
     @Test
     fun `reader preferences and assets roundtrip`() {
-        val env = environment()
+        val env = environment(maxEntryBytes = 4096, maxTotalBytes = 8192)
         val prefs = ReaderBackupPrefs(
             theme = mapOf("mode" to "Night", "custom_bg" to "/files/backgrounds/bg.jpg"),
             readerConfig = mapOf("mode" to "Paged", "style" to "{}"),
